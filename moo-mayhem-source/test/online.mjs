@@ -1,3 +1,4 @@
+import {attach} from "./pad.mjs";
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const url='http://127.0.0.1:'+(process.env.PORT||3000);
@@ -23,7 +24,7 @@ try{
  await a.click('#begin');
  for(const p of pages)await p.waitForFunction(()=>document.querySelector('#scores').textContent.includes('Mocha'));
  if(process.env.SIEGE)await c.waitForFunction(()=>document.querySelector("#left").textContent.includes("Flag 1"));
- await a.keyboard.press("b");await a.waitForFunction(()=>document.querySelector("#beaconText").textContent.includes("%"));
+ const button=await attach(a,"DualSense Wireless Controller");await button(12,true);await button(12,false);await a.waitForFunction(()=>document.querySelector("#beaconText").textContent.includes("%"));
  await a.keyboard.down('f');await a.waitForTimeout(800);await a.keyboard.up('f');
  await a.screenshot({path:process.env.SIEGE?'scratch/siege.png':'scratch/netgame.png'});
  console.log(await a.textContent('#scores'),await c.textContent('#wave'));

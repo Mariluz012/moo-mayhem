@@ -237,7 +237,7 @@ export class Arena {
     p.yaw+=input.dx+dt*2.43*(key('ArrowRight')-key('ArrowLeft'));
     p.pitch=clamp(p.pitch-input.dy+dt*1.42*(key('ArrowUp')-key('ArrowDown')),-1.2,1.12);
     input.dx=input.dy=0;
-    let x=key('KeyD')-key('KeyA')+moveX, z=key('KeyW')-key('KeyS')-moveY;
+    let x=key('KeyD')-key('KeyA')+moveX+(input.padX||0), z=key('KeyW')-key('KeyS')-moveY-(input.padY||0);
     p.shield=max(0,p.shield-dt);p.chill=max(0,p.chill-dt);
     const len=hypot(x,z), speed=dt*6.85*(p.chill?.58:1)/max(1,len);
     p.running+=(min(1,len)-p.running)*(1-Math.exp(-13*dt));
@@ -314,7 +314,7 @@ export class Arena {
     }else if((input.reload||!p.ammo[p.slot])&&p.ammo[p.slot]<gun.max&&!p.swap){
       p.loading=gun.reload*(this.ranks[4]?.65:1);
       this.sound.play('reload');
-    }else if((input.pressed||input.fire||key('KeyF'))&& !p.shoot && !p.swap){
+    }else if((input.pressed||input.fire||input.padFire||key('KeyF'))&& !p.shoot && !p.swap){
       if(!(this.progress?.dev&&this.practice?.ammo))p.ammo[p.slot]--;
       p.shoot=gun.interval;
       p.recoil=1;

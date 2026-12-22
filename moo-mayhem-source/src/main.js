@@ -1,3 +1,4 @@
+import {controller} from "./controller.js";
 import {network} from './network.js';
 import {campaign,regions,totalStages,stageStars,stageGoal,mastery} from './campaign.js';
 import {weapons} from './arsenal.js';
@@ -89,7 +90,7 @@ function lockError(){
 }
 document.addEventListener('pointerlockerror',lockError);
 function tryLock(){
-  if(input.touch||document.pointerLockElement)return;
+  if(input.pad||input.touch||document.pointerLockElement)return;
   if(!canvas.requestPointerLock){lockError();return}
   try{canvas.requestPointerLock()?.catch(lockError)}catch{lockError()}
 }
@@ -172,6 +173,7 @@ function frame(now){
   if(elapsed<=0){animationFrame=requestAnimationFrame(frame);return}
   last=now;
   const dt=Math.min(.1,elapsed), steps=Math.ceil(dt*80);
+  input.dx+=(input.lookX||0)*dt;input.dy+=(input.lookY||0)*dt;
   if(net.playing){net.frame(dt,input);animationFrame=requestAnimationFrame(frame);return}
   let result;
   for(let n=0;n<steps;n++){
@@ -431,3 +433,4 @@ const net=network({sound,pause,openMenu:()=>setState('menu','online'),
   setState('menu',close?null:'online');
  }
 });
+controller(input,active,pause,resume,back,()=>modal);

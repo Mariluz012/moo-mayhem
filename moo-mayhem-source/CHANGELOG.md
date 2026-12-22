@@ -1,3 +1,8 @@
+## Controller update
+
+- Added standard Xbox and PlayStation controller support in solo and multiplayer, with analog movement, stick dead zones, fine aiming and menu controls.
+- Added controller hints and pause on disconnect. Tested simulated standard gamepads in Chromium.
+
 ## 1.3.0 • Herd Beacon and Flag Siege
 
 - Added Flag Siege for 2–4 players across all 24 maps. Capture three contested flags, clear each wave and beat a regional boss in three minutes.

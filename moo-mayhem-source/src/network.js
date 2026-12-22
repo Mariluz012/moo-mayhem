@@ -178,7 +178,7 @@ export function network({openMenu,enter,exit,pause,sound}){
    input.beacon=false;
   }
   if(me.hp&&!blind){
-   if(m===4&&!me.team){input.fire=input.pressed=false;input.keys.delete('KeyF')}
+   if(m===4&&!me.team){input.padFire=input.fire=input.pressed=false;input.keys.delete('KeyF')}
    if(m===4)input.guard=false;
    if(input.guard&&!a.guard.cooldown)send({guard:true});
    if(me.slow>state.time)p.chill=.15;

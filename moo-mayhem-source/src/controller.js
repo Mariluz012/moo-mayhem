@@ -1,0 +1,92 @@
+// Standard Gamepad API indices are shared by Xbox and PlayStation.
+function stick(x=0,y=0){
+ const r=Math.hypot(x,y);
+ const scale=r<=.16?0:Math.min(1,(r-.16)/.84)/r;
+ return [x*scale,y*scale];
+}
+export function controller(input,active,pause,resume,back,modal){
+ let previous=[],index=-1,dir=0,repeat=0,selected;
+ const hint=document.getElementById('controlsHint'),original=hint.textContent;
+ const guide=document.querySelector('#how .desktop.guide'),keys=guide.innerHTML;
+ const tip=document.querySelector('#how .desktop.tip'),defaultTip=tip.textContent;
+ const pauseTip=document.querySelector('#pause .desktop.tip'),defaultPause=pauseTip.textContent;
+ function mode(on){
+  if(input.pad===on)return;
+  input.pad=on;
+  document.body.classList.toggle('pad',on);
+  hint.textContent=on?'D-pad browse  •  A / Cross select  •  B / Circle back  •  How to play for controls':original;
+  guide.innerHTML=on?['LS|Move','RS|Aim','RT / R2|Fire','LT / L2|Fine aim','A / Cross|Jump','B / Circle|Dash','X / Square|Reload','Y / Triangle|Swap','LB / L1|Guard','RB / R1|Moo'].map(item=>{
+   const [key,label]=item.split('|');
+   return '<div><kbd>'+key+'</kbd> '+label+'</div>';
+  }).join(''):keys;
+  tip.textContent=on?'D-pad up plants a beacon. Left and right cycle guns. Menu / Options pauses.':defaultTip;
+  pauseTip.textContent=on?'Menu / Options to resume':defaultPause;
+  if(!on)selected?.classList.remove('padFocus');
+ }
+ for(const evt of ['pointerdown','keydown'])window.addEventListener(evt,()=>mode(false),true);
+ function clear(){
+  input.padX=input.padY=input.lookX=input.lookY=0;
+  input.padFire=false;
+ }
+ function poll(now){
+  requestAnimationFrame(poll);
+  let pads;
+  try{pads=navigator.getGamepads?.()}catch{return}
+  if(!pads)return;
+  const pad=Array.from(pads).find(p=>p?.connected&&p.mapping==='standard'&&p.index===index)
+    ||Array.from(pads).find(p=>p?.connected&&p.mapping==='standard');
+  clear();
+  if(index!==-1&&pad?.index!==index){
+   if(input.pad)pause();
+   mode(false);previous=[];index=-1;
+  }
+  if(!pad)return;
+  index=pad.index;
+  const down=pad.buttons.map(b=>b.pressed||b.value>.45);
+  const press=down.map((v,i)=>v&&!previous[i]);
+  previous=down;
+  if(document.hidden||!document.hasFocus())return;
+  const [x,y]=stick(...pad.axes),[u,v]=stick(...pad.axes.slice(2));
+  if(!(x||y||u||v||down.some(Boolean))){dir=0;return}
+  mode(true);
+  if(active()){
+   if(press[9])return pause();
+   const rate=(down[6]?.95:3.35)*Math.hypot(u,v);
+   Object.assign(input,{padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
+   for(const [i,key] of [[0,'jump'],[1,'dash'],[2,'reload'],[4,'guard'],[5,'moo'],[7,'pressed'],[12,'beacon']])
+    if(press[i])input[key]=true;
+   if(press[3]||press[15])input.swap=-1;
+   if(press[14])input.swap=-2;
+   return;
+  }
+  const panel=modal();
+  if(press[9]&&panel==='pause')return resume();
+  if(press[1]){
+   if(panel==='pause')return resume();
+   if(panel==='online')return document.getElementById('exitNet').click();
+   if(['how','store','backups'].includes(panel))return back();
+  }
+  const root=document.getElementById(panel||'home');
+  if(!root||root.inert)return;
+  const items=[...root.querySelectorAll('button:enabled,select:enabled,input:enabled')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+  if(!items.length)return;
+  let el=items.includes(document.activeElement)?document.activeElement:
+    items.find(i=>['start','resume','retry','launch','gotit'].includes(i.id))||items[0];
+  const d=down[12]||y<-.55?-1:down[13]||y>.55?1:down[14]||x<-.55?-2:down[15]||x>.55?2:0;
+  if(d&&(dir!==d||now>=repeat)){
+   repeat=now+(d===dir?155:370);
+   const step=Math.sign(d);
+   if(Math.abs(d)===2&&el.tagName==='SELECT'){
+    el.selectedIndex=(el.selectedIndex+step+el.length)%el.length;
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+   }else el=items[(items.indexOf(el)+step+items.length)%items.length];
+  }
+  dir=d;
+  if(el!==selected||!el.classList.contains('padFocus')||el!==document.activeElement){
+   selected?.classList.remove('padFocus');selected=el;
+   el.classList.add('padFocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});
+  }
+  if(press[0]&&el.tagName!=='SELECT')el.click();
+ }
+ requestAnimationFrame(poll);
+}

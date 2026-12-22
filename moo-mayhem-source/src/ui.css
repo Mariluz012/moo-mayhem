@@ -335,3 +335,5 @@ body.touch #beaconMeter{display:none}
 #objective{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);background:#321a58da;padding:.35em .62em;border-radius:.32em;font-size:1.22em;color:#ffe8ff;white-space:nowrap}
 #objective:empty{display:none}
 @media(orientation:portrait){#objective{bottom:36%}}
+.pad .padFocus{outline:3px solid #fff478!important;outline-offset:2px;filter:brightness(1.15)}
+.pad #lockHelp{display:none!important}

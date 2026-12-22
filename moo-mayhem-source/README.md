@@ -2,6 +2,22 @@
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
 
+## Xbox and PlayStation controllers
+
+Connect via USB or Bluetooth, open the HTTPS game in Chrome or Edge, click the page for audio and press a controller button. Use a browser with standard Gamepad mapping. Plain HTTP over Wi-Fi can block controller access. Use HTTPS, localhost or the offline solo file if needed.
+
+| Action | Xbox | PlayStation |
+|---|---|---|
+| Move / aim | Left / right stick | Left / right stick |
+| Fire / fine aim | RT / LT | R2 / L2 |
+| Jump / dash | A / B | Cross / Circle |
+| Reload / next gun | X / Y | Square / Triangle |
+| Guard / Power Moo | LB / RB | L1 / R1 |
+| Beacon / cycle guns | D-pad up / left or right | D-pad up / left or right |
+| Pause or resume | Menu | Options |
+
+Browse menus with the D-pad or left stick. Select with A or Cross and go back with B or Circle. Use left/right for dropdowns. Use the keyboard for names, codes and chat. Disconnecting during controller play opens pause. Multiplayer matches continue.
+
 ## Multiplayer
 
 One computer runs the server. Everybody else needs only a browser with WebGL 2. The offline HTML files still play solo without a server.

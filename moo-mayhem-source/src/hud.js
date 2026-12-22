@@ -1,3 +1,4 @@
+import {sight} from './sights.js';
 import {flagHint} from './flag.js';
 import {bosses} from './campaign.js';
 import {Vector3} from 'three';
@@ -72,7 +73,13 @@ export class Hud {
     $('controlsHint').style.opacity=game.time>6?0:1;
     set('prompt',active?'Reflecting!':p.loading?'Reloading...':p.shield?'Shield '+Math.ceil(p.shield):p.chill?'Frozen!':'');
     set('ammo',p.slot===10?'∞':ammo);
-    $('scope').hidden=!(p.zoom>=2);
+    const scope=$('scope');
+    scope.hidden=!(p.zoom>1);
+    $('reticle').hidden=!scope.hidden;
+    if(!scope.hidden&&scope.dataset.slot!==String(p.slot)){
+      scope.dataset.slot=p.slot;
+      scope.innerHTML=sight(p.slot,gun.color);
+    }
     set('jetMeter',game.noJet?'':'JET '+Math.round(p.fuel??100)+'%');
     set('gun',gun.name);
     $('gun').classList.toggle('mastered',!!game.progress?.mastered(p.slot));

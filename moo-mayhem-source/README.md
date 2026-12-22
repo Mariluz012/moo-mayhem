@@ -1,14 +1,24 @@
-# Moo Mayhem 1.4
+# Moo Mayhem 1.5
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
 
 ## Loadouts and aerial duels
 
-Open **Loadout** on the home screen before solo play. Multiplayer has its own Main and Backup selectors before creating or joining a room. Both choices are saved in this browser separately from campaign backups. Choose a primary and either a Trail pistol or a Haymaker axe. Swap with Q, the wheel, Y or Triangle.
+Open **Loadout** on the home screen before solo play. In Multiplayer, choose **Edit** beside the weapon pictures before creating or joining a room. Hover or focus a card to inspect its sight and stats. Select one main and one backup. Damage is the maximum for a centered body hit before campaign bonuses. Both choices are saved in this browser separately from campaign backups. Choose a primary and either a Trail pistol or a Haymaker axe. Swap with Q, the wheel, Y or Triangle.
 
 Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
 
 In Free for All and Team Battle, choose any of six starred maps or the original 24 stages. Precision weapons reward headshots. A centered sniper headshot deals 111 damage. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
+
+## Optics, outfits and fair play
+
+Hold right click and left click together to aim and fire. Release either independently. C and F, both triggers, or the aim and fire touch buttons work too. Every weapon has a sight, including a close-range aiming guide for the axe.
+
+Open **Skins** in Loadout or Multiplayer. Pick a coat and headwear. The portrait appears on the HUD and other players see the outfit on your cow. Farmers and disguised hay bales retain their mode-specific models. Lavender and Caramel unlock at 100 and 200 multiplayer XP. Outfits are cosmetic.
+
+Campaign shop ranks, mastery, ability upgrades, practice settings and field perks stay out of PvP. The new solo KO perks unlock at stages 2 (pistol reduces Moo cooldown), 4 (axe heals), 6 (SMG ammo), 8 (DMR jet fuel), 10 (sniper round) and 12 (shotgun refreshes dash). PvP always uses base gear.
+
+In PvP the SMG beats the blaster up close but loses damage beyond 9 m. The pistol is most effective within 10 m. Berry Burst keeps its spread effective farther than the two-shot Barnstorm. Honeycomb splashes nearby rivals, Storm Coil pierces lined-up targets and Frostbite slows on hit. Run `node test/balance.mjs` for ideal time to defeat a 100 HP opponent with body hits at 2, 8, 18 and 35 m. Infinity means out of range.
 
 ## Xbox and PlayStation controllers
 

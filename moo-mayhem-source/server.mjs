@@ -7,7 +7,7 @@ import {plant,pulse} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
-import {validKit,duelHit} from './src/duel.js';
+import {validKit,duelHit,coopHit} from './src/duel.js';
 import {weapons} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
@@ -68,8 +68,9 @@ function hit(r,t,d,p,head=false){
  }
 }
 function shoot(r,p){
- if(p.shot>r.time||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
- const gun=weapons[p.slot];p.shot=r.time+gun.interval*.91;
+ const now=performance.now()/1000;
+ if(p.shot>now+.025||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
+ const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+gun.interval;
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
  let range=gun.range||60;
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw);
@@ -78,13 +79,24 @@ function shoot(r,p){
   if(!r.coop){
    const result=duelHit(p.slot,p,t,r.nav.boxes);
    if(!result)continue;
-   range=d;hit(r,t,result.amount,p,result.head);break;
+   range=d;
+   if(t.shield<=0){
+    if(p.slot===2){
+     for(const other of targets){
+      if(other!==t&&Math.hypot(dist(other,t),other.y-t.y)<3.4&&r.nav.clear(t,other,.01))hit(r,other,22,p);
+     }
+    }
+    if(p.slot===4)t.slow=r.time+1.1;
+   }
+   hit(r,t,result.amount,p,result.head);
+   if(p.slot===3)continue;
+   break;
   }
   if(gun.range&&d>gun.range)continue;
   const x=t.x-p.x,z=t.z-p.z;
   if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.68+d*Math.tan(p.pitch)-t.y-1.12)>(t.type==='boss'?2:1.24)||!r.nav.clear(p,t,.01))continue;
   range=d;
-  const amount=[26,d<7?86:39,48,51,70,117,14,d<6?112:55,49,32,101][p.slot]*(r.coop?1.65:1);
+  const amount=coopHit(p.slot,d);
   hit(r,t,amount,p);
   if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
    e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
@@ -184,7 +196,7 @@ io.on('connection',s=>{
    if(!a||a.play||a.players.length>=a.max)return error('Room missing, full or playing');
    r=a;
   }
-  p={kit:validKit(o.kit),name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
+  p={hat:Number.isInteger(o.hat)&&o.hat>=0&&o.hat<=3?o.hat:0,kit:validKit(o.kit),name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
   r.players.push(p);s.join(r.code);lobby(r);
  });
  s.on('ready',()=>{if(r&&!r.play){p.ready=!p.ready;lobby(r)}});

@@ -10,14 +10,26 @@ import {regions} from './campaign.js';
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
 const rules=['2–4 • Clear five waves together. Stand near friends to revive. B or + plants a healing beacon.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly and aim for headshots.','2–8 • Cows vs farmers. 15 team KOs. Hold jump to fly.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
-const colors=[0xfffcdf,0xff7898,0x68efbd,0xc6a1ff,0xd58a42];
-function cow(skin,hay){
+import {coats as colors} from './skins.js';
+function cow(skin,hay,hat){
  const root=model(b=>{
   if(hay){
    b(0,.67,0,1.55,1.34,1.35,0xffbc30);
    for(const x of [-.46,.46])b(x,.67,0,.12,1.37,1.38,0x994418);
    for(let i=0;i<6;i++)b(0,.14+i*.21,.68,1.55,.025,.02,0xec9221);
    return;
+  }
+  if(hat===1){
+   b(0,2.13,0,1.38,.09,1.16,0xa85c33);b(0,2.3,0,.77,.28,.68,0xa85c33);b(0,2.22,0,.8,.08,.7,0xf29a40);
+  }else if(hat===2){
+   b(0,2.16,0,.76,.18,.65,0xffcb35);
+   for(const x of [-.32,0,.32])b(x,2.3,.25,.12,.2,.15,0xffcb35);
+   b(0,2.16,.34,.12,.12,.06,0xff546e);
+  }else if(hat===3){
+   b(0,2.12,0,1.18,.1,.26,0x32507e);
+   for(const x of [-.57,.57]){
+    b(x,1.76,0,.19,.73,.35,0x32507e);b(x,1.64,0,.25,.31,.42,0x72faff);
+   }
   }
   const c=colors[skin],ink=0x26233a;
   b(0,.91,0,.94,1.04,.79,c);b(-.25,1,.07,.47,.49,.68,ink);
@@ -37,14 +49,13 @@ function cow(skin,hay){
  return {root,dispose(){root.geometry.dispose();root.material.dispose()}};
 }
 import {maps} from './duel.js';
-export function network({gear,openMenu,enter,exit,pause,sound}){
+export function network({style,gear,openMenu,enter,exit,pause,sound}){
  let flag;const beacons=[];
  let socket,room,match,a,state,life,sendAt,noticeTimer,actors=new Map(),shots=[],xp=0;
  const key='bessie-online-xp';
  try{xp=Number(localStorage.getItem(key))||0;$('nick').value=localStorage.getItem('bessie-nick')||''}catch{}
  const rank=()=>{
   $('rank').textContent='Herd level '+(1+Math.floor(xp/100))+' • '+xp+' XP';
-  [...$('skin').options].forEach((o,i)=>{o.disabled=i>=3&&xp<(i-2)*100;if(o.disabled)o.textContent=['Lavender • 100 XP','Caramel • 200 XP'][i-3]});
  };
  const notice=m=>$('netNotice').textContent=m;
  for(let i=0;i<24;i++)$('map').add(new Option((i+1)+' · '+regions[Math.floor(i/4)],i+1));
@@ -139,7 +150,7 @@ export function network({gear,openMenu,enter,exit,pause,sound}){
   if(!socket?.connected)return notice('Waiting for the game server');
   notice('');
   try{localStorage.setItem('bessie-nick',$('nick').value)}catch{}
-  socket.emit('join',{kit:gear.net(),create,code,name:$('nick').value,mode:$('mode').selectedIndex,stage:+$('map').value,skin:$('skin').selectedIndex,public:$('visibility').selectedIndex===1});
+  socket.emit('join',{kit:gear.net(),create,code,name:$('nick').value,mode:$('mode').selectedIndex,stage:+$('map').value,...style.get(),public:$('visibility').selectedIndex===1});
  }
  $('multi').onclick=()=>{
   sound.unlock();openMenu();browse();
@@ -204,7 +215,7 @@ export function network({gear,openMenu,enter,exit,pause,sound}){
   for(const q of entities){
    let obj=actors.get(q.id);
    if(!obj){
-    obj=q.type?makeFarmer(q.type,q.region):(m===3||m===4)&&q.team?makeFarmer('fork'):cow(q.skin,m===4);
+    obj=q.type?makeFarmer(q.type,q.region):(m===3||m===4)&&q.team?makeFarmer('fork'):cow(q.skin,m===4,q.hat);
     if(!q.type&&m!==4){
      obj.tag=document.createElement('div');obj.tag.className='nameTag';
      obj.tag.textContent=q.name;

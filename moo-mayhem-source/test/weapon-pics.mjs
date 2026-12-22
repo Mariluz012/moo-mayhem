@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 const root = new URL('../',import.meta.url);
 const entry = `
 import * as T from 'three';
-import {weapons,blaster,honeycomb,stormCoil,frostbite} from './src/arsenal.js';
-const guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite()];
+import {weapons,blaster,honeycomb,stormCoil,frostbite,fieldGun} from './src/arsenal.js';
+const guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10].map(fieldGun)];
 const player={recoil:0,loading:0,ammo:weapons.map(w=>w.max)};
 const renderer=new T.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});
 renderer.setSize(240,180);
@@ -67,10 +67,10 @@ const bundle=await build({
     builder.onLoad({filter:/\/arsenal\.js$/},async ({path})=>{
       const source=await readFile(path,'utf8');
       // Keep the grip at the bottom of the stock, omit the first-person arms.
-      const isolated=source.replace(/function hooves\(b\) \{[\s\S]*?\n\}/,
+      const isolated=source.replace("hooves(b);\n  if(i===10)", "if(i!==10)hooves(b);\n  if(i===10)").replace(/function hooves\(b\) \{[\s\S]*?\n\}/,
         'function hooves(b) { b(0,-14,9,12,17,13,black); }');
       assert.notEqual(isolated,source);
-      return {contents:isolated+'\nexport {blaster,honeycomb,stormCoil,frostbite};'};
+      return {contents:isolated+'\nexport {blaster,honeycomb,stormCoil,frostbite,fieldGun};'};
     });
   }}]
 });
@@ -82,7 +82,7 @@ try{
   const page=await browser.newPage();
   page.on('pageerror',e=>console.error(e));
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  for(let i=0;i<5;i++){
+  for(let i=0;i<11;i++){
     const url=await page.evaluate(index=>window.thumbnail(index),i);
     const data=Buffer.from(url.split(',')[1],'base64');
     assert.equal(data.readUInt32BE(16),240);

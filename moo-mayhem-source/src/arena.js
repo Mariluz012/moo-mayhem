@@ -1,8 +1,10 @@
+import {fieldBonus} from './campaign.js';
 import {capture,flagSite} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
 import {plant,pulse,BeaconView} from './beacon.js';
+import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
 import {makeBeekeeper,makeBeeShot,steerBee} from './beekeeper.js';
@@ -235,7 +237,7 @@ export class Arena {
     const {keys,moveX,moveY}=input;
     const key=code=>keys.has(code)?1:0;
     const aim=input.aim||input.padAim||key('KeyC');
-    const zoom=p.zoom=aim?(p.slot===5?3:p.slot===8?2:1.28):1;
+    const zoom=p.zoom=aim?optics[p.slot][1]:1;
     if(this.cam.isPerspectiveCamera&&this.aspect){
       const fov=(this.aspect<1?78:65)/zoom;
       if(this.cam.fov!==fov){this.cam.fov=fov;this.cam.updateProjectionMatrix()}
@@ -444,6 +446,7 @@ export class Arena {
     if(e.hp>0){this.sound.play('hit');return}
     this.kills++;this.energy=min(100,this.energy+6);
     if(slot!==undefined&&this.progress){
+      fieldBonus(this.progress,slot,this.hero);
       if(this.progress.credit(slot))this.ui.announce(weapons[slot].name+' mastered!',1.6);
       if(slot===0&&this.progress.mastered(0))this.hero.ammo[0]=min(weapons[0].max,this.hero.ammo[0]+3);
     }
@@ -681,7 +684,7 @@ export class Arena {
     this.view();
     renderer.clear();
     renderer.render(this.scene,this.cam);
-    this.hands.draw(renderer,this.hero,this.time,this.aspect);
+    if(!(this.hero.zoom>1))this.hands.draw(renderer,this.hero,this.time,this.aspect);
     this.ui.update(this,dt);
   }
 }

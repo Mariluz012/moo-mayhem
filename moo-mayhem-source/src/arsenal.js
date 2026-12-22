@@ -3,16 +3,16 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const weapons = [
   {name:'Milk blaster', max:18, interval:.156, reload:1.28, pellets:1, damage:27, color:0x70f8ff},
-  {name:'Berry burst', max:6, interval:.62, reload:1.63, pellets:8, damage:18, color:0xff6597},
-  {name:'Honeycomb', max:5, interval:.72, reload:1.9, pellets:1, damage:96, color:0xffb522},
+  {name:'Berry burst', max:6, interval:.55, reload:1.63, pellets:8, damage:18, color:0xff6597},
+  {name:'Honeycomb', max:5, interval:.68, reload:1.9, pellets:1, damage:96, color:0xffb522},
   {name:'Storm Coil', max:8, interval:.42, reload:1.6, pellets:1, damage:81, color:0xbd79ff},
   {name:'Frostbite', max:4, interval:.84, reload:2.2, pellets:1, damage:139, color:0x55ffe0},
   {name:'Fencepost sniper',max:4,interval:1.12,reload:2.05,pellets:1,damage:175,color:0x62ffcb,tip:'Hold aim for 3× zoom. One precise headshot drops an unshielded rival.'},
   {name:'Hornet SMG',max:30,interval:.078,reload:1.42,pellets:1,damage:15,color:0xffc438,tip:'Rapid fire. Damage falls off beyond nine metres in duels.'},
-  {name:'Barnstorm shotgun',max:2,interval:.36,reload:1.62,pellets:12,damage:16,color:0xff704e,range:13,tip:'Two barrels. Center a close hit for maximum damage.'},
+  {name:'Barnstorm shotgun',max:2,interval:.39,reload:1.78,pellets:12,damage:16,color:0xff704e,range:13,tip:'Two barrels. Center a close hit for maximum damage.'},
   {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or three body hits in PvP.'},
   {name:'Trail pistol',max:9,interval:.235,reload:1.05,pellets:1,damage:34,color:0x68c5ff},
-  {name:'Haymaker axe',max:1,interval:.46,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85}
+  {name:'Haymaker axe',max:1,interval:.36,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85}
 ];
 
 // Assemble a colored voxel model in a single draw call.

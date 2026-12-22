@@ -44,7 +44,7 @@
    <div id="guardMeter" class="panel" hidden><span id="guardState">Guard</span><kbd>G</kbd></div>
    <div id="lockHelp" hidden>Click to lock mouse</div>
    <div id="power" class="panel"><svg><use href="#i-cow"/></svg><div><span>Power moo</span><div class="bar"><div id="charge"></div></div></div><kbd>E</kbd></div>
-   <div id="weapon" class="panel"><div><span id="gun"></span><div id="clips"></div></div><div id="ammo"></div></div>
+   <div id="weapon" class="panel"><span id="badge"></span><div><span id="gun"></span><div id="clips"></div></div><div id="ammo"></div></div>
    <div id="controlsHint">WASD move &nbsp; • &nbsp; Mouse aim &nbsp; • &nbsp; Click fire &nbsp; • &nbsp; Q swap &nbsp; • &nbsp; Shift dash</div>
  </section>
  <div id="touch">
@@ -65,12 +65,16 @@
    <button id="fullscreen" class="square" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#i-full"/></svg></button>
  </div>
  <div id="shade">
+ <section class="dialog" id="styles" hidden role="dialog" aria-label="Skins">
+  <h2>Skins</h2><div id="portrait"></div>
+  <div id="coats"></div><div id="hats"></div>
+  <p>Cosmetic only · Earn XP in multiplayer</p>
+  <button id="styleDone" class="btn green">Done</button>
+ </section>
    <section class="dialog" id="kit" hidden role="dialog" aria-label="Loadout">
-  <h2>Loadout</h2>
-  <div id="kitList"></div>
-  <p id="kitInfo"></p>
-  <p>1 / 2 or Q to swap · Hold jump to fly · Land to refuel<br>Hold right click, C or LT / L2 to aim</p>
-  <button id="kitDone" class="btn green">Done</button>
+  <header><h2>Loadout</h2><button id="outfit">Skins</button><span id="kitMode"></span></header>
+  <div class="armory"><div id="kitList"></div><article id="kitInfo" aria-live="polite"></article></div>
+  <footer><span>Q to swap · Hold jump to fly · Hold aim to zoom</span><button id="kitDone" class="btn green">Done</button></footer>
  </section>
 <!--ONLINE-->
   <section class="dialog" id="backups" role="dialog" aria-labelledby="saveTitle" hidden>

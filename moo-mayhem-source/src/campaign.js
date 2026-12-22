@@ -136,3 +136,25 @@ export function campaign(dev=false){
     }
   };
 }
+
+// Earned only in campaign. Online arenas are constructed without progress.
+export const fieldPerks={
+ 5:[10,'KOs refund a sniper round'],
+ 6:[6,'KOs restore 6 SMG rounds'],
+ 7:[12,'KOs refresh dash'],
+ 8:[8,'KOs restore 25 jet fuel'],
+ 9:[2,'KOs charge Power Moo by 2s'],
+ 10:[4,'KOs heal 12 HP']
+};
+export function fieldBonus(progress,slot,hero){
+ if(!progress||!fieldPerks[slot])return;
+ if(!(progress.dev?progress.data.masterAll:progress.data.cleared>=fieldPerks[slot][0]))return;
+ switch(slot){
+  case 5:hero.ammo[5]=Math.min(4,hero.ammo[5]+1);break;
+  case 6:hero.ammo[6]=Math.min(30,hero.ammo[6]+6);break;
+  case 7:hero.dash=0;break;
+  case 8:hero.fuel=Math.min(100,(hero.fuel??100)+25);break;
+  case 9:hero.moo=Math.max(0,hero.moo-2);break;
+  case 10:hero.hp=Math.min(100,hero.hp+12);break;
+ }
+}

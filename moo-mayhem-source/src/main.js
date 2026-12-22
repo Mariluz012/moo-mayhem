@@ -1,3 +1,4 @@
+import {wardrobe} from './skins.js';
 import {setupKit} from './loadout.js';
 import {controller} from "./controller.js";
 import {network} from './network.js';
@@ -222,7 +223,7 @@ bind('resume',resume);
 bind('pauseBtn',pause);
 bind('guide',()=>setState('menu','how'));
 bind('learn',()=>setState('paused','how'));
-function back(){setState(state,state==='paused'?'pause':null)}
+function back(){if(modal==='styles')return setState('menu',styleFrom);if(modal==='kit'&&gear.online())return setState('menu','online');setState(state,state==='paused'?'pause':null)}
 bind('close',back);bind('gotit',back);
 let incoming=null;
 const backupHelp='Export a file to carry your progress between browsers or to the offline game.';
@@ -315,7 +316,7 @@ window.addEventListener('keydown',ev=>{
   if(modal==='online'){if(code==='Escape')$('exitNet').click();return}
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(!ev.repeat&&code==='Escape'){
-    if(modal==='how'||modal==='store'||modal==='backups'||modal==='kit')back();
+    if(modal==='how'||modal==='store'||modal==='backups'||modal==='kit'||modal==='styles')back();
     else if(active())pause();
     return;
   }
@@ -367,6 +368,16 @@ function moveStick(ev){
   input.moveX=dx/d;input.moveY=dy/d;
   knob.style.transform='translate('+r*input.moveX+'px,'+r*input.moveY+'px)';
 }
+// Pointer events only report the first button down and last button up.
+canvas.addEventListener('mousedown',ev=>{
+ if(!active())return;
+ if(ev.button===2)input.aim=true;
+ if(ev.button===0)input.fire=input.pressed=true;
+});
+window.addEventListener('mouseup',ev=>{
+ if(ev.button===2)input.aim=false;
+ if(ev.button===0)input.fire=false;
+});
 window.addEventListener('pointerdown',ev=>{
   if(ev.pointerType==='mouse'&&input.touch&&ev.target===canvas){
     input.touch=false;
@@ -427,8 +438,13 @@ let netRenderer;
 const gear=setupKit(progress);
 bind('loadout',()=>{gear.open();setState('menu','kit')});
 bind('kitDone',back);
+bind('netLoadout',()=>{gear.open(true);setState('menu','kit')});
 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
-const net=network({gear,sound,pause,openMenu:()=>setState('menu','online'),
+const style=wardrobe();
+let styleFrom;
+for(const id of ['outfit','styleNet'])bind(id,()=>{styleFrom=modal;style.paint();setState('menu','styles')});
+bind('styleDone',back);
+const net=network({style,gear,sound,pause,openMenu:()=>setState('menu','online'),
  enter(m){
   netRenderer=arena?.renderer;
   arena?.dispose(true);

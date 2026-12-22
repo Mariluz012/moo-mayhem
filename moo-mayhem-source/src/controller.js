@@ -64,7 +64,7 @@ export function controller(input,active,pause,resume,back,modal){
   if(press[1]){
    if(panel==='pause')return resume();
    if(panel==='online')return document.getElementById('exitNet').click();
-   if(['how','store','backups','kit'].includes(panel))return back();
+   if(['how','store','backups','kit','styles'].includes(panel))return back();
   }
   const root=document.getElementById(panel||'home');
   if(!root||root.inert)return;

@@ -1,3 +1,10 @@
+## 1.5.0 • Armory and optics
+
+- Browse 11 rendered weapon cards, mode-specific stats and unlocks. Customize five cow coats and four headwear options with illustrated previews.
+- Added individual optics for every slot. Fixed simultaneous right and left mouse input and independent release.
+- Added six campaign-only KO perks. Multiplayer uses unupgraded stats and cosmetic XP unlocks.
+- Tuned SMG and pistol falloff, shotgun reach and reloads, axe swing time and co-op damage. Restored splash, piercing and slow in PvP. Server fire timing uses a continuous clock to avoid dropping fast shots between simulation ticks.
+
 ## 1.4.0 • Aerial duels
 
 - Pick one main weapon and one backup before play. Solo and online choices save independently.

@@ -28,15 +28,26 @@ export function blocked(boxes,p,dx,dz,slope,d){
  }
  return false;
 }
+export const reach=[46,17,32,48,34,68,28,12,52,26,2.85];
+export const peak=[22,82,51,46,58,74,15,110,35,26,68];
+export const coopPower=[26,86,58,51,78,117,15,112,49,28,101];
+export function coopHit(slot,d){
+ let damage=coopPower[slot];
+ if(slot===1&&d>=7)damage=39;
+ if(slot===7&&d>=6)damage=55;
+ if(slot===6&&d>12)damage=10;
+ return Math.round(damage*1.65);
+}
 export function duelHit(slot,p,t,boxes){
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw),x=t.x-p.x,z=t.z-p.z;
  const d=x*dx+z*dz,off=Math.abs(x*dz-z*dx),s=Math.tan(p.pitch),y=p.y+1.72+d*s-t.y;
  const scatter=slot===7||slot===1,melee=slot===10;
  const width=melee?1.1:scatter?.56+d*.098:.58;
- if(d<=0||d*Math.hypot(1,s)>[50,15,40,54,36,68,30,13,48,40,2.85][slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
+ if(d<=0||d*Math.hypot(1,s)>reach[slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
  const head=!scatter&&!melee&&off<.38&&y>=1.64&&y<=2.16;
- let damage=[22,84,44,43,59,74,14,112,35,28,68][slot];
- if(scatter)damage*=Math.max(.18,1-Math.max(0,d-3)*.073-off/width*.6-Math.abs(y-1.26)*.16);
- if(slot===6)damage*=Math.max(.52,1-Math.max(0,d-9)*.033);
+ let damage=peak[slot];
+ if(scatter)damage*=Math.max(.18,1-Math.max(0,d-3)*(slot===1?.043:.095)-off/width*.6-Math.abs(y-1.26)*.16);
+ if(slot===6)damage*=Math.max(.46,1-Math.max(0,d-9)*.046);
+ if(slot===9)damage*=Math.max(.68,1-Math.max(0,d-10)*.03);
  return {head,amount:Math.round(damage*(head?1.5:1))};
 }

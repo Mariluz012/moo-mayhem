@@ -1,3 +1,9 @@
+## 1.5.1 • Precision hits
+
+- Raised headshot damage and lowered body damage for all ten PvP firearms. Both shotguns now reward accurate headshots. A full-health player survives any single body hit.
+- Aligned Free for All and Team Battle camera angles with server rays, tightened the central face target and added damage feedback. Loadouts show peak body and head damage.
+- Kept melee, splash, co-op and campaign damage unchanged.
+
 ## 1.5.0 • Armory and optics
 
 - Browse 11 rendered weapon cards, mode-specific stats and unlocks. Customize five cow coats and four headwear options with illustrated previews.

@@ -57,10 +57,10 @@ function end(r,label,winners=[]){
  for(const p of r.players)p.ready=false;
  lobby(r);
 }
-function hit(r,t,d,p,head=false){
+function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp||t.shield>0)return;
  t.hp=Math.max(0,t.hp-d);
- if(p)emit(r,'impact',{id:p.id,head,x:t.x,z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{id:p.id,head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
@@ -88,7 +88,7 @@ function shoot(r,p){
     }
     if(p.slot===4)t.slow=r.time+1.1;
    }
-   hit(r,t,result.amount,p,result.head);
+   hit(r,t,result.amount,p,result.head,true);
    if(p.slot===3)continue;
    break;
   }

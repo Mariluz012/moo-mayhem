@@ -65,7 +65,7 @@ export class Hud {
     set('left',breakTime?'Next in '+Math.ceil(breakTime):left+' left');
     $('hurt').style.opacity=Math.min(1,hurt*2);
     $('hit').style.opacity=Math.min(1,hit*12);
-    $('hit').style.color=hitKill?'#ffb028':'white';
+    $('hit').style.color=game.hitHead?'#ffdf44':hitKill?'#ffb028':'white';
     const spread=1+(p.slot===1?.31:0)+p.recoil*.36;
     $('reticle').style.transform='translate(-50%,-50%) scale('+spread+')';
     this.timer-=dt;

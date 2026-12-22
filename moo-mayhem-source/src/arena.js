@@ -227,8 +227,10 @@ export class Arena {
   }
   view(){
     const p=this.hero, cam=this.cam;
-    cam.position.set(p.x,p.y+1.72+.031*p.running*cos(2*p.step),p.z);
-    cam.rotation.set(p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,sin(this.time*43)*this.hurt*.014,'YXZ');
+    // PvP server rays start at eye height and use the unmodified look angles.
+    const bob=this.dueling?0:.031*p.running*cos(2*p.step);
+    cam.position.set(p.x,p.y+1.72+bob,p.z);
+    cam.rotation.set(this.dueling?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,sin(this.time*43)*this.hurt*.014,'YXZ');
     this.sky.position.copy(cam.position);
     cam.updateMatrixWorld();
   }

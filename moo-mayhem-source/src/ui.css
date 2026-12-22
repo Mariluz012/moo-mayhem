@@ -424,3 +424,4 @@ body.touch #beaconMeter{display:none}
 @media(max-aspect-ratio:1/1){#styles{font-size:3.8vw}#coats{display:grid;grid-template-columns:repeat(3,1fr)}#kit h2{font-size:2.4em}}
 #scope:not([hidden]) ~ #jetMeter{left:72%;top:65%;background:#101832bd;padding:.12em .3em;border-radius:.22em}
 body:has(#kit:not([hidden]),#styles:not([hidden])) .top{display:none}
+body.network #feed{font-size:1.85em;top:24%;pointer-events:none}

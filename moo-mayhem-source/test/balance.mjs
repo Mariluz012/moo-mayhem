@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {weapons} from '../src/arsenal.js';
-import {duelHit,reach,peak,coopHit} from '../src/duel.js';
+import {duelHit,reach,peak,headDamage,coopHit} from '../src/duel.js';
 function shot(slot,d,head=false){
  const p={x:0,y:0,z:0,pitch:head?0:Math.atan(-.46/d),yaw:0};
  return duelHit(slot,p,{x:0,y:0,z:-d},[])?.amount||0;
@@ -11,6 +11,14 @@ function ttk(slot,d){
 }
 for(const [i,g] of weapons.entries()){
  assert.equal(shot(i,2),peak[i]);
+ assert.equal(shot(i,2,true),headDamage[i]);
+ if(i!==10){
+  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26][i]);
+  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39][i]);
+  for(const d of [2,8,18,35].filter(d=>d<reach[i])){
+   assert.ok(shot(i,d,true)>shot(i,d));
+  }
+ }
  assert.equal(shot(i,reach[i]+1),0);
  assert.ok(coopHit(i,2)>0);
  assert.ok(ttk(i,2)<=1.15);
@@ -34,3 +42,13 @@ assert.deepEqual([hero.ammo[5],hero.ammo[6],hero.dash,hero.fuel,hero.moo,hero.hp
 import {optics,sight} from '../src/sights.js';
 assert.equal(optics.length,weapons.length);
 assert.equal(new Set(weapons.map((g,i)=>sight(i,g.color))).size,weapons.length);
+// Center and edge tests at equal distance, including the wider shotgun cones.
+for(let i=0;i<10;i++){
+ const aim=(x,y)=>duelHit(i,{x:0,y:0,z:0,yaw:0,pitch:Math.atan((y-1.72)/5)},{x,y:0,z:-5},[]);
+ for(const [x,y,head] of [[0,1.72,true],[.31,1.88,true],[.33,1.88,false],[0,1.64,false],[0,2.07,false]]){
+  const hit=aim(x,y);
+  assert.equal(hit.head,head);
+  for(let j=0;j<50;j++)assert.deepEqual(aim(x,y),hit);
+ }
+ assert.ok(shot(i,2)<100);
+}

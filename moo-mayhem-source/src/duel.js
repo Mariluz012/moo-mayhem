@@ -29,7 +29,9 @@ export function blocked(boxes,p,dx,dz,slope,d){
  return false;
 }
 export const reach=[46,17,32,48,34,68,28,12,52,26,2.85];
-export const peak=[22,82,51,46,58,74,15,110,35,26,68];
+// Base hits on an unshielded target. The axe has no precision bonus.
+export const peak=[17,57,50,37,51,54,11,72,28,20,68];
+export const headDamage=[38,88,80,76,92,125,26,115,62,44,68];
 export const coopPower=[26,86,58,51,78,117,15,112,49,28,101];
 export function coopHit(slot,d){
  let damage=coopPower[slot];
@@ -44,10 +46,11 @@ export function duelHit(slot,p,t,boxes){
  const scatter=slot===7||slot===1,melee=slot===10;
  const width=melee?1.1:scatter?.56+d*.098:.58;
  if(d<=0||d*Math.hypot(1,s)>reach[slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
- const head=!scatter&&!melee&&off<.38&&y>=1.64&&y<=2.16;
- let damage=peak[slot];
- if(scatter)damage*=Math.max(.18,1-Math.max(0,d-3)*(slot===1?.043:.095)-off/width*.6-Math.abs(y-1.26)*.16);
+ // Use the same central face area for every gun, even inside a wide pellet cone.
+ const head=!melee&&off<=.32&&y>=1.65&&y<=2.06;
+ let damage=head?headDamage[slot]:peak[slot];
+ if(scatter)damage*=Math.max(.18,1-Math.max(0,d-3)*(slot===1?.043:.095)-off/width*.6-(head?0:Math.abs(y-1.26)*.16));
  if(slot===6)damage*=Math.max(.46,1-Math.max(0,d-9)*.046);
  if(slot===9)damage*=Math.max(.68,1-Math.max(0,d-10)*.03);
- return {head,amount:Math.round(damage*(head?1.5:1))};
+ return {head,amount:Math.round(damage)};
 }

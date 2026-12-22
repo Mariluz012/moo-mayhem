@@ -8,7 +8,7 @@ Open **Loadout** on the home screen before solo play. In Multiplayer, choose **E
 
 Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
 
-In Free for All and Team Battle, choose any of six starred maps or the original 24 stages. Precision weapons reward headshots. A centered sniper headshot deals 111 damage. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
+In Free for All and Team Battle, choose any of six starred maps or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper deals 125 damage to the head and 54 to the body. Both shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
 
 ## Optics, outfits and fair play
 

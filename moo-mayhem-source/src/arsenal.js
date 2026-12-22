@@ -10,7 +10,7 @@ export const weapons = [
   {name:'Fencepost sniper',max:4,interval:1.12,reload:2.05,pellets:1,damage:175,color:0x62ffcb,tip:'Hold aim for 3× zoom. One precise headshot drops an unshielded rival.'},
   {name:'Hornet SMG',max:30,interval:.078,reload:1.42,pellets:1,damage:15,color:0xffc438,tip:'Rapid fire. Damage falls off beyond nine metres in duels.'},
   {name:'Barnstorm shotgun',max:2,interval:.39,reload:1.78,pellets:12,damage:16,color:0xff704e,range:13,tip:'Two barrels. Center a close hit for maximum damage.'},
-  {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or three body hits in PvP.'},
+  {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or four body hits in PvP.'},
   {name:'Trail pistol',max:9,interval:.235,reload:1.05,pellets:1,damage:34,color:0x68c5ff},
   {name:'Haymaker axe',max:1,interval:.36,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85}
 ];

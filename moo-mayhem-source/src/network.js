@@ -122,15 +122,20 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    document.body.classList.add('network');$('scores').hidden=false;
    $('pause').append($('chat'));
    a=enter(m);
-   a.clear();a.pending=[];a.kit=gear.net();a.hero.slot=a.kit[0];a.noJet=m.mode===4;a.guardUnlocked=m.mode!==4;
+   a.clear();a.dueling=m.mode===2||m.mode===3;a.pending=[];a.kit=gear.net();a.hero.slot=a.kit[0];a.noJet=m.mode===4;a.guardUnlocked=m.mode!==4;
    a.fire=()=>send({fire:true});
    a.moo=()=>{if(m.mode===4)return;a.hero.moo=9;a.fx.wave(a.hero);sound.play('moo');send({moo:true})};
   });
   socket.on('state',v=>{if(match)state=v});
   socket.on('impact',v=>{
    if(!a)return;
-   a.fx.burst(v.x,1,v.z,0xffae22,8);
-   if(v.id===socket.id){if(v.head)a.ui.announce(v.kill?'Headshot KO!':'Headshot',.65);a.hit=.15;a.hitKill=v.kill;sound.play(v.kill?'pop':'hit')}
+   a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
+   if(v.id===socket.id){
+    if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
+    else if(v.direct&&a.dueling)a.ui.announce((v.melee?'Melee':'Body')+' · '+v.damage,.34);
+    a.hit=.15;a.hitKill=v.kill;a.hitHead=v.head;
+    sound.play(v.kill?'pop':'hit');
+   }
   });
   socket.on('trace',v=>{
    if(!a)return;

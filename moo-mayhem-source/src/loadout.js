@@ -1,6 +1,6 @@
 import {optics} from './sights.js';
 import {weapons} from './arsenal.js';
-import {mainSlots,backups,validKit,peak,reach,coopHit} from './duel.js';
+import {mainSlots,backups,validKit,peak,headDamage,reach,coopHit} from './duel.js';
 import {weaponUnlocks,fieldPerks} from './campaign.js';
 export function setupKit(progress){
  const $=id=>document.getElementById(id);
@@ -49,12 +49,12 @@ export function setupKit(progress){
    const damage=pvp?peak[i]:coop?coopHit(i,2):g.damage*g.pellets;
    const perk=fieldPerks[i];
    const bonus=perk?((progress.dev?progress.data.masterAll:progress.data.cleared>=perk[0])?"Active":"Stage "+perk[0])+" · "+perk[1]:"Base damage before upgrades";
-   const head=pvp&&![1,7,10].includes(i);
-   const bars=[['Damage',damage,online?190:200],['Rate',+(1/g.interval).toFixed(1),13],['Reach',pvp?reach[i]:(g.range||80),80]];
+   const head=pvp&&!melee;
+   const bars=[[head?'Body':'Damage',damage,online?190:200],['Rate',+(1/g.interval).toFixed(1),13],['Reach',pvp?reach[i]:(g.range||80),80]];
    info.innerHTML='<div class="gunStage"><small>'+optics[i].join(' ')+'×</small><strong>'+roles[i]+'</strong>'+picture(i)+'</div><h3>'+g.name+'</h3><p>'+tips[i]+'</p>'+
     bars.map(([label,value,max],j)=>'<div class="gunStat">'+label+'<em style="--fill:'+Math.min(100,value/max*100)+'%"></em><span>'+value+['','/s',' m'][j]+'</span></div>').join('')+
     '<div class="gunMeta">'+(melee?'Unlimited swings':g.max+' rounds · '+g.reload+'s reload')+'</div><small>'+
-    (locked?'Unlock after stage '+weaponUnlocks[i]:head?'Headshot · '+Math.round(damage*1.5)+' damage':pvp?'Peak damage · No headshot bonus':coop?'Close-range damage':bonus)+'</small>';
+    (locked?'Unlock after stage '+weaponUnlocks[i]:head?'Headshot · '+headDamage[i]+' damage':pvp?'Peak damage · No headshot bonus':coop?'Close-range damage':bonus)+'</small>';
   }
   function paint(){
    for(const el of root.querySelectorAll('button'))el.setAttribute('aria-pressed',String(pair.includes(+el.dataset.slot)));

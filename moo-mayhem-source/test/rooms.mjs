@@ -41,13 +41,18 @@ for(let mode=0;mode<6;mode++){
   if(mode===2||mode===3){
    const target=state.players[1],p=state.players[0];
    const hurt=wait(b,'state',v=>v.players[1].hp<100);
+   const feedback=wait(a,"impact",v=>v.direct);
    if(mode===2){
     assert.deepEqual(p.kit,[5,10]);
     assert.equal(p.slot,5);
    }
-   const timer=setInterval(()=>a.emit('move',{...p,life:p.life,yaw:Math.atan2(target.x-p.x,p.z-target.z),pitch:0,slot:3,fire:true}),150);
+   const timer=setInterval(()=>a.emit('move',{...p,life:p.life,yaw:Math.atan2(target.x-p.x,p.z-target.z),pitch:mode===3?Math.atan(-.46/36):0,slot:3,fire:true}),150);
    try{
     const snapshot=await hurt;
+    const report=await feedback;
+    assert.equal(report.head,mode===2);
+    assert.equal(report.damage,mode===2?125:17);
+    if(mode===3)assert.equal(snapshot.players[1].hp,83);
     if(mode===2){
      assert.equal(snapshot.players[0].slot,5); // forged third weapon rejected
      assert.equal(snapshot.players[1].hp,0);

@@ -1,0 +1,136 @@
+export const bosses=['Big Earl','Red Ryder','The Reaper','Frost Jack','King Cob','Cinder Smith'];
+export const regions=['Green Acres','Dust Valley','Amber Orchard','Frost Fields','Moon Ranch','Ember Forge'];
+export const mutators=['Open pasture','Heavy hay','Moonlight surge','Rich harvest','Stampede'];
+export const ruleTips=[
+  'Wide lanes and fewer places to hide.',
+  'Double stacks block shots. Dash around them.',
+  'Low gravity lets you jump over tall bales.',
+  'Every knockout pays double coins.',
+  'Farmers arrive faster and rush in packs.'
+];
+export const totalStages=regions.length*4;
+export const rushUnlock=12;
+export const guardUnlock=8;
+export const weaponRankIndex=[0,1,6,7,10];
+export const stageGoal=stage=>85+5*Math.floor((stage-1)/4);
+export const stageStars=(stage,seconds,hits)=>1|(seconds<=stageGoal(stage)?2:0)|(hits<=3?4:0);
+export const starCount=mask=>(mask&1)+((mask>>1)&1)+((mask>>2)&1);
+export const routes=['Barn Run','Hay Maze','Tomato Rush','Last Stand'];
+export const skyColors=[0xffffff,0xffc495,0xffabc3,0xc1e9ff,0x685597,0xff774c];
+export const upgrades=[
+ ['Milk Blaster','+20% damage per rank',30,10],
+ ['Berry Burst','+25% pellet damage per rank',30,10],
+ ['Power Moo','+15 damage and −0.6s cooldown',45,5],
+ ['Shell Bell','Block damage for 4s at each wave start',90,1],
+ ['Quick Draw','Reload 35% faster',105,1],
+ ['Life Bloom','Heal 5 HP with every knockout',180,1],
+ ['Honeycomb','Honey blasts slow groups. +18% damage.',55,6,2],
+ ['Storm Coil','Pierces enemies in a line. +20% damage.',70,6,6],
+ ['Hoof Dash','Cut dash cooldown by 0.5 seconds.',40,4],
+ ['Thunder Hooves','Dash strikes nearby farmers for 55 HP.',135,1,4],
+ ['Frostbite','Freezes groups. +15% damage.',90,6,12],
+ ['Milk Guard','Reflect shots for 2.5s. −1s cooldown.',75,4,guardUnlock]
+];
+export const weaponUnlocks=weaponRankIndex.map(i=>upgrades[i][4]||0);
+// Mastery follows actual use, independent of how coins are spent.
+export const mastery=[
+  {stage:10,kills:70,perk:'KOs refund 3 shots'},
+  {stage:12,kills:55,perk:'10 pellets per shot'},
+  {stage:14,kills:50,perk:'Extra damage to sticky targets'},
+  {stage:16,kills:45,perk:'Lightning chains to a neighbor'},
+  {stage:18,kills:40,perk:'Frozen targets take +100 damage'}
+];
+
+const integer=(n,max)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
+export function campaign(dev=false){
+  const key=dev?'bessie-dev-campaign':'bessie-campaign';
+  let old={};
+  try{old=JSON.parse(localStorage.getItem(key))||{}}catch{}
+  const cleared=integer(old.cleared,totalStages);
+  // Preserve the original six rank indices and give old clears their first star.
+  const data={
+    coins:integer(old.coins,Number.MAX_SAFE_INTEGER),cleared,
+    ranks:upgrades.map((u,i)=>integer(old.ranks?.[i],u[3])),
+    preferred:integer(old.preferred,weaponUnlocks.length-1),
+    kills:mastery.map((m,i)=>integer(old.kills?.[i],m.kills)),
+    ...(dev?{masterAll:old.masterAll===true}:{}),
+    stars:Array.from({length:totalStages},(_,i)=>i<cleared||dev&&old.stars?.[i]?integer(old.stars?.[i],7)|1:0),
+    rush:{best:integer(old.rush?.best,86400000),won:integer(old.rush?.won,999999),
+      waves:integer(old.rush?.waves,bosses.length),score:integer(old.rush?.score,Number.MAX_SAFE_INTEGER)},
+    times:Array.from({length:totalStages},(_,i)=>integer(old.times?.[i],86400000)),
+    bells:Array.from({length:totalStages},(_,i)=>old.bells?.[i]===true)
+  };
+  if(!dev&&weaponUnlocks[data.preferred]>cleared)data.preferred=0;
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}};
+  return {
+    dev,data,
+    restore(backup){Object.assign(data,backup);return save()},
+    get available(){return dev?totalStages:Math.min(totalStages,data.cleared+1)},
+    get stars(){return data.stars.reduce((sum,n)=>sum+starCount(n),0)},
+    get hunts(){return data.bells.filter(Boolean).length},
+    get canRush(){return dev||data.cleared>=rushUnlock},
+    get canGuard(){return dev||data.cleared>=guardUnlock},
+    equip(slot){
+      if(!Number.isInteger(slot)||slot<0||slot>=weaponUnlocks.length||(!dev&&data.cleared<weaponUnlocks[slot]))return false;
+      data.preferred=slot;
+      save();
+      return true;
+    },
+    mastered(slot){
+      if(dev)return data.masterAll;
+      const m=mastery[slot];
+      return data.cleared>=m.stage&&data.kills[slot]>=m.kills;
+    },
+    // KO coins are saved immediately after the counter changes.
+    credit(slot){
+      if(dev||data.kills[slot]>=mastery[slot].kills)return false;
+      data.kills[slot]++;
+      return this.mastered(slot);
+    },
+    finishRush(waves,seconds,score){
+      if(!this.canRush)return 0;
+      const r=data.rush;
+      r.waves=Math.max(r.waves,waves);
+      r.score=Math.max(r.score,score);
+      let prize=0;
+      if(waves===bosses.length){
+        prize=r.won?65:150;
+        r.won++;
+        r.best=Math.min(r.best||Infinity,Math.ceil(seconds*1000));
+      }
+      this.earn(prize);
+      return prize;
+    },
+    hunt(stage){
+      if(data.bells[stage-1])return 0;
+      data.bells[stage-1]=true;
+      this.earn(35);
+      return 35;
+    },
+    earn(n){data.coins+=n;save()},
+    win(stage,seconds=Infinity,hits=Infinity){
+      const index=stage-1, fresh=!(data.stars[index]&1);
+      const mask=stageStars(stage,seconds,hits);
+      const bonus=(fresh?50:15)+20*starCount(mask&~data.stars[index]&6);
+      data.stars[index]|=mask;
+      const ms=Math.ceil(seconds*1000);
+      if(Number.isFinite(ms))data.times[index]=Math.min(ms,data.times[index]||Infinity);
+      if(!dev)data.cleared=Math.max(data.cleared,stage);
+      this.earn(bonus);
+      return bonus;
+    },
+    cost(i){return dev?0:upgrades[i][2]+data.ranks[i]*12},
+    locked(i){return !dev&&data.cleared<(upgrades[i][4]||0)},
+    buy(i){
+      const cost=this.cost(i);
+      if(this.locked(i)||data.coins<cost||data.ranks[i]>=upgrades[i][3])return false;
+      data.coins-=cost;data.ranks[i]++;save();return true;
+    },
+    tune(max){
+      if(!dev)return;
+      data.ranks=upgrades.map(u=>max?u[3]:0);
+      data.masterAll=max;
+      save();
+    }
+  };
+}

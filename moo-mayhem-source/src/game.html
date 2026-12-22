@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moo Mayhem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#19203c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%AE%3C/text%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body data-state="menu">
+<!--ICONS-->
+<main id="game">
+ <div id="cover"></div>
+ <canvas id="world" aria-label="First-person view of the pasture"></canvas>
+ <section id="home">
+   <div id="menu">
+     <h1><!--LOGO--></h1>
+     <button id="start" class="btn green"><svg><use href="#i-play"/></svg>Play</button>
+     <button id="multi" class="btn">Multiplayer</button>
+     <button id="guide" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
+     <div class="homeLinks"><button id="stages">Stages</button><button id="shop"></button></div>
+     <div id="best"><svg><use href="#i-trophy"/></svg>Best<span class="best">0</span></div>
+   </div>
+ </section>
+ <section id="hud" aria-label="Game stats">
+   <div id="hurt"></div>
+   <div id="rush"></div>
+   <div class="panel vital"><svg><use href="#i-heart"/></svg><div class="bar"><div id="life"></div></div><span id="hp">100</span></div>
+   <div class="panel points"><svg><use href="#i-trophy"/></svg><span id="score">0</span></div>
+   <div class="round"><div id="wave"></div><div id="left"></div><div id="boss" hidden>BIG EARL<div class="bar"><div></div></div></div></div>
+   <div id="edgeHints"></div>
+   <div id="numbers"></div>
+   <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div><div id="hit"></div>
+   <div id="feed" role="status"></div>
+   <div id="prompt"></div>
+   <div id="danger"></div>
+   <div id="runStats"></div>
+   <div id="scores" hidden></div><div id="objective"></div><div id="netHint"></div><div id="say"></div>
+   <div id="bells"></div>
+   <div id="dashMeter" class="panel"><span id="dashState">Dash</span><kbd>Shift</kbd></div>
+   <div id="beaconMeter" class="panel" hidden><span id="beaconText"></span><kbd>B</kbd></div>
+   <div id="guardMeter" class="panel" hidden><span id="guardState">Guard</span><kbd>G</kbd></div>
+   <div id="lockHelp" hidden>Click to lock mouse</div>
+   <div id="power" class="panel"><svg><use href="#i-cow"/></svg><div><span>Power moo</span><div class="bar"><div id="charge"></div></div></div><kbd>E</kbd></div>
+   <div id="weapon" class="panel"><div><span id="gun"></span><div id="clips"></div></div><div id="ammo"></div></div>
+   <div id="controlsHint">WASD move &nbsp; • &nbsp; Mouse aim &nbsp; • &nbsp; Click fire &nbsp; • &nbsp; Q swap &nbsp; • &nbsp; Shift dash</div>
+ </section>
+ <div id="touch">
+  <div id="stick"><div></div></div>
+  <button id="jump" class="touch-btn" aria-label="Jump"><svg><use href="#i-up"/></svg></button>
+  <button id="shoot" class="touch-btn" aria-label="Shoot"><svg><use href="#i-fire"/></svg></button>
+  <button id="switch" class="touch-btn" aria-label="Swap weapon"><svg><use href="#i-swap"/></svg></button>
+  <button id="moo" class="touch-btn" aria-label="Power moo"><svg><use href="#i-cow"/></svg></button>
+  <button id="beacon" class="touch-btn" aria-label="Herd Beacon" hidden><span id="beaconIcon">+</span></button>
+  <button id="guard" class="touch-btn" aria-label="Milk Guard" hidden><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1h3v2h4v2h3v9h-2v3h-3v3h-3v2h-4v-2H7v-3H4v-3H2V5h3V3h4V1zm0 3v15h2v-2h2v-3h3V7h-4V5h-2V4z"/></svg></button>
+  <button id="dash" class="touch-btn" aria-label="Dash"><svg viewBox="0 0 20 20"><path d="M1 4h5v2h2v2h2v4H8v2H6v2H1v-2h2v-2h2V8H3V6H1zm9 0h5v2h2v2h2v4h-2v2h-2v2h-5v-2h2v-2h2V8h-2V6h-2z"/></svg></button>
+ </div>
+ <button id="pauseBtn" class="square" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+ <div class="top">
+   <button id="savesBtn" class="square" aria-label="Save backups" title="Save backups"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h15v2h2v2h2v16H2V2zm4 1v7h10V3zm5 1h3v5h-3zM6 14v6h12v-6z"/></svg></button>
+   <button id="sound" class="square" aria-label="Mute sound" title="Mute sound"><svg><use href="#i-sound"/></svg></button>
+   <button id="fullscreen" class="square" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#i-full"/></svg></button>
+ </div>
+ <div id="shade">
+  <!--ONLINE-->
+  <section class="dialog" id="backups" role="dialog" aria-labelledby="saveTitle" hidden>
+   <button id="leaveSaves" class="square" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+   <h2 id="saveTitle">Save files</h2>
+   <p id="saveType"></p>
+   <div class="record"><div>Cleared<b id="savedStages"></b></div><div>Coins<b id="savedCoins"></b></div><div>Stars<b id="savedStars"></b></div></div>
+   <p id="saveStatus" class="tip" role="status"></p>
+   <button id="export" class="btn green">Export save</button>
+   <button id="import" class="btn">Import save</button>
+   <input id="saveFile" type="file" accept=".json,application/json" hidden>
+   <button id="restore" class="btn" hidden>Replace save</button>
+   <button id="cancelRestore" class="textbtn" hidden>Cancel</button>
+  </section>
+  <section class="dialog" id="store" role="dialog" aria-label="Campaign and farm shop" hidden>
+   <button id="leave" class="square" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+   <header><h2 id="shopTitle">Farm shop</h2><p id="wallet"></p></header>
+   <div id="workbench">
+    <div id="catalog">
+     <nav id="categories" aria-label="Campaign"><button id="chooseStage">Stages</button><button id="gear">Weapons</button><button id="skills">Abilities</button><button id="rushMode">Rush</button></nav>
+     <div id="atlas"></div><div id="goods"></div><div id="roster" hidden></div>
+    </div>
+    <div id="stageInfo">
+     <div id="vista">
+      <div id="route"><button id="prev" aria-label="Previous stage">&#9664;</button><div id="destination"></div><button id="next" aria-label="Next stage">&#9654;</button></div>
+     </div>
+     <div id="rule"></div>
+     <div id="threat"></div>
+     <div id="goals"></div>
+     <div id="hunt"></div>
+     <button id="launch" class="btn green">Play</button>
+    </div>
+   </div>
+   <div id="devTools" hidden><span id="devStatus">Dev mode</span><button id="devSkip">Skip stage</button><button id="devMax">Max upgrades</button><button id="devReset">Base gear</button><button id="devBoss">Fight boss</button></div>
+  </section>
+  <section class="dialog" id="how" role="dialog" aria-labelledby="howTitle" aria-modal="true" hidden>
+    <button class="square" id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    <h2 id="howTitle">How to play</h2>
+    <p>You're Bessie, a pregnant cow. Survive five waves per stage. Defeat the boss and earn coins for upgrades!</p>
+    <div class="desktop guide">
+      <div><kbd>W A S D</kbd> Move</div><div><kbd>Mouse</kbd> Aim</div>
+      <div><kbd>Click</kbd> Fire</div><div><kbd>Space</kbd> Jump</div>
+      <div><kbd>Q</kbd> Swap guns</div><div><kbd>R</kbd> Reload</div>
+      <div><kbd>E</kbd> Power moo</div><div><kbd>Esc</kbd> Pause</div>
+      <div><kbd>Shift</kbd> Dash</div><div><kbd>1 – 5</kbd> Weapons</div>
+    </div>
+    <p class="desktop tip">Play locks the mouse. Arrow keys aim and F fires. Clear stage 8 to reflect shots with G.</p>
+    <div class="mobile guide">
+     <div><svg><use href="#i-fire"/></svg>Hold to fire</div>
+     <div><svg><use href="#i-up"/></svg>Jump</div>
+     <div><svg><use href="#i-swap"/></svg>Swap guns</div>
+     <div><svg><use href="#i-cow"/></svg>Power moo</div>
+    </div>
+    <p class="mobile tip">Drag to aim. Use the stick to move and the double arrow to dash. After stage 8, tap the shield to reflect shots.</p>
+    <p>After stage 3, press B or tap + to plant a healing beacon that zaps enemies. Find all three bells for 35 coins.</p>
+    <button id="gotit" class="btn green">Got it</button>
+  </section>
+  <section class="dialog compact" id="pause" role="dialog" aria-label="Paused" hidden>
+    <h2>Paused</h2>
+    <p id="summary"></p>
+    <div id="practice" hidden><button id="dev-safe" aria-pressed="false">Invincible</button><button id="dev-ammo" aria-pressed="false">Infinite ammo</button></div>
+    <p class="desktop tip">Enter to resume and lock the mouse</p>
+    <button id="resume" class="btn green"><svg><use href="#i-play"/></svg>Resume</button>
+    <button id="learn" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
+    <button class="textbtn homeBtn">Main menu</button>
+  </section>
+  <section class="dialog compact" id="over" role="dialog" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="message"></p>
+    <div id="medals"></div>
+    <p id="unlocks" class="tip" hidden></p>
+    <div class="record"><div>Score<b id="finalScore"></b></div><div>Best<b class="best"></b></div></div>
+    <button id="retry" class="btn green"><svg><use href="#i-play"/></svg>Play again</button>
+    <button class="textbtn" id="spend">Farm shop</button>
+    <button class="textbtn homeBtn">Main menu</button>
+  </section>
+  <section class="dialog compact" id="error" hidden><h2>Aw, hay!</h2><p id="reason"></p><button class="textbtn homeBtn">Main menu</button></section>
+ </div>
+ <div id="loading" hidden>Opening the gate<span>...</span></div>
+</main>
+<!--LICENSES-->
+<script>/*CODE*/</script>
+</body>
+</html>

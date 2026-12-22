@@ -1,0 +1,148 @@
+import {chromium} from 'playwright-core';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {totalStages,upgrades} from '../src/campaign.js';
+import {weapons} from '../src/arsenal.js';
+
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+const root='http://127.0.0.1:3000/';
+const errors=[];
+const collect=page=>{
+  page.setDefaultTimeout(20000);
+  page.on('pageerror',error=>{console.error(error);errors.push(error.message)});
+};
+const picture=async(page,name)=>{
+  await page.waitForTimeout(250);
+  await page.screenshot({path:'scratch/'+name+'.png'});
+};
+const checkLayout=async(page,tab)=>{
+  const layout=await page.evaluate(()=>{
+    const store=document.getElementById('store');
+    const controls=Array.from(store.querySelectorAll('button:not([hidden])')).filter(b=>b.offsetWidth>0);
+    return {scroll:store.scrollHeight-store.clientHeight,clipped:controls.filter(b=>{
+      const r=b.getBoundingClientRect();
+      return r.x<0||r.right>innerWidth+1||b.scrollWidth>b.clientWidth+1;
+    }).map(b=>b.textContent)};
+  });
+  console.log(tab,layout);
+  assert.deepEqual(layout.clipped,[]);
+  assert.ok(layout.scroll<3,'Must fit without scrolling on '+tab);
+};
+try{
+  const page=await browser.newPage({viewport:{width:1120,height:680}});
+  collect(page);
+  const regular=JSON.stringify({coins:40,cleared:1,ranks:[1,0,0,0,0,0]});
+  await page.goto(root);
+  await page.evaluate(json=>localStorage.setItem('bessie-campaign',json),regular);
+  await page.reload();
+  await page.click('#stages');
+  assert.equal(await page.locator('#atlas button:enabled').count(),2);
+  assert.equal(await page.locator('#devBoss').isVisible(),false);
+  await picture(page,'regular');
+  await page.click('#rushMode');
+  assert.ok(await page.isDisabled('#launch'));
+  await page.click('#gear');
+  assert.ok(await page.isDisabled('[data-weapon="2"]'));
+  await page.goto(root+'?dev=1');
+  await page.click('#stages');
+  assert.equal(await page.locator('#atlas button:enabled').count(),totalStages);
+  await page.locator('#atlas button').nth(totalStages-2).click();
+  await page.click('#devSkip');
+  await picture(page,'atlas');
+  await checkLayout(page,'dev stages');
+  assert.match(await page.textContent('#launch'),new RegExp('stage '+totalStages));
+  await page.click('#gear');
+  await page.click('[data-weapon="2"]');
+  assert.equal(await page.getAttribute('[data-weapon="2"]','aria-pressed'),'true');
+  await page.click('#goods button:last-child');
+  const ranks=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bessie-dev-campaign')).ranks);
+  assert.equal((await ranks())[10],1);
+  await page.click('#devMax');
+  assert.deepEqual(await ranks(),upgrades.map(u=>u[3]));
+  await page.click('#devReset');
+  assert.ok((await ranks()).every(n=>n===0));
+  await page.click('#skills');
+  await checkLayout(page,'dev skills');
+  await picture(page,'skills');
+  await page.click('#devMax');
+  await page.click('#devBoss');
+  await page.waitForSelector('#boss');
+  assert.match(await page.textContent('#boss'),/Cinder Smith/);
+  assert.match(await page.textContent('#wave'),/Wave 5/);
+  assert.equal(await page.textContent('#gun'),weapons[2].name);
+  await page.keyboard.press('g');
+  await page.waitForFunction(()=>document.querySelector('#guardState').textContent.startsWith('Reflect'));
+  await page.keyboard.press('Shift');
+  await page.waitForFunction(()=>document.querySelector('#dashState').textContent.includes('s',4));
+  for(const slot of [2,3,4]){
+    await page.keyboard.press(String(slot+1));
+    await page.waitForFunction(name=>document.querySelector('#gun').textContent===name,weapons[slot].name);
+    await page.keyboard.down('f');
+    await page.waitForFunction(max=>Number(document.querySelector('#ammo').textContent)<max,weapons[slot].max);
+    await page.keyboard.up('f');
+  }
+  await picture(page,'devboss');
+  await page.keyboard.press('p');
+  await page.waitForSelector('#resume');
+  await page.click('#dev-safe');
+  await page.click('#dev-ammo');
+  await picture(page,'practice');
+  await page.click('#pause .homeBtn');
+  await page.click('#stages');
+  await page.locator('#atlas button').first().click();
+  await page.click('#rushMode');
+  await page.click('#roster button:last-child');
+  assert.match(await page.textContent('#threat'),/Cinder Smith/);
+  await picture(page,'rush');
+  await page.click('#launch');
+  await page.waitForSelector('#boss');
+  assert.match(await page.textContent('#boss'),/Big Earl/);
+  assert.match(await page.textContent('#wave'),/Rush • Boss 1\/6/);
+  assert.match(await page.textContent('#bells'),/Invincible/);
+  await page.keyboard.down('f');
+  await page.waitForFunction(()=>document.querySelector('#runStats').textContent.startsWith('2s'));
+  await page.keyboard.up('f');
+  assert.equal(await page.textContent('#ammo'),String(weapons[2].max));
+  await page.keyboard.press('p');
+  await page.waitForSelector('#resume');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('bessie-campaign')),regular);
+  await page.goto(root);
+  assert.equal(await page.textContent('#start'),'Stage 2');
+  assert.equal(await page.textContent('#shop'),'Shop • 40');
+  await page.close();
+
+  const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  collect(mobile);
+  await mobile.context().setOffline(true);
+  await mobile.setContent(await readFile('Moo Mayhem Dev.html','utf8'));
+  await mobile.tap('#stages');
+  await mobile.locator('#atlas button').last().tap();
+  for(const [width,height] of [[390,844],[360,640],[844,390],[768,1024],[1024,768]]){
+    await mobile.setViewportSize({width,height});
+    await mobile.tap('#chooseStage');
+    await picture(mobile,'atlas'+width);
+    await checkLayout(mobile,'stages '+width);
+    await mobile.tap('#skills');
+    await checkLayout(mobile,'abilities '+width);
+    await mobile.tap('#gear');
+    await checkLayout(mobile,'weapons '+width);
+    await mobile.tap('#rushMode');
+    await checkLayout(mobile,'rush '+width);
+  }
+  await mobile.setViewportSize({width:844,height:390});
+  await mobile.tap('#chooseStage');
+  await mobile.tap('#devMax');
+  await mobile.tap('#launch');
+  await mobile.waitForSelector('#hud');
+  await mobile.tap('#guard');
+  await mobile.waitForFunction(()=>document.querySelector('#prompt').textContent==='Reflecting!');
+  await mobile.tap('#dash');
+  await mobile.waitForFunction(()=>parseFloat(document.querySelector('#dash').style.opacity)<1);
+  await mobile.tap('#switch');
+  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Berry burst');
+  await mobile.tap('#switch');
+  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Honeycomb');
+  await picture(mobile,'honeytouch');
+  assert.deepEqual(errors,[]);
+  console.log('Dev save isolation, layout, combat, boss skip, free upgrades, touch and offline dev build passed');
+}finally{await browser.close()}

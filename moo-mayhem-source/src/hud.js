@@ -1,0 +1,109 @@
+import {flagHint} from './flag.js';
+import {bosses} from './campaign.js';
+import {Vector3} from 'three';
+import {weapons} from './arsenal.js';
+const $=id=>document.getElementById(id);
+const set=(id,value)=>{
+  const el=$(id), text=String(value);
+  if(el.textContent!==text)el.textContent=text;
+};
+const pos=new Vector3();
+
+export class Hud {
+  constructor(){
+    this.hints=Array.from({length:12},()=>$('edgeHints').appendChild(document.createElement('i')));
+    this.cells=Array.from({length:18},()=>$('clips').appendChild(document.createElement('i')));
+  }
+  clear(){
+    $('numbers').replaceChildren();
+    this.announce('',0);
+  }
+  announce(message,seconds){
+    set('feed',message);
+    this.timer=seconds;
+  }
+  points(x,z,score,camera){
+    pos.set(x,1.97,z).project(camera);
+    const point=document.createElement('div');
+    point.textContent='+'+score;
+    const onScreen=Math.abs(pos.x)<.9&&Math.abs(pos.y)<.88&&pos.z<1;
+    point.style.left=(onScreen?50+pos.x*50:50)+'%';
+    point.style.top=(onScreen?50-pos.y*50:42)+'%';
+    $('numbers').appendChild(point);
+    point.addEventListener('animationend',()=>point.remove(),{once:true});
+  }
+  update(game,dt){
+    const {wave,hero:p,cam,score,hurt,hit,hitKill,pending,enemies,breakTime}=game;
+    const gun=weapons[p.slot], ammo=p.ammo[p.slot];
+    $('beaconMeter').hidden=$('beacon').hidden=!game.beaconEnabled;
+    if(game.beaconEnabled){
+      const seconds=Math.ceil(game.field?.left||0);
+      set('beaconText',seconds?'Beacon '+seconds+'s':game.energy>=100?'Beacon':'Beacon '+Math.floor(game.energy)+'%');
+      $('beacon').style.opacity=game.energy>=100?1:.56;
+      set('beaconIcon',seconds|| (game.energy>=100?'+':Math.floor(game.energy)+'%'));
+    }
+    set('objective',game.flag&&!game.breakTime&&game.flag.value<1?'Bonus flag '+Math.floor(game.flag.value*100)+'% • '+flagHint(game.flag,p):'');
+    set('hp',p.hp);
+    $('life').style.width=p.hp+'%';
+    set('score',score.toLocaleString('en-US'));
+    set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits');
+    set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'));
+    set('danger',game.hazards.warning);
+    set('dashState',p.dash?'Dash '+p.dash.toFixed(1)+'s':'Dash');
+    $('rush').style.opacity=Math.min(1,p.dashing*6);
+    $('dash').style.opacity=p.dash?.48:1;
+    $('dashMeter').style.opacity=p.dash?.75:1;
+    const {active,cooldown}=game.guard;
+    $('guard').hidden=$('guardMeter').hidden=!game.guardUnlocked;
+    if(game.guardUnlocked){
+      set('guardState',active?'Reflect '+active.toFixed(1):cooldown?'Guard '+Math.ceil(cooldown)+'s':'Guard');
+      $('guard').style.opacity=$('guardMeter').style.opacity=active||!cooldown?1:.53;
+    }
+    set('wave',(game.rush?'Rush • Boss ':'S'+game.stage+' • Wave ')+wave+'/'+game.waveCount);
+    const left=enemies.length+pending.length;
+    set('left',breakTime?'Next in '+Math.ceil(breakTime):left+' left');
+    $('hurt').style.opacity=Math.min(1,hurt*2);
+    $('hit').style.opacity=Math.min(1,hit*12);
+    $('hit').style.color=hitKill?'#ffb028':'white';
+    const spread=1+(p.slot===1?.31:0)+p.recoil*.36;
+    $('reticle').style.transform='translate(-50%,-50%) scale('+spread+')';
+    this.timer-=dt;
+    $('feed').style.opacity=Math.min(1,Math.max(0,this.timer*3));
+    $('controlsHint').style.opacity=game.time>6?0:1;
+    set('prompt',active?'Reflecting!':p.loading?'Reloading...':p.shield?'Shield '+Math.ceil(p.shield):p.chill?'Frozen!':'');
+    set('ammo',ammo);
+    set('gun',gun.name);
+    $('gun').classList.toggle('mastered',!!game.progress?.mastered(p.slot));
+    const gunColor='#'+gun.color.toString(16).padStart(6,'0');
+    $('ammo').style.color=gunColor;
+    for(let i=0;i<this.cells.length;i++){
+      const cell=this.cells[i];
+      cell.hidden=i>=gun.max;
+      cell.classList.toggle('empty',i>=ammo);
+      cell.style.backgroundColor=i<ammo?gunColor:'';
+    }
+    $('power').querySelector('span').textContent=p.moo?'Moo • '+Math.ceil(p.moo)+'s':'Power moo';
+    $('power').querySelector('kbd').style.opacity=p.moo?.43:1;
+    $('moo').style.opacity=p.moo?.5:1;
+    $('charge').style.width=100*(1-p.moo/(9-game.ranks[2]*.6))+'%';
+    const earl=enemies.find(e=>e.type==='boss');
+    $('boss').hidden=!earl;
+    if(earl)$('boss').firstChild.nodeValue=bosses[game.bossRegion];
+    if(earl)$('boss').querySelector('.bar div').style.width=(100*earl.hp/earl.maxHp)+'%';
+    let count=0;
+    for(const e of enemies){
+      pos.set(e.x,1.3,e.z).project(cam);
+      if(pos.z<1&&Math.abs(pos.x)<.98&&Math.abs(pos.y)<.99)continue;
+      const angle=Math.atan2(e.x-p.x,p.z-e.z)-p.yaw;
+      if(count===this.hints.length)this.hints.push($('edgeHints').appendChild(document.createElement('i')));
+      const hint=this.hints[count++];
+      hint.hidden=false;
+      const x=Math.sin(angle),y=-Math.cos(angle);
+      const limit=Math.min(.467/Math.abs(x),.36/Math.abs(y));
+      hint.style.left=(50+100*x*limit)+'%';
+      hint.style.top=(50+100*y*limit)+'%';
+      hint.style.transform='translate(-50%,-50%) rotate('+angle+'rad)';
+    }
+    for(let i=count;i<this.hints.length;i++)this.hints[i].hidden=true;
+  }
+}

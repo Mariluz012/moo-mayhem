@@ -1,0 +1,214 @@
+import {flagSite,capture} from './src/siege.js';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {randomInt} from 'node:crypto';
+import {Server} from 'socket.io';
+import {plant,pulse} from './src/beacon.js';
+import {Scene} from 'three';
+import {Navigation} from './src/navigation.js';
+import {makePasture} from './src/pasture.js';
+import {weapons} from './src/arsenal.js';
+const http=createServer((req,res)=>{
+ if(req.url.split('?')[0]==='/health')return res.end('ok');
+ if(!['/','/index.html'].includes(req.url.split('?')[0])){res.writeHead(404);return res.end()}
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
+ res.end(readFileSync('dist/index.html'));
+});
+const io=new Server(http,{serveClient:false,maxHttpBufferSize:4096});
+const rooms=new Map(),maps=new Map(),modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const clean=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x1f]/g,' ').trim().slice(0,n):'';
+const emit=(r,k,v)=>io.to(r.code).emit(k,v);
+const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players});
+function spawn(p,i,coop){
+ const [x,z]=coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
+ Object.assign(p,{x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+}
+function wave(r){
+ r.wave++;
+ if(r.mode===5)r.flag=flagSite(r.nav,r.wave);
+ const boss=r.mode===1||r.wave===(r.mode===5?3:5);
+ const region=r.mode===1?r.wave-1:Math.floor((r.stage-1)/4);
+ let n=r.mode===1?3:3+r.wave+Math.floor(r.stage/5)+r.players.length;
+ for(let i=0;i<n;i++){
+  const big=boss&&!i,hp=Math.round((big?750:65)*(1+(r.mode===1?region*3:r.stage)*.035)*(1+r.players.length*.27));
+  const [x,z]=[[-4,-21],[6,-21],[21,-10],[-21,-8],[20,12],[-20,14],[0,21],[12,21],[-13,21],[-12,-21],[15,-21]][i%11];
+  r.bots.push({id:'b'+r.wave+'-'+i,type:big?'boss':i%3===2?'tomato':'fork',region,x,z,y:0,hp,maxHp:hp,cd:1,yaw:0});
+ }
+}
+function start(r){
+ r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
+ if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),r.stage).obstacles));
+ r.nav=maps.get(r.stage);
+ r.players.forEach((p,i)=>{
+  Object.assign(p,{energy:100,bonus:0,score:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:0});
+  spawn(p,i,r.coop);
+ });
+ if(r.coop)wave(r);
+ emit(r,'begin',{mode:r.mode,stage:r.stage});
+}
+function end(r,label,winners=[]){
+ r.play=false;
+ emit(r,'result',{label,winners,players:r.players,stage:r.stage,mode:r.mode});
+ if(r.mode===0&&winners.length&&r.stage<24)r.stage++;
+ for(const p of r.players)p.ready=false;
+ lobby(r);
+}
+function hit(r,t,d,p){
+ if(!t.hp||t.shield>0)return;
+ t.hp=Math.max(0,t.hp-d);
+ if(p)emit(r,'impact',{id:p.id,x:t.x,z:t.z,kill:!t.hp});
+ if(!t.hp){
+  if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
+  if(t.type==='boss')for(const q of r.players)q.bonus+=15;
+  if(!t.type&&!r.coop)t.respawn=3;
+ }
+}
+function shoot(r,p){
+ if(p.shot>r.time||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
+ const gun=weapons[p.slot];p.shot=r.time+gun.interval*.91;
+ const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
+ let range=60;
+ const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw);
+ const list=targets.map(t=>({t,d:dist(t,p)})).sort((a,b)=>a.d-b.d);
+ for(const {t,d} of list){
+  const x=t.x-p.x,z=t.z-p.z;
+  if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.68+d*Math.tan(p.pitch)-t.y-1.12)>(t.type==='boss'?2:1.24)||!r.nav.clear(p,t,.01))continue;
+  range=d;
+  const amount=[26,d<7?86:39,48,51,70][p.slot]*(r.coop?1.65:1);
+  hit(r,t,amount,p);
+  if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
+   e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
+  }
+  if(p.slot!==3)break;
+ }
+ emit(r,'trace',{id:p.id,x:p.x,y:p.y+1.5,z:p.z,dx:dx*range,dz:dz*range,dy:range*Math.tan(p.pitch),color:gun.color});
+}
+function tick(r){
+ const dt=.05;
+ r.time+=dt;
+ const live=r.players.filter(p=>p.hp);
+ if(r.players.length<2)return end(r,'A player left • waiting for friends');
+ if(r.coop&&!live.length)return end(r,'Herd down');
+ for(const [i,p] of r.players.entries()){
+  p.energy=Math.min(100,p.energy+3*dt);
+  p.shield=Math.max(0,p.shield-dt);
+  if(p.hp)continue;
+  if(r.coop){
+   p.revive=live.some(a=>dist(a,p)<3&&r.nav.clear(a,p,.01))?p.revive+dt:0;
+   if(p.revive>=2){p.hp=65;p.shield=3;p.revive=0}
+  }else if(r.mode!==4&&(p.respawn-=dt)<=0)spawn(p,i,false);
+ }
+ if(r.coop){
+  for(const f of r.fields){
+   const owner=r.players.find(p=>p.id===f.owner);
+   if(owner)pulse(f,dt,live,r.bots,r.nav,(t,d)=>hit(r,t,d,owner));
+   else f.left=0;
+  }
+  r.fields=r.fields.filter(f=>f.left);
+  r.bots=r.bots.filter(b=>b.hp);
+  if(r.flag&&capture(r.flag,live,r.bots,dt)){
+   for(const p of r.players){p.bonus+=10;p.energy=Math.min(100,p.energy+25)}
+  }
+  if(!r.bots.length&&(!r.flag||r.flag.value===1)){
+   if(r.wave===(r.mode===1?6:r.mode===5?3:5))return end(r,'Herd victory!',r.players.map(p=>p.id));
+   for(const p of r.players){p.hp=Math.min(100,p.hp+30);p.shield=2}
+   wave(r);
+  }
+  for(const b of r.bots){
+   const t=live.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);
+   const d=dist(t,b),big=b.type==='boss';
+   b.yaw=Math.atan2(t.x-b.x,t.z-b.z);b.cd-=dt;
+   if(d>(b.type==='tomato'?11:1.75)||!r.nav.clear(b,t,.01)){
+    const v=r.nav.steer(b,t,.45),s=dt*(b.slow>r.time?1:2.7);
+    r.nav.slide(b,v.x*s,v.z*s,.45);
+   }
+   if(b.cd<=0&&d<16&&r.nav.clear(b,t,.01)){
+    if(d<2)hit(r,t,big?22:11);
+    else if(b.type!=='fork'){
+     const fan=big?1+b.region%3:0;
+     if(big&&b.region===2&&r.bots.length<5)r.bots.push({...b,id:'minion'+r.time,type:'fork',hp:75,maxHp:75,x:b.x+1,cd:2});
+     for(let i=-fan;i<=fan;i++)r.shots.push({x:b.x,z:b.z,y:1.3,ice:big&&b.region===3,damage:big&&b.region===5?16:10,dx:Math.sin(b.yaw+i*.19)*10,dz:Math.cos(b.yaw+i*.19)*10,ttl:2});
+    }
+    b.cd=big?1.65:1.25;
+   }
+  }
+  r.shots=r.shots.filter(s=>{
+   const next={x:s.x+s.dx*dt,z:s.z+s.dz*dt};
+   if(!r.nav.clear(s,next,.01))return false;
+   Object.assign(s,next);
+   for(const p of live)if(dist(p,s)<.86&&p.y<1.4){hit(r,p,s.damage);if(s.ice&&p.shield<=0)p.slow=r.time+1.6;return false}
+   return (s.ttl-=dt)>0;
+  });
+ }
+ const timeout=r.time>=r.limit;
+ if(r.mode===4){
+  const caught=!live.some(p=>!p.team);
+  if(caught||timeout||!live.some(p=>p.team))return end(r,caught?'Farmer wins!':'Cows escape!',r.players.filter(p=>p.team===+caught).map(p=>p.id));
+ }else if(!r.coop){
+  const scores=r.players.map(p=>r.players.filter(q=>q.team===p.team).reduce((n,q)=>n+q.score,0));
+  const best=Math.max(...scores);
+  if(timeout||best>=(r.mode===3?15:10)){
+   const w=r.players.filter((p,i)=>scores[i]===best);
+   return end(r,new Set(w.map(p=>p.team)).size>1?'Draw':(r.mode===3?(w[0].team?'Farmers':'Cows'):w[0].name)+' win!',w.map(p=>p.id));
+  }
+ }else if(timeout)return end(r,'Time up');
+ emit(r,'state',{flag:r.flag,fields:r.fields,players:r.players,bots:r.bots,shots:r.shots,wave:r.wave,left:Math.ceil(r.limit-r.time),time:r.time});
+}
+setInterval(()=>{for(const r of rooms.values())if(r.play)tick(r)},50);
+io.on('connection',s=>{
+ let r,p,lastChat=0,lastMove=0;
+ const error=m=>s.emit('notice',m);
+ s.on('list',()=>s.emit('rooms',[...rooms.values()].filter(a=>a.public&&!a.play&&a.players.length<a.max).map(a=>[a.code,modes[a.mode],a.players.length,a.max])));
+ s.on('join',o=>{
+  if(r||!o||typeof o!=='object')return;
+  const name=clean(o.name,14)||'Bessie';
+  if(o.create){
+   if(rooms.size>=64)return error('Server full');
+   let code;
+   do{code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')}while(rooms.has(code));
+   const mode=Number.isInteger(o.mode)&&modes[o.mode]?o.mode:0;
+   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=24?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
+   rooms.set(code,r);
+  }else{
+   const a=rooms.get(clean(o.code,6).toUpperCase());
+   if(!a||a.play||a.players.length>=a.max)return error('Room missing, full or playing');
+   r=a;
+  }
+  p={name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
+  r.players.push(p);s.join(r.code);lobby(r);
+ });
+ s.on('ready',()=>{if(r&&!r.play){p.ready=!p.ready;lobby(r)}});
+ s.on('start',()=>{if(r&&!r.play&&r.players[0]===p&&r.players.length>=2&&r.players.every(q=>q.ready))start(r)});
+ s.on('chat',v=>{if(r&&Date.now()-lastChat>600&&clean(v,120)){lastChat=Date.now();emit(r,'chat',p.name+' • '+clean(v,120))}});
+ s.on('move',o=>{
+  if(!r?.play||!p.hp||!o||o.life!==p.life||(!o.beacon&&!o.fire&&!o.moo&&!o.guard&&Date.now()-lastMove<12))return;
+  lastMove=Date.now();
+  if(![o.x,o.y,o.z,o.yaw,o.pitch].every(Number.isFinite))return;
+  if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<10){
+   p.y=Math.max(0,Math.min(5,o.y));
+   r.nav.slide(p,o.x-p.x,o.z-p.z,.38);
+  }
+  p.yaw=o.yaw;p.pitch=Math.max(-1.2,Math.min(1.2,o.pitch));
+  if(Number.isInteger(o.slot)&&o.slot>=0&&o.slot<5)p.slot=o.slot;
+  if(o.beacon&&r.coop&&p.energy>=100&&p.y<.1&&!r.fields.some(f=>f.owner===p.id)){
+   r.fields.push({...plant(p),owner:p.id});p.energy=0;
+  }
+  if(o.fire)shoot(r,p);
+  if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}
+  if(o.moo&&p.moo<=r.time&&r.mode!==4){
+   p.moo=r.time+9;
+   for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&dist(p,t)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
+  }
+ });
+ function leave(){
+  if(!r)return;
+  s.leave(r.code);r.players=r.players.filter(q=>q!==p);
+  if(!r.players.length)rooms.delete(r.code);
+  else if(r.play&&(r.players.length<2||r.mode===3&&new Set(r.players.map(q=>q.team)).size<2))end(r,'Player left • match stopped');
+  else if(!r.play)lobby(r);
+  r=null;
+ }
+ s.on('disconnect',leave);s.on('leave',leave);
+});
+http.listen(Number(process.env.PORT)||3000,'0.0.0.0');

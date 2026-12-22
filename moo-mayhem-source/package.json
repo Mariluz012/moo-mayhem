@@ -1,0 +1,26 @@
+{
+  "name": "moo-mayhem",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Defend the pasture in a solo and multiplayer voxel arcade shooter.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node package.mjs",
+    "art": "node test/portraits.mjs && node test/postcards.mjs && node test/weapon-pics.mjs",
+    "start": "node server.mjs",
+    "test": "mkdir -p scratch && node test/expansion.mjs && node test/guard.mjs && node test/backups.mjs && node test/transfer.mjs && node test/rounds.mjs && node test/keyboard.mjs && node test/smoke.mjs && node test/endings.mjs && node test/shop.mjs && node test/dev.mjs && node test/rush.mjs && node test/rush-ui.mjs && node test/campaign.mjs",
+    "lan": "node build.mjs && node portable.mjs",
+    "test:online": "mkdir -p scratch && node test/rooms.mjs && node test/online.mjs && node test/teamplay.mjs && node test/siege.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

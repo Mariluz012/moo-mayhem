@@ -1,0 +1,22 @@
+// Flag sites are inside the perimeter fence, near the existing spawn lanes.
+const sites=[[0,10],[-15,-8],[14,12]];
+export function flagSite(nav,wave){
+ const [x,z]=sites[wave-1];
+ for(let i=0;i<9;i++)for(let j=-i;j<=i;j++)for(const k of [-i,i]){
+  for(const [dx,dz] of [[j,k],[k,j]]){
+   const p={x:x+dx,z:z+dz,y:0};
+   if(Math.abs(p.x)>20||Math.abs(p.z)>20)continue;
+   nav.slide(p,0,0,1.6);
+   if(p.x===x+dx&&p.z===z+dz)return {...p,value:0,contested:false};
+  }
+ }
+ throw Error('Missing flag site');
+}
+export function capture(site,players,bots,dt){
+ if(site.value>=1)return false;
+ const nearby=p=>p.hp>0&&Math.hypot(p.x-site.x,p.z-site.z)<=4;
+ const allies=players.filter(nearby).length;
+ site.contested=bots.some(nearby);
+ if(allies&&!site.contested)site.value=Math.min(1,site.value+dt*(1+.5*(allies-1))/8);
+ return site.value===1;
+}

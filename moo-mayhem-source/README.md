@@ -1,0 +1,108 @@
+# Moo Mayhem 1.3
+
+Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
+
+## Multiplayer
+
+One computer runs the server. Everybody else needs only a browser with WebGL 2. The offline HTML files still play solo without a server.
+
+### Same Wi-Fi
+
+1. Extract **Moo Mayhem LAN.zip**. Install Node.js 20 or newer from [nodejs.org](https://nodejs.org/) on the host only.
+2. Open **Start Windows.cmd** or **Start Mac.command**. Alternatively run `node host.cjs` from the extracted folder. Keep the terminal open. Permit private network access if your firewall asks.
+3. Everyone opens the same **Same Wi-Fi** URL printed by the server. If there are several addresses, use the one for your Wi-Fi adapter. Guest networks may block local communication. On the host only, `http://localhost:3000` works too. A localhost invite works only on the host.
+4. Click **Multiplayer**, enter a name, choose a cow skin, mode and stage, then **Create room**. Rooms start private. The invite button copies a link with the room code. Friends can also enter the six characters manually. Public rooms appear under **Refresh public rooms** on the same server.
+5. Everyone selects **Ready up**. The first player clicks **Start match**. Click the canvas for mouse capture. Press **T** or pause for chat. Multiplayer continues during pause. Leave through the pause menu. The first remaining player inherits hosting when a host leaves.
+
+### Different networks
+
+The workspace preview is personal. To share a public game link, deploy the source to one Node web service. Do not expose your home router.
+
+1. Extract **Moo Mayhem Source.zip** and put its contents in the root of your own GitHub repository. Include the assets, source, licenses, package files and server.
+2. In Render choose **New → Web Service**, connect the repository and select Node. Use the build command `npm ci --include=dev && npm run build` and start command `npm start`. Set health check path `/health`. Choose one instance and review hosting prices before deploying. A Render Blueprint file is also included.
+3. Open the resulting HTTPS URL and choose **Multiplayer**. Send the room invite to friends. All clients must reach the same server. If a free service sleeps, wake it before inviting people. Redeploys and restarts end active rooms.
+4. For updates, push the updated source and redeploy. Workspace builds do not automatically update your repository.
+
+### Rules and progression
+
+| Mode | Players | Objective |
+| --- | --- | --- |
+| Campaign | 2–4 | Five waves on each of 24 maps. Win to advance the lobby to the next stage. |
+| Flag Siege | 2–4 | Raise three flags and defeat all three waves within 180 seconds. The regional boss guards the last flag. |
+| Boss Rush | 2–4 | Defeat six bosses and their escorts in one arena. |
+| Free for All | 2–8 | First to 10 KOs or highest score in three minutes. |
+| Team Battle | 2–8 | Cows versus farmers. First to 15 team KOs or highest team score in three minutes. |
+| Hide and Seek | 2–8 | The host is the farmer. Cows appear as hay bales and have a 15-second head start. Survive to the 100-second mark. |
+
+In **Flag Siege**, stand inside the ring for eight seconds. Each additional teammate inside adds 50% capture speed. Farmers turn the ring red and halt progress until you clear them. Each flag gives everyone 10 bonus XP and 25 beacon charge.
+
+In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All five weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
+
+Earn 5 XP per KO, 15 shared XP per defeated boss and 50 XP for winning. Every 100 XP gives a level. Lavender and Caramel unlock at 100 and 200 XP. Online XP is local to the browser and server address and separate from solo coins, dev saves and backup files.
+
+Use this build with people you trust. Private rooms are unlisted and anyone with the code can join. Public matchmaking and chat have no accounts or moderation. The server manages combat, enemies and scoring but trusts client movement and equipment inputs. No reconnect after a disconnect or mid-game joining. Online battles have simpler boss patterns than solo and omit solo hunts and shop upgrades.
+
+
+## Play
+
+Open **Moo Mayhem.html** with a modern WebGL 2 browser. Click **Play** or press **Enter** to start. The game requests pointer lock on play and resume. Press **Esc** or **P** to pause and release the cursor. If a browser blocks pointer lock, open a top-level tab, drag to aim or use the arrow keys. The offline file contains all game assets, music and fonts.
+
+| Action | Keyboard and mouse |
+| --- | --- |
+| Move | W A S D |
+| Aim | Mouse or arrow keys |
+| Fire | Hold left click or F |
+| Jump | Space |
+| Dash | Shift with movement, or just Shift to go forward |
+| Swap weapon | Q or mouse wheel |
+| Choose a weapon | 1 through 5 |
+| Reload | R or empty the magazine |
+| Power Moo | E |
+| Milk Guard | G, after clearing stage 8 |
+| Sound | M |
+| Pause and release the cursor | Esc or P |
+| Play, resume or retry | Enter |
+
+On touchscreens, use the left stick to move. Drag to aim, hold the crosshair to fire, and tap the double arrow to dash. The cow activates Power Moo, the shield activates Milk Guard, and the opposing arrows swap weapons. Guns reload automatically.
+
+## Campaign
+
+Open **Stages** for the map picker. Each row represents four stages in one region. The right panel shows the arena, stage rule, boss attack and dodge tip. To change your starting gun, open **Shop → Weapons** and select its picture. Use the adjacent price button to buy a permanent rank. Your chosen starter applies to the next run.
+
+| Weapon | Unlock | Mastery requirements | Perk |
+| --- | --- | --- | --- |
+| 1 Milk Blaster | Start | Clear stage 10 and score 70 weapon KOs | Recover 3 rounds per KO |
+| 2 Berry Burst | Start | Clear stage 12 and score 55 weapon KOs | Fire 10 pellets instead of 8 |
+| 3 Honeycomb | Clear stage 2 | Clear stage 14 and score 50 weapon KOs | Deal 45% extra damage to sticky targets |
+| 4 Storm Coil | Clear stage 6 | Clear stage 16 and score 45 weapon KOs | Chain to a nearby target beyond the beam |
+| 5 Frostbite | Clear stage 12 | Clear stage 18 and score 40 weapon KOs | Deal 100 extra damage to frozen targets |
+
+Mastery is free and persists across runs. Use the weapon itself to earn KOs. The gold star next to its name means the perk is active. Campaign and Rush both count.
+
+- **Survival.** Red arrows point toward farmers outside your view. Collect apples for 25 HP. Normal wave clears heal up to 18 HP and refill every magazine. Remaining health is worth 10 points per HP at the end of the last wave.
+- **Herd Beacon.** Clear stage 3 or enter any co-op mode. Stand on the ground and press **B** or tap **+** at full charge. Eight pulses each heal nearby allies for 5 HP and hit enemies for 24 damage within six units. Cover blocks pulses. Recover 3 charge per second and 6 per KO. In solo, finish 3 and 8 bell hunts to increase healing to 6 and 7 and damage to 30 and 36.
+- **Replay flags.** Replay a cleared campaign stage and look for optional flags on waves 1, 3 and 5. Capture before the wave ends. The first two pay 15 coins each and the third pays 40. Each also restores 25 beacon charge.
+- **Abilities.** Power Moo knocks farmers back and clears nearby shots. Dash through danger and out of ice. Buy Thunder Hooves after stage 4 to hit farmers during a dash. Milk Guard reflects incoming tomatoes and bees for 2.5 seconds. It starts with a 16-second cooldown and upgrades reduce it to 12 seconds.
+- **Enemies.** Beekeeper swarms appear in Amber Orchard. Sidestep their bees after the first second. Starting in Frost Fields, foremen carry blue shields. Shoot off the 90 armor points, bypass them with Storm Coil, or knock them off with Power Moo.
+- **Stars.** Win, beat the region's time limit and finish with at most three hits. Earn the three stars in separate clears if needed. Each new challenge star adds 20 coins. Clearing a stage awards 50 coins the first time and 15 on replay.
+- **Cowbells.** Every map hides three. Each grants 100 points and at least 2.5 seconds of shield. Find all three in a single run for a one-time 35-coin payout per map. This reward survives defeat.
+- **Earnings.** Knockouts pay 2 coins per farmhand, 3 per thrower, 4 per beekeeper, 6 per foreman and 20 per boss. Rich Harvest doubles knockout earnings. Coins are banked immediately. Upgrade prices increase by 12 coins per rank.
+- **Boss Rush.** After stage 12, open **Stages → Rush**, select an unlocked arena with the arrows and press **Start Rush**. Tap a boss portrait for a survival tip. Face all six bosses with their assistants in one life. Recover 10 HP between encounters. Map rules and cowbells are disabled. A win pays 150 bonus coins, then 65 on repeat wins. Rush records are separate from stage clears.
+
+## Saves and testing
+
+The disk button on the title screen exports or imports a save file. Import shows the incoming stage count and coin balance before asking to replace progress. Export a copy before switching browsers, opening the offline build, or changing the file location. Local storage depends on the browser and address. With storage disabled, export before closing the game. Backups cover campaign data and high score. They do not resume a wave in progress.
+
+Open **Moo Mayhem Dev.html** or append **?dev=1** to the web preview. The test campaign has a separate save and best score. All stages and weapons are available. **Skip stage** advances the selection, **Fight boss** jumps to wave five, **Max upgrades** activates every rank and mastery, and **Base gear** clears those boosts. Open Pause for invincibility and infinite ammo. These practice switches reset on reload. Sound preferences are shared. The two modes reject each other's backup files.
+
+## Build and test
+
+Use Node.js 20 or newer. Run `npm ci`, then `npm run build`. The normal offline HTML and `dist/index.html` are identical. The dev HTML sets a separate mode flag. Run `npm start` to serve the build on port 3000 with Node.js and Socket.IO.
+
+With that server running, `npm test` checks gameplay, purchases, save migration and import, controls, offline bundles, responsive layouts, the full campaign and Boss Rush. Tests use Chromium at `/usr/bin/chromium` with Playwright Core and write screenshots to `scratch/`. The automated combat pilots provide repeatable checks for progression. Human difficulty and frame rates vary by device.
+
+The thumbnails are bundled with the source. To regenerate them from the 3D models, use `npm run art` and rebuild. Run `npm run package` with zip and unzip installed to rebuild both HTML versions and verify the source ZIP. The source archive excludes dependencies and generated HTML.
+
+Three.js is used under the MIT license. Jersey 10 is used under the SIL Open Font License. Both licenses are included in the standalone games and the licenses directory.
+
+Run `npm run test:online` against the running server for public and private room checks, all six game types and a three-client Siege victory, up to eight connections, browser chat, leaving, solo play after multiplayer, revivals and a full co-op victory. The tests create temporary rooms. The LAN server build is generated by `npm run lan` or as part of `npm run package`. Use one Node process per server because rooms live in memory.

@@ -1,0 +1,54 @@
+import {io} from 'socket.io-client';
+import assert from 'node:assert/strict';
+const url='http://127.0.0.1:'+(process.env.PORT||3000);
+function wait(s,event,condition=()=>true){
+ return new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{s.off(event,fn);reject(new Error('Timed out '+event))},8000);
+  function fn(v){if(condition(v)){clearTimeout(timeout);s.off(event,fn);resolve(v)}}
+  s.on(event,fn);
+ });
+}
+for(let mode=0;mode<6;mode++){
+ const sockets=Array.from({length:mode===3?8:mode===0?4:2},()=>io(url,{forceNew:true,reconnection:false}));
+ const [a,b]=sockets;
+ try{
+  await Promise.all(sockets.map(s=>wait(s,'connect')));
+  const room=wait(a,'room');
+  a.emit('join',{name:'A',mode,stage:1,create:true,public:mode===3});
+  const {code}=await room;
+  assert.equal(code.length,6);
+  const listed=wait(b,'rooms');b.emit('list');
+  assert.equal((await listed).some(row=>row[0]===code),mode===3);
+  const full=wait(a,'room',r=>r.players.length===sockets.length);
+  for(const s of sockets.slice(1))s.emit('join',{code,name:'Friend'});
+  await full;
+  const ready=wait(a,'room',r=>r.players.every(p=>p.ready));
+  sockets.forEach(s=>s.emit('ready'));await ready;
+  const started=wait(b,'state');a.emit('start');
+  const state=await started;
+  assert.equal(state.players.length,sockets.length);
+  if(mode===5){const raised=await wait(b,'state',v=>v.flag.value>0);assert.equal(raised.wave,1)}
+  if(mode<2||mode===5){
+   const p=state.players[0];a.emit("move",{...p,beacon:true});
+   const shared=await wait(b,"state",v=>v.fields.length===1);
+   assert.equal(shared.fields[0].owner,a.id);assert.equal(shared.fields[0].x,p.x);
+   a.emit("move",{...p,beacon:true});
+   const after=await wait(a,"state",v=>v.time>shared.time+.1);
+   assert.equal(after.fields.length,1);assert.ok(after.players[0].energy<5);
+  }
+  if(mode===1)assert.equal(state.bots[0].type,'boss');
+  if(mode===3)assert.equal(state.players.filter(p=>p.team===1).length,4);
+  if(mode===2||mode===3){
+   const target=state.players[1],p=state.players[0];
+   const hurt=wait(b,'state',v=>v.players[1].hp<100);
+   const timer=setInterval(()=>a.emit('move',{...p,life:p.life,yaw:Math.atan2(target.x-p.x,p.z-target.z),pitch:0,slot:3,fire:true}),150);
+   try{await hurt}finally{clearInterval(timer)}
+  }
+  if(mode===4){
+   const host=state.players[0];a.emit('move',{...host,x:3,fire:true});
+   const after=await wait(b,'state',v=>v.time>.35);assert.equal(after.players[0].x,host.x);
+  }
+  const result=wait(a,'result');sockets.slice(1).forEach(s=>s.disconnect());await result;
+  console.log('Mode',mode,sockets.length,'clients passed');
+ }finally{sockets.forEach(s=>s.disconnect())}
+}

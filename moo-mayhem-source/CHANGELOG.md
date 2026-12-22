@@ -1,0 +1,54 @@
+## 1.3.0 • Herd Beacon and Flag Siege
+
+- Added Flag Siege for 2–4 players across all 24 maps. Capture three contested flags, clear each wave and beat a regional boss in three minutes.
+- Added the Herd Beacon to solo after stage 3 and to all co-op modes. Press B or tap + to heal teammates and damage farmers. Bell hunts improve solo pulses.
+- Added optional replay flags on waves 1, 3 and 5 with up to 70 extra coins per stage. Dev mode starts with full beacon upgrades and replay flags.
+- Added automated checks for all 72 flag sites, pulse limits, cover, healing and three-player Siege rewards. Existing save formats remain unchanged.
+
+## 1.2.0 • Multiplayer
+
+- Added a Node.js and Socket.IO server, six-character private codes, invite links, public room lists, ready checks, custom names, five skins and room chat.
+- Added co-op campaign stages and six-boss runs for two to four players with team revives, shared boss XP and health indicators. Online maps use dedicated multiplayer encounters.
+- Added free-for-all, cows versus farmers and a hay-bale hide-and-seek mode for up to eight players. Added live scores, local multiplayer levels and skin unlocks.
+- Preserved standalone solo play, the dev game and both save formats. Added a LAN bundle, Render configuration, server tests and two-browser multiplayer tests.
+
+## 1.1.0 • Ember Forge and Boss Rush
+
+### Campaign
+
+- Extended the campaign to 24 stages and 120 waves. Added Ember Forge with a volcano, iron cover, a furnace and Cinder Smith's persistent lava vents.
+- Redesigned the other five regions with their own landmarks, terrain, cover and layouts. Added map previews, a stage grid, stage rules, boss tips and time records.
+- Gave Big Earl, Red Ryder, The Reaper, Frost Jack and King Cob distinct models and attacks. Watch for expanding ground rings, dynamite lines, healing briars, ice crosses and meteors. Adjusted the first two boss fights for new players.
+- Open Pasture has wider lanes, Heavy Hay adds tall cover, and Stampede accelerates farmhands and spawns packs. Low gravity and doubled knockout payouts return.
+- Added beekeepers with tracking bees and armored foremen whose shields break on Power Moo or let a Storm Coil bolt pass through.
+- Added a six-boss Rush after stage 12 with its own music, portrait tips, best time, score, wins and rewards. Face all six in one arena with one life.
+
+### Gear and rewards
+
+- Added Honeycomb, Storm Coil and Frostbite with original models, audio, hit effects and upgrades. Equip a starting weapon in the shop.
+- Added five permanent weapon mastery perks gated by weapon knockouts and stages 10 through 18. Ability kills do not count toward gun mastery.
+- Added Hoof Dash on Shift, Thunder Hooves after stage 4 and Milk Guard on G after stage 8. Reflect shots to their thrower or another visible enemy. Touch controls include both new active abilities.
+- Added 72 campaign stars, 24 cowbell hunts and bonus coins for first-time goals. Bell shields and hunt rewards apply as soon as the bells are found.
+
+### Saves and builds
+
+- Kept the original campaign key and rank slots. Old clears receive one star. Existing stage 20 clears can proceed directly to Ember Forge.
+- Split dev progress and high scores from the main campaign. Previously shared progress remains in the regular save. Free upgrades, direct stage selection, boss skips, mastery testing, invincibility and infinite ammo are available in the separate dev game.
+- Added local JSON export and import with a confirmation step, validation and separate modes. Added a standalone dev HTML alongside the regular HTML.
+- Reused the renderer between stages and canceled pending animation frames on pause. Added offline preview artwork, automated gameplay and browser tests, and a repeatable source packaging command.
+
+### Release checks
+
+- The automated player cleared all 24 campaign stages using normal coin earnings. A separate player cleared Boss Rush on Green Acres and Amber Orchard. A browser test checks the Rush result, retry and record display.
+- Tested old saves, backup import and cancellation, blocked cross-mode imports, upgrade purchases, armor, abilities, mastery, both defeat and victory, pointer lock, keyboard input and simulated touch.
+- Chromium blocked direct file URLs in the test environment. Offline tests loaded the bundled HTML from memory with networking disabled. Physical touch devices and other browsers remain untested.
+
+## Campaign update
+
+- Added 20 unlockable stages with 100 waves. Each region uses the same farm with changes to cover, lighting, wave composition, enemy health and boss tactics.
+- Added Red Ryder, The Reaper, Frost Jack and King Cob as variants of Big Earl with five-shot attacks, reinforcements, slowing shots, or combined attacks.
+- Added permanent upgrades to both guns and Power Moo, plus Shell Bell, Quick Draw and Life Bloom.
+- Coins are banked immediately. Farmers pay 2, throwers 3 and bosses 20. Clearing a stage earns a bonus of 50 coins the first time and 15 on replay.
+- Farm Shop lets players revisit unlocked stages. Progress is stored locally under bessie-campaign.
+- Campaign simulation, shop persistence, pointer lock, and ending tests cover the update.
+- Added five rotating stage mutators. Moonlight Surge changes jump physics, Rich Harvest doubles enemy coin drops, and the remaining mutators are surfaced as stage rules in the Farm Shop and scale future expansions.

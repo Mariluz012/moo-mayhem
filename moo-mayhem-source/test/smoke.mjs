@@ -29,7 +29,7 @@ async function testPage(mobile=false){
  await shot(mobile?'mobile':'game');
  if(mobile){
    await button('shoot');await button('switch');
-   await page.waitForFunction(()=>document.querySelector('#gun').textContent==='Berry burst');
+   await page.waitForFunction(()=>document.querySelector('#gun').textContent==='Trail pistol');
    await button('jump');await button('moo');
    await page.waitForFunction(()=>document.querySelector('#feed').textContent.startsWith('MOO'));
    await page.setViewportSize({width:390,height:844});
@@ -47,7 +47,7 @@ async function testPage(mobile=false){
    await page.waitForFunction(()=>document.querySelector('#ammo').textContent==='18');
    await page.keyboard.down('w'); await page.keyboard.press('Space');
    await page.keyboard.press('q');
-   await page.waitForFunction(()=>document.querySelector('#gun').textContent==='Berry burst');
+   await page.waitForFunction(()=>document.querySelector('#gun').textContent==='Trail pistol');
    await page.waitForTimeout(800);
    await page.keyboard.up('w');
    await page.keyboard.press('e');

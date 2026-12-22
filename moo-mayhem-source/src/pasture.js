@@ -160,7 +160,8 @@ function makeGround(scene,region,open) {
   return {shade, lane}
 }
 
-export function makePasture(scene,stage=1) {
+import {layout} from './duel.js';
+export function makePasture(scene,stage=1,arenaId=-1) {
   const {box,at,beam,flush} = builder(scene)
   const region=Math.floor((stage-1)/4), route=(stage-1)%4
   const open=stage%5===1, heavy=stage%5===2
@@ -749,7 +750,8 @@ export function makePasture(scene,stage=1) {
   ][region]
   const positions=flanks.slice()
   if(!open)for(let i=0;i<(heavy?10:4+route);i++)positions.push(central[(i+3*route)%central.length])
-  positions.forEach(([x,z],i)=>{
+  if(arenaId>=0)layout(arenaId).forEach(([x,z,t,h],i)=>stack(x,z,i%4<2?'crate':'hay',!!h,!!t))
+  else positions.forEach(([x,z],i)=>{
     const straw=heavy?i%4!==0:region===0?[1,3,5,6,7,8,9].includes(i):(i+route)%4===0
     const high=heavy?i%3!==2:region===0?[0,1,4,5,7,9].includes(i):(i+route)%3===1
     const turn=region===2?i%3!==1:region===0?[0,7,8,9].includes(i):(i+route)%2===0

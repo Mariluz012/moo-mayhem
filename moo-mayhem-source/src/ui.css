@@ -337,3 +337,16 @@ body.touch #beaconMeter{display:none}
 @media(orientation:portrait){#objective{bottom:36%}}
 .pad .padFocus{outline:3px solid #fff478!important;outline-offset:2px;filter:brightness(1.15)}
 .pad #lockHelp{display:none!important}
+.homeLinks{gap:.36em}
+.homeLinks button{font-size:1.55em;white-space:nowrap}
+.homeLinks #shop{flex:1.4}
+#loadout{color:#86ffdf}
+#kit{width:min(94vw,29em);max-height:94dvh;overflow:auto;font-size:min(3.6vw,3.25vh,23px);padding:1.3em;gap:.85em}
+#kitList,#netKit{display:flex;gap:.7em;width:100%}
+#kitList label,#netKit label{flex:1;min-width:0;text-align:left;color:#84f5dc}
+#kitList select,#netKit select{display:block;width:100%;background:#131d35;color:white;font:inherit;border:2px solid #60749f;border-radius:.35em;padding:.38em;margin-top:.15em}
+#kitInfo{background:#131d35;border-left:.3em solid;padding:.7em;text-align:left;min-height:4em;color:#ffea9f}
+#jetMeter{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-size:1.12em;color:#89ffe8;text-shadow:1px 2px 2px #122139;pointer-events:none}
+#scope{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 32vmin,#92ffe688 32.2vmin,#0b1424d9 32.7vmin)}
+#zoom{bottom:15em;left:4.8em;background:#183657c9}
+@media(orientation:portrait){#zoom{left:2.8em}}

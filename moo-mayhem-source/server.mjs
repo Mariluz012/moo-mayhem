@@ -7,6 +7,7 @@ import {plant,pulse} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
+import {validKit,duelHit} from './src/duel.js';
 import {weapons} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
@@ -38,14 +39,16 @@ function wave(r){
 }
 function start(r){
  r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
- if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),r.stage).obstacles));
+ const arenaId=r.stage>24?r.stage-25:-1;
+ const stage=arenaId<0?r.stage:arenaId*4+1;
+ if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),stage,arenaId).obstacles));
  r.nav=maps.get(r.stage);
  r.players.forEach((p,i)=>{
-  Object.assign(p,{energy:100,bonus:0,score:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:0});
+  Object.assign(p,{energy:100,bonus:0,score:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
   spawn(p,i,r.coop);
  });
  if(r.coop)wave(r);
- emit(r,'begin',{mode:r.mode,stage:r.stage});
+ emit(r,'begin',{mode:r.mode,stage,arenaId});
 }
 function end(r,label,winners=[]){
  r.play=false;
@@ -54,10 +57,10 @@ function end(r,label,winners=[]){
  for(const p of r.players)p.ready=false;
  lobby(r);
 }
-function hit(r,t,d,p){
+function hit(r,t,d,p,head=false){
  if(!t.hp||t.shield>0)return;
  t.hp=Math.max(0,t.hp-d);
- if(p)emit(r,'impact',{id:p.id,x:t.x,z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{id:p.id,head,x:t.x,z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
@@ -68,14 +71,20 @@ function shoot(r,p){
  if(p.shot>r.time||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
  const gun=weapons[p.slot];p.shot=r.time+gun.interval*.91;
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
- let range=60;
+ let range=gun.range||60;
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw);
  const list=targets.map(t=>({t,d:dist(t,p)})).sort((a,b)=>a.d-b.d);
  for(const {t,d} of list){
+  if(!r.coop){
+   const result=duelHit(p.slot,p,t,r.nav.boxes);
+   if(!result)continue;
+   range=d;hit(r,t,result.amount,p,result.head);break;
+  }
+  if(gun.range&&d>gun.range)continue;
   const x=t.x-p.x,z=t.z-p.z;
   if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.68+d*Math.tan(p.pitch)-t.y-1.12)>(t.type==='boss'?2:1.24)||!r.nav.clear(p,t,.01))continue;
   range=d;
-  const amount=[26,d<7?86:39,48,51,70][p.slot]*(r.coop?1.65:1);
+  const amount=[26,d<7?86:39,48,51,70,117,14,d<6?112:55,49,32,101][p.slot]*(r.coop?1.65:1);
   hit(r,t,amount,p);
   if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
    e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
@@ -168,14 +177,14 @@ io.on('connection',s=>{
    let code;
    do{code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')}while(rooms.has(code));
    const mode=Number.isInteger(o.mode)&&modes[o.mode]?o.mode:0;
-   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=24?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
+   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=((mode===2||mode===3)?30:24)?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
    rooms.set(code,r);
   }else{
    const a=rooms.get(clean(o.code,6).toUpperCase());
    if(!a||a.play||a.players.length>=a.max)return error('Room missing, full or playing');
    r=a;
   }
-  p={name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
+  p={kit:validKit(o.kit),name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
   r.players.push(p);s.join(r.code);lobby(r);
  });
  s.on('ready',()=>{if(r&&!r.play){p.ready=!p.ready;lobby(r)}});
@@ -190,7 +199,7 @@ io.on('connection',s=>{
    r.nav.slide(p,o.x-p.x,o.z-p.z,.38);
   }
   p.yaw=o.yaw;p.pitch=Math.max(-1.2,Math.min(1.2,o.pitch));
-  if(Number.isInteger(o.slot)&&o.slot>=0&&o.slot<5)p.slot=o.slot;
+  if(p.kit.includes(o.slot))p.slot=o.slot;
   if(o.beacon&&r.coop&&p.energy>=100&&p.y<.1&&!r.fields.some(f=>f.owner===p.id)){
    r.fields.push({...plant(p),owner:p.id});p.energy=0;
   }

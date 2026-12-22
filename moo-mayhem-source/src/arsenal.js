@@ -6,7 +6,13 @@ export const weapons = [
   {name:'Berry burst', max:6, interval:.62, reload:1.63, pellets:8, damage:18, color:0xff6597},
   {name:'Honeycomb', max:5, interval:.72, reload:1.9, pellets:1, damage:96, color:0xffb522},
   {name:'Storm Coil', max:8, interval:.42, reload:1.6, pellets:1, damage:81, color:0xbd79ff},
-  {name:'Frostbite', max:4, interval:.84, reload:2.2, pellets:1, damage:139, color:0x55ffe0}
+  {name:'Frostbite', max:4, interval:.84, reload:2.2, pellets:1, damage:139, color:0x55ffe0},
+  {name:'Fencepost sniper',max:4,interval:1.12,reload:2.05,pellets:1,damage:175,color:0x62ffcb,tip:'Hold aim for 3× zoom. One precise headshot drops an unshielded rival.'},
+  {name:'Hornet SMG',max:30,interval:.078,reload:1.42,pellets:1,damage:15,color:0xffc438,tip:'Rapid fire. Damage falls off beyond nine metres in duels.'},
+  {name:'Barnstorm shotgun',max:2,interval:.36,reload:1.62,pellets:12,damage:16,color:0xff704e,range:13,tip:'Two barrels. Center a close hit for maximum damage.'},
+  {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or three body hits in PvP.'},
+  {name:'Trail pistol',max:9,interval:.235,reload:1.05,pellets:1,damage:34,color:0x68c5ff},
+  {name:'Haymaker axe',max:1,interval:.46,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85}
 ];
 
 // Assemble a colored voxel model in a single draw call.
@@ -343,12 +349,34 @@ function blaster(index) {
   return gun;
 }
 
+function fieldGun(i){
+ const c=weapons[i].color;
+ return model(b=>{
+  hooves(b);
+  if(i===10){
+   b(0,4,1,5,44,5,0x985534);b(0,18,-3,7,10,15,barrel);
+   b(0,17,-14,5,16,10,c);b(0,17,-20,3,19,3,silver);return;
+  }
+  const len=[60,34,44,50,23][i-5];
+  b(0,0,0,12,11,23,black);b(0,3,0,13,6,21,c);
+  b(0,7,6,4,3,6,grey);
+  for(const x of i===7?[-4,4]:[0]){
+   b(x,1,-len/2,6,6,len,barrel);b(x,1,-len+3,7,7,5,c);
+  }
+  if(i===5||i===8){
+   b(0,9,0,4,6,9,black);b(0,13,-2,8,8,21,grey);
+   b(0,13,9,9,9,4,black);b(0,13,11,6,6,1,c);
+  }
+  if(i===6)b(0,-10,-8,6,18,8,grey);
+  if(i!==9)b(0,-2,-18,13,6,13,c);
+ });
+}
 export function makeHands() {
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(54,1,.01,3);
   const sun=new T.DirectionalLight(0xfff6da,2.16);
   sun.position.set(-2,4,1.4);
   scene.add(sun,new T.HemisphereLight(0xf8f9ff,0xffd0ac,2.18));
-  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite()];
+  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10].map(fieldGun)];
   for(const gun of guns)gun.scale.setScalar(.008);
   const pulse=new T.PointLight(0x86eaff,0,.74,1.2);
   pulse.position.set(-.17,.084,-.34);
@@ -357,7 +385,7 @@ export function makeHands() {
   const flash=new T.Mesh(new T.BoxGeometry(.084,.084,.12),new T.MeshBasicMaterial({color:0xeeffff}));
   pivot.add(flash);
   const whiteLight=new T.Color(0xffffff);
-  const muzzleZ=[-.375,-.375,-.402,-.46,-.45],kick=[.064,.105,.118,.079,.121];
+  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12];
 
   function draw(renderer,player,clock,aspect) {
     const f=Math.min(1,Math.max(.55,aspect/1.55));
@@ -373,7 +401,7 @@ export function makeHands() {
     guns[slot].userData.update?.(clock,player);
     pulse.color.setHex(weapons[slot].color);
     pulse.intensity=recoil*.48;
-    flash.visible=recoil>.49;
+    if(slot===10)pivot.rotation.x-=recoil*1.35;flash.visible=slot!==10&&recoil>.49;
     flash.position.z=muzzleZ[slot];
     flash.material.color.setHex(weapons[slot].color).lerp(whiteLight,.55);
     flash.rotation.z=clock*93;

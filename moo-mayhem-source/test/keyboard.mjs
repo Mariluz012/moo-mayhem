@@ -30,7 +30,7 @@ try{
  await page.waitForFunction(()=>[...document.querySelectorAll('#edgeHints i')].some(i=>!i.hidden));
  await page.keyboard.up('ArrowRight');
  await key('2');
- await page.waitForFunction(()=>document.getElementById('gun').textContent==='Berry burst');
+ await page.waitForFunction(()=>document.getElementById('gun').textContent==='Trail pistol');
  await key('1');
  await page.waitForFunction(()=>document.getElementById('gun').textContent==='Milk blaster');
  await key('p');

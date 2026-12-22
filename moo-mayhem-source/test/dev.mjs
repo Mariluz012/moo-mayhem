@@ -74,8 +74,8 @@ try{
   await page.waitForFunction(()=>document.querySelector('#guardState').textContent.startsWith('Reflect'));
   await page.keyboard.press('Shift');
   await page.waitForFunction(()=>document.querySelector('#dashState').textContent.includes('s',4));
-  for(const slot of [2,3,4]){
-    await page.keyboard.press(String(slot+1));
+  for(const slot of [2,9,2]){
+    await page.keyboard.press(slot===9?'2':'1');
     await page.waitForFunction(name=>document.querySelector('#gun').textContent===name,weapons[slot].name);
     await page.keyboard.down('f');
     await page.waitForFunction(max=>Number(document.querySelector('#ammo').textContent)<max,weapons[slot].max);
@@ -139,9 +139,9 @@ try{
   await mobile.tap('#dash');
   await mobile.waitForFunction(()=>parseFloat(document.querySelector('#dash').style.opacity)<1);
   await mobile.tap('#switch');
-  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Berry burst');
+  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Trail pistol');
   await mobile.tap('#switch');
-  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Honeycomb');
+  await mobile.waitForFunction(()=>document.querySelector('#gun').textContent==='Milk blaster');
   await picture(mobile,'honeytouch');
   assert.deepEqual(errors,[]);
   console.log('Dev save isolation, layout, combat, boss skip, free upgrades, touch and offline dev build passed');

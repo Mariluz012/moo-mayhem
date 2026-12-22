@@ -77,12 +77,14 @@ export function campaign(dev=false){
       return true;
     },
     mastered(slot){
+      if(!mastery[slot])return false;
       if(dev)return data.masterAll;
       const m=mastery[slot];
       return data.cleared>=m.stage&&data.kills[slot]>=m.kills;
     },
     // KO coins are saved immediately after the counter changes.
     credit(slot){
+      if(!mastery[slot])return false;
       if(dev||data.kills[slot]>=mastery[slot].kills)return false;
       data.kills[slot]++;
       return this.mastered(slot);

@@ -1,6 +1,14 @@
-# Moo Mayhem 1.3
+# Moo Mayhem 1.4
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
+
+## Loadouts and aerial duels
+
+Open **Loadout** on the home screen before solo play. Multiplayer has its own Main and Backup selectors before creating or joining a room. Both choices are saved in this browser separately from campaign backups. Choose a primary and either a Trail pistol or a Haymaker axe. Swap with Q, the wheel, Y or Triangle.
+
+Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
+
+In Free for All and Team Battle, choose any of six starred maps or the original 24 stages. Precision weapons reward headshots. A centered sniper headshot deals 111 damage. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
 
 ## Xbox and PlayStation controllers
 
@@ -56,7 +64,7 @@ In co-op, stay within three units of a downed friend with a clear path for two s
 
 Earn 5 XP per KO, 15 shared XP per defeated boss and 50 XP for winning. Every 100 XP gives a level. Lavender and Caramel unlock at 100 and 200 XP. Online XP is local to the browser and server address and separate from solo coins, dev saves and backup files.
 
-Use this build with people you trust. Private rooms are unlisted and anyone with the code can join. Public matchmaking and chat have no accounts or moderation. The server manages combat, enemies and scoring but trusts client movement and equipment inputs. No reconnect after a disconnect or mid-game joining. Online battles have simpler boss patterns than solo and omit solo hunts and shop upgrades.
+Use this build with people you trust. Private rooms are unlisted and anyone with the code can join. Public matchmaking and chat have no accounts or moderation. The server manages combat, enemies and scoring but checks loadout slots and trusts client movement, fuel and magazine inputs. No reconnect after a disconnect or mid-game joining. Online battles have simpler boss patterns than solo and omit solo hunts and shop upgrades.
 
 
 ## Play
@@ -68,10 +76,11 @@ Open **Moo Mayhem.html** with a modern WebGL 2 browser. Click **Play** or press 
 | Move | W A S D |
 | Aim | Mouse or arrow keys |
 | Fire | Hold left click or F |
-| Jump | Space |
+| Jump / jetpack | Tap / hold Space |
+| Zoom | Hold right click or C |
 | Dash | Shift with movement, or just Shift to go forward |
 | Swap weapon | Q or mouse wheel |
-| Choose a weapon | 1 through 5 |
+| Choose a weapon | 1 main, 2 backup |
 | Reload | R or empty the magazine |
 | Power Moo | E |
 | Milk Guard | G, after clearing stage 8 |

@@ -1,3 +1,4 @@
+import {setupKit} from './loadout.js';
 import {controller} from "./controller.js";
 import {network} from './network.js';
 import {campaign,regions,totalStages,stageStars,stageGoal,mastery} from './campaign.js';
@@ -22,7 +23,7 @@ function refresh(){
   },i=>{
     if(progress.buy(i)){sound.play('heal');refresh()}
   },slot=>{
-    if(progress.equip(slot)){sound.play('click');refresh()}
+    if(progress.equip(slot)){gear.equip(slot);sound.play('click');refresh()}
   });
 }
 const sound=new Sound(), ui=new Hud();
@@ -55,7 +56,7 @@ function updateSound(){
 function resetInput(){
   input.keys.clear();
   fingers.clear();
-  Object.assign(input,{moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
+  Object.assign(input,{jet:false,aim:false,moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
   knob.style.transform='';
 }
 function setState(next,dialog=null){
@@ -103,7 +104,7 @@ function start(bossOnly=false,rush=false){
       if(arena&&arena.stage!==stage){arena.dispose(true);arena=null}
       arena??=new Arena(canvas,sound,ui,stage,progress,renderer);
       if(DEV)arena.practice=practice;
-      arena.start(bossOnly,rush);
+      arena.start(bossOnly,rush);arena.kit=gear.solo();arena.hero.slot=arena.kit[0];
       resetInput();
       setState('play');
       last=performance.now();slow=frames=0;
@@ -155,7 +156,7 @@ function finish(win){
   const mask=win?stageStars(stage,arena.time,arena.hitsTaken):0;
   $('medals').innerHTML=['Clear',Math.ceil(arena.time)+'s / '+stageGoal(stage)+'s',arena.hitsTaken+' hits / 3'].map((text,i)=>
     '<span><i class="star '+(mask&(1<<i)?'earned':'')+'"></i>'+text+'</span>').join('');
-  const reward={2:'Honeycomb unlocked • 3',3:'Herd Beacon unlocked • B to heal and attack',4:'Thunder Hooves now in the shop',6:'Storm Coil unlocked • 4',8:'Milk Guard unlocked • Reflect shots with G',12:'Frostbite (5) and Boss Rush unlocked',20:'Ember Forge unlocked'}[stage];
+  const reward={2:'Honeycomb • Equip in Loadout',3:'Herd Beacon unlocked • B to heal and attack',4:'Thunder Hooves now in the shop',6:'Storm Coil • Equip in Loadout',8:'Milk Guard unlocked • Reflect shots with G',12:'Frostbite and Boss Rush unlocked',20:'Ember Forge unlocked'}[stage];
   const mastered=mastery.findIndex((m,i)=>m.stage===stage&&progress.mastered(i));
   const prizes=[reward,mastered<0?'':weapons[mastered].name+' mastered!'].filter(Boolean);
   $('unlocks').hidden=!win||previous>=stage||!prizes.length||DEV;
@@ -314,7 +315,7 @@ window.addEventListener('keydown',ev=>{
   if(modal==='online'){if(code==='Escape')$('exitNet').click();return}
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(!ev.repeat&&code==='Escape'){
-    if(modal==='how'||modal==='store'||modal==='backups')back();
+    if(modal==='how'||modal==='store'||modal==='backups'||modal==='kit')back();
     else if(active())pause();
     return;
   }
@@ -381,13 +382,15 @@ window.addEventListener('pointerdown',ev=>{
   if(ev.pointerType==='mouse'){
     if(ev.target!==canvas)return;
     tryLock();
+    if(ev.button===2)input.aim=true;
     if(ev.button===0)input.fire=input.pressed=true;
     return;
   }
   if(ev.target!==canvas&&!$('touch').contains(ev.target))return;
   ev.preventDefault();
   const key=stick.contains(ev.target)?'stick':id;
-  if(key==='jump')input.jump=true;
+  if(key==='zoom')input.aim=true;
+  if(key==='jump')input.jet=input.jump=true;
   if(key==='dash')input.dash=true;
   if(key==='beacon')input.beacon=true;
   if(key==='guard')input.guard=true;
@@ -411,6 +414,8 @@ window.addEventListener('pointermove',ev=>{
 function release(ev){
   const f=fingers.get(ev.pointerId);
   if((ev.pointerType==='mouse'&&ev.button===0)||f?.key==='shoot')input.fire=false;
+  if(f?.key==='jump')input.jet=false;
+  if(ev.button===2||f?.key==='zoom')input.aim=false;
   if(f?.key==='stick'){knob.style.transform='';input.moveX=input.moveY=0}
   fingers.delete(ev.pointerId);
 }
@@ -419,11 +424,15 @@ window.addEventListener('pointercancel',release);
 updateSound();record(best);setState('menu');
 
 let netRenderer;
-const net=network({sound,pause,openMenu:()=>setState('menu','online'),
+const gear=setupKit(progress);
+bind('loadout',()=>{gear.open();setState('menu','kit')});
+bind('kitDone',back);
+canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
+const net=network({gear,sound,pause,openMenu:()=>setState('menu','online'),
  enter(m){
   netRenderer=arena?.renderer;
   arena?.dispose(true);
-  arena=new Arena(canvas,sound,ui,m.stage,undefined,netRenderer);
+  arena=new Arena(canvas,sound,ui,m.stage,undefined,netRenderer,m.arenaId);
   arena.start();
   resetInput();setState('play');last=performance.now();animationFrame=requestAnimationFrame(frame);
   return arena;

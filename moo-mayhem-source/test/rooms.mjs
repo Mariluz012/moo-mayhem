@@ -14,7 +14,7 @@ for(let mode=0;mode<6;mode++){
  try{
   await Promise.all(sockets.map(s=>wait(s,'connect')));
   const room=wait(a,'room');
-  a.emit('join',{name:'A',mode,stage:1,create:true,public:mode===3});
+  a.emit('join',{name:'A',mode,kit:mode===2?[5,10]:[0,9],stage:mode===2?25:1,create:true,public:mode===3});
   const {code}=await room;
   assert.equal(code.length,6);
   const listed=wait(b,'rooms');b.emit('list');
@@ -41,8 +41,18 @@ for(let mode=0;mode<6;mode++){
   if(mode===2||mode===3){
    const target=state.players[1],p=state.players[0];
    const hurt=wait(b,'state',v=>v.players[1].hp<100);
+   if(mode===2){
+    assert.deepEqual(p.kit,[5,10]);
+    assert.equal(p.slot,5);
+   }
    const timer=setInterval(()=>a.emit('move',{...p,life:p.life,yaw:Math.atan2(target.x-p.x,p.z-target.z),pitch:0,slot:3,fire:true}),150);
-   try{await hurt}finally{clearInterval(timer)}
+   try{
+    const snapshot=await hurt;
+    if(mode===2){
+     assert.equal(snapshot.players[0].slot,5); // forged third weapon rejected
+     assert.equal(snapshot.players[1].hp,0);
+    }
+   }finally{clearInterval(timer)}
   }
   if(mode===4){
    const host=state.players[0];a.emit('move',{...host,x:3,fire:true});

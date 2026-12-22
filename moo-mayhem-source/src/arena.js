@@ -48,7 +48,7 @@ function sky(scene){
 }
 
 export class Arena {
-  constructor(canvas, sound, ui,stage=1,progress,sharedRenderer){
+  constructor(canvas, sound, ui,stage=1,progress,sharedRenderer,arenaId=-1){
     this.stage=stage;this.progress=progress;this.region=Math.floor((stage-1)/4);this.mutator=mutators[(stage-1)%mutators.length];
     this.sound=sound;
     this.ui=ui;
@@ -79,7 +79,7 @@ export class Arena {
     this.sky.material.color.setHex(skyColors[this.region]);
     sun.color.setHex([0xfff1dc,0xffc786,0xff9785,0xc6edff,0xb0a3ff,0xffb470][this.region]);
     scene.fog.color.setHex([0xc4ecff,0xffdeb7,0xffbac2,0xd8ffff,0x867ab0,0xc65938][this.region]);
-    this.pasture=makePasture(scene,stage);
+    this.pasture=makePasture(scene,stage,arenaId);
     this.nav=new Navigation(this.pasture.obstacles);
     this.blocks=this.pasture.obstacles.map(({x,z,w,d,h})=>new T.Box3(new V(x-w/2,0,z-d/2),new V(x+w/2,h,z+d/2)));
     this.fx=new Effects(scene);
@@ -234,8 +234,14 @@ export class Arena {
     const p=this.hero;
     const {keys,moveX,moveY}=input;
     const key=code=>keys.has(code)?1:0;
-    p.yaw+=input.dx+dt*2.43*(key('ArrowRight')-key('ArrowLeft'));
-    p.pitch=clamp(p.pitch-input.dy+dt*1.42*(key('ArrowUp')-key('ArrowDown')),-1.2,1.12);
+    const aim=input.aim||input.padAim||key('KeyC');
+    const zoom=p.zoom=aim?(p.slot===5?3:p.slot===8?2:1.28):1;
+    if(this.cam.isPerspectiveCamera&&this.aspect){
+      const fov=(this.aspect<1?78:65)/zoom;
+      if(this.cam.fov!==fov){this.cam.fov=fov;this.cam.updateProjectionMatrix()}
+    }
+    p.yaw+=input.dx/zoom+dt*2.43*(key('ArrowRight')-key('ArrowLeft'));
+    p.pitch=clamp(p.pitch-input.dy/zoom+dt*1.42*(key('ArrowUp')-key('ArrowDown')),-1.2,1.12);
     input.dx=input.dy=0;
     let x=key('KeyD')-key('KeyA')+moveX+(input.padX||0), z=key('KeyW')-key('KeyS')-moveY-(input.padY||0);
     p.shield=max(0,p.shield-dt);p.chill=max(0,p.chill-dt);
@@ -281,7 +287,13 @@ export class Arena {
       }
     }else this.nav.slide(p,speed*(x*cos(p.yaw)+z*sin(p.yaw)),speed*(x*sin(p.yaw)-z*cos(p.yaw)),radius);
     const floor=this.nav.floor(p,radius);
-    p.vy-=(this.mutator==='Moonlight surge'?16:22)*dt;p.y+=dt*p.vy;
+    const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet;
+    p.fuel??=100;
+    if(thrust&&p.fuel>0){
+      p.fuel=max(0,p.fuel-dt*54);
+      p.vy=min(8,p.vy+dt*42);
+    }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
+    p.vy-=(this.mutator==='Moonlight surge'?16:22)*dt;p.y+=dt*p.vy;if(p.y>5){p.y=5;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
     if(p.ground){p.y=floor;p.vy=0}
     p.recoil*=Math.exp(-dt*17);
@@ -291,8 +303,9 @@ export class Arena {
     p.moo=max(0,p.moo-dt);
     this.view();
     if(input.swap!==undefined){
-      const slot=input.swap<0?(p.slot+(input.swap===-2?-1:1)+this.weaponCount)%this.weaponCount:input.swap;
-      if(slot>=this.weaponCount){
+      const slot=this.kit?(input.swap<0?this.kit[1-this.kit.indexOf(p.slot)]:this.kit[input.swap]):input.swap<0?(p.slot+(input.swap===-2?-1:1)+this.weaponCount)%this.weaponCount:input.swap;
+      if(slot===undefined){this.ui.announce('Two slots • Q to swap',1)}
+      else if(!this.kit&&slot>=this.weaponCount){
         this.ui.announce('Clear stage '+weaponUnlocks[slot]+' first',1);
       }else if(slot!==p.slot){
         p.slot=slot;
@@ -315,11 +328,11 @@ export class Arena {
       p.loading=gun.reload*(this.ranks[4]?.65:1);
       this.sound.play('reload');
     }else if((input.pressed||input.fire||input.padFire||key('KeyF'))&& !p.shoot && !p.swap){
-      if(!(this.progress?.dev&&this.practice?.ammo))p.ammo[p.slot]--;
+      if(p.slot!==10&&!(this.progress?.dev&&this.practice?.ammo))p.ammo[p.slot]--;
       p.shoot=gun.interval;
       p.recoil=1;
       this.fire(gun,input.touch||key('KeyF'));
-      this.sound.play(['fire','blast','honey','storm','frost'][p.slot]);
+      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash'][p.slot]);
     }
     input.pressed=input.reload=false;
   }
@@ -334,7 +347,7 @@ export class Arena {
     const from=new V(.17,-.144,-.85).applyQuaternion(cam.quaternion).add(origin);
     const slot=this.hero.slot;
     const mastered=this.progress?.mastered(slot);
-    const power=gun.damage*(1+this.ranks[weaponRankIndex[slot]]*[.2,.25,.18,.2,.15][slot]);
+    const power=slot>=5?gun.damage:gun.damage*(1+this.ranks[weaponRankIndex[slot]]*[.2,.25,.18,.2,.15][slot]);
     const boosted=(e,value)=>!mastered?value:slot===2&&e.sticky?value*1.45:slot===4&&e.frozen?value+100:value;
     const count=gun.pellets+(mastered&&slot===1?2:0);
     for(let i=0;i<count;i++){
@@ -345,7 +358,7 @@ export class Arena {
         dir.add(new V(sin(theta)*r,cos(theta)*r,0).applyQuaternion(cam.quaternion)).normalize();
       }
       const ray=new T.Ray(origin,dir);
-      let dist=this.wall(ray), target;
+      let dist=this.wall(ray,gun.range||80), target;
       for(const e of this.enemies){
         if(e.hp<=0)continue;
         const scale=e.type==='boss'?1.57:1;

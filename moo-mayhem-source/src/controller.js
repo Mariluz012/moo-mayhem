@@ -26,7 +26,7 @@ export function controller(input,active,pause,resume,back,modal){
  for(const evt of ['pointerdown','keydown'])window.addEventListener(evt,()=>mode(false),true);
  function clear(){
   input.padX=input.padY=input.lookX=input.lookY=0;
-  input.padFire=false;
+  input.padJet=input.padAim=input.padFire=false;
  }
  function poll(now){
   requestAnimationFrame(poll);
@@ -52,7 +52,7 @@ export function controller(input,active,pause,resume,back,modal){
   if(active()){
    if(press[9])return pause();
    const rate=(down[6]?.95:3.35)*Math.hypot(u,v);
-   Object.assign(input,{padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
+   Object.assign(input,{padJet:down[0],padAim:down[6],padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
    for(const [i,key] of [[0,'jump'],[1,'dash'],[2,'reload'],[4,'guard'],[5,'moo'],[7,'pressed'],[12,'beacon']])
     if(press[i])input[key]=true;
    if(press[3]||press[15])input.swap=-1;
@@ -64,7 +64,7 @@ export function controller(input,active,pause,resume,back,modal){
   if(press[1]){
    if(panel==='pause')return resume();
    if(panel==='online')return document.getElementById('exitNet').click();
-   if(['how','store','backups'].includes(panel))return back();
+   if(['how','store','backups','kit'].includes(panel))return back();
   }
   const root=document.getElementById(panel||'home');
   if(!root||root.inert)return;
@@ -77,7 +77,10 @@ export function controller(input,active,pause,resume,back,modal){
    repeat=now+(d===dir?155:370);
    const step=Math.sign(d);
    if(Math.abs(d)===2&&el.tagName==='SELECT'){
-    el.selectedIndex=(el.selectedIndex+step+el.length)%el.length;
+    for(let n=0;n<el.length;n++){
+     el.selectedIndex=(el.selectedIndex+step+el.length)%el.length;
+     if(!el.options[el.selectedIndex].disabled)break;
+    }
     el.dispatchEvent(new Event('change',{bubbles:true}));
    }else el=items[(items.indexOf(el)+step+items.length)%items.length];
   }

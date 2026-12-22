@@ -1,3 +1,10 @@
+## 1.4.0 • Aerial duels
+
+- Pick one main weapon and one backup before play. Solo and online choices save independently.
+- Added Fencepost sniper, Hornet SMG, Barnstorm shotgun, Orchard DMR, Trail pistol and Haymaker axe.
+- Added hold-to-fly jetpacks, fuel and scope zoom. PvP checks shot height against cover and rewards headshots and range control.
+- Six mirrored Free for All and Team Battle maps include Longshot Acres, Cider Spiral, Split Quarry, Glacier Grid, Moon Ring and Furnace Cross.
+
 ## Controller update
 
 - Added standard Xbox and PlayStation controller support in solo and multiplayer, with analog movement, stick dead zones, fine aiming and menu controls.

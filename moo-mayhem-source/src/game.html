@@ -20,12 +20,12 @@
      <button id="start" class="btn green"><svg><use href="#i-play"/></svg>Play</button>
      <button id="multi" class="btn">Multiplayer</button>
      <button id="guide" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
-     <div class="homeLinks"><button id="stages">Stages</button><button id="shop"></button></div>
+     <div class="homeLinks"><button id="loadout">Loadout</button><button id="stages">Stages</button><button id="shop"></button></div>
      <div id="best"><svg><use href="#i-trophy"/></svg>Best<span class="best">0</span></div>
    </div>
  </section>
  <section id="hud" aria-label="Game stats">
-   <div id="hurt"></div>
+   <div id="scope" hidden></div><div id="jetMeter"></div><div id="hurt"></div>
    <div id="rush"></div>
    <div class="panel vital"><svg><use href="#i-heart"/></svg><div class="bar"><div id="life"></div></div><span id="hp">100</span></div>
    <div class="panel points"><svg><use href="#i-trophy"/></svg><span id="score">0</span></div>
@@ -49,7 +49,8 @@
  </section>
  <div id="touch">
   <div id="stick"><div></div></div>
-  <button id="jump" class="touch-btn" aria-label="Jump"><svg><use href="#i-up"/></svg></button>
+  <button id="zoom" class="touch-btn" aria-label="Hold to aim">◎</button>
+  <button id="jump" class="touch-btn" aria-label="Jump or hold to fly"><svg><use href="#i-up"/></svg></button>
   <button id="shoot" class="touch-btn" aria-label="Shoot"><svg><use href="#i-fire"/></svg></button>
   <button id="switch" class="touch-btn" aria-label="Swap weapon"><svg><use href="#i-swap"/></svg></button>
   <button id="moo" class="touch-btn" aria-label="Power moo"><svg><use href="#i-cow"/></svg></button>
@@ -64,7 +65,14 @@
    <button id="fullscreen" class="square" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#i-full"/></svg></button>
  </div>
  <div id="shade">
-  <!--ONLINE-->
+   <section class="dialog" id="kit" hidden role="dialog" aria-label="Loadout">
+  <h2>Loadout</h2>
+  <div id="kitList"></div>
+  <p id="kitInfo"></p>
+  <p>1 / 2 or Q to swap · Hold jump to fly · Land to refuel<br>Hold right click, C or LT / L2 to aim</p>
+  <button id="kitDone" class="btn green">Done</button>
+ </section>
+<!--ONLINE-->
   <section class="dialog" id="backups" role="dialog" aria-labelledby="saveTitle" hidden>
    <button id="leaveSaves" class="square" aria-label="Close"><svg><use href="#i-close"/></svg></button>
    <h2 id="saveTitle">Save files</h2>
@@ -107,7 +115,7 @@
       <div><kbd>Click</kbd> Fire</div><div><kbd>Space</kbd> Jump</div>
       <div><kbd>Q</kbd> Swap guns</div><div><kbd>R</kbd> Reload</div>
       <div><kbd>E</kbd> Power moo</div><div><kbd>Esc</kbd> Pause</div>
-      <div><kbd>Shift</kbd> Dash</div><div><kbd>1 – 5</kbd> Weapons</div>
+      <div><kbd>Shift</kbd> Dash</div><div><kbd>1 / 2</kbd> Weapons</div>
     </div>
     <p class="desktop tip">Play locks the mouse. Arrow keys aim and F fires. Clear stage 8 to reflect shots with G.</p>
     <div class="mobile guide">

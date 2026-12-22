@@ -71,15 +71,17 @@ export class Hud {
     $('feed').style.opacity=Math.min(1,Math.max(0,this.timer*3));
     $('controlsHint').style.opacity=game.time>6?0:1;
     set('prompt',active?'Reflecting!':p.loading?'Reloading...':p.shield?'Shield '+Math.ceil(p.shield):p.chill?'Frozen!':'');
-    set('ammo',ammo);
+    set('ammo',p.slot===10?'∞':ammo);
+    $('scope').hidden=!(p.zoom>=2);
+    set('jetMeter',game.noJet?'':'JET '+Math.round(p.fuel??100)+'%');
     set('gun',gun.name);
     $('gun').classList.toggle('mastered',!!game.progress?.mastered(p.slot));
     const gunColor='#'+gun.color.toString(16).padStart(6,'0');
     $('ammo').style.color=gunColor;
     for(let i=0;i<this.cells.length;i++){
       const cell=this.cells[i];
-      cell.hidden=i>=gun.max;
-      cell.classList.toggle('empty',i>=ammo);
+      cell.hidden=i>=gun.max||p.slot===10;
+      cell.classList.toggle('empty',i>=Math.ceil(ammo*Math.min(1,this.cells.length/gun.max)));
       cell.style.backgroundColor=i<ammo?gunColor:'';
     }
     $('power').querySelector('span').textContent=p.moo?'Moo • '+Math.ceil(p.moo)+'s':'Power moo';

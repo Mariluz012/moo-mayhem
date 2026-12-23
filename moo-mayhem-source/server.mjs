@@ -7,7 +7,8 @@ import {plant,pulse} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
-import {validKit,duelHit,coopHit} from './src/duel.js';
+import {remember,atShot} from './src/hitscan.js';
+import {validKit,duelHit,coopHit,blocked} from './src/duel.js';
 import {weapons} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
@@ -38,7 +39,7 @@ function wave(r){
  }
 }
 function start(r){
- r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
+ r.history=[];r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
  const arenaId=r.stage>24?r.stage-25:-1;
  const stage=arenaId<0?r.stage:arenaId*4+1;
  if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),stage,arenaId).obstacles));
@@ -67,17 +68,17 @@ function hit(r,t,d,p,head=false,direct=false){
   if(!t.type&&!r.coop)t.respawn=3;
  }
 }
-function shoot(r,p){
+function shoot(r,p,time){
  const now=performance.now()/1000;
  if(p.shot>now+.025||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
  const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+gun.interval;
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
  let range=gun.range||60;
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw);
- const list=targets.map(t=>({t,d:dist(t,p)})).sort((a,b)=>a.d-b.d);
- for(const {t,d} of list){
+ const list=targets.map(t=>{const q=atShot(r,t,time);return {t,q,d:dist(q,p)}}).sort((a,b)=>a.d-b.d);
+ for(const {t,q,d} of list){
   if(!r.coop){
-   const result=duelHit(p.slot,p,t,r.nav.boxes);
+   const result=duelHit(p.slot,p,q,r.nav.boxes);
    if(!result)continue;
    range=d;
    if(t.shield<=0){
@@ -93,8 +94,8 @@ function shoot(r,p){
    break;
   }
   if(gun.range&&d>gun.range)continue;
-  const x=t.x-p.x,z=t.z-p.z;
-  if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.68+d*Math.tan(p.pitch)-t.y-1.12)>(t.type==='boss'?2:1.24)||!r.nav.clear(p,t,.01))continue;
+  const x=q.x-p.x,z=q.z-p.z;
+  if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.72+d*Math.tan(p.pitch)-q.y-1.12)>(t.type==='boss'?2:1.24)||blocked(r.nav.boxes,p,dx,dz,Math.tan(p.pitch),x*dx+z*dz))continue;
   range=d;
   const amount=coopHit(p.slot,d);
   hit(r,t,amount,p);
@@ -174,6 +175,7 @@ function tick(r){
    return end(r,new Set(w.map(p=>p.team)).size>1?'Draw':(r.mode===3?(w[0].team?'Farmers':'Cows'):w[0].name)+' win!',w.map(p=>p.id));
   }
  }else if(timeout)return end(r,'Time up');
+ remember(r);
  emit(r,'state',{flag:r.flag,fields:r.fields,players:r.players,bots:r.bots,shots:r.shots,wave:r.wave,left:Math.ceil(r.limit-r.time),time:r.time});
 }
 setInterval(()=>{for(const r of rooms.values())if(r.play)tick(r)},50);
@@ -215,7 +217,7 @@ io.on('connection',s=>{
   if(o.beacon&&r.coop&&p.energy>=100&&p.y<.1&&!r.fields.some(f=>f.owner===p.id)){
    r.fields.push({...plant(p),owner:p.id});p.energy=0;
   }
-  if(o.fire)shoot(r,p);
+  if(o.fire)shoot(r,p,o.viewTime);
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
    p.moo=r.time+9;

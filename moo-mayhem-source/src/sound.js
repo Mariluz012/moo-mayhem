@@ -324,9 +324,19 @@ export class Sound {
       this.master = this.ctx.createGain()
       this.master.gain.value = .72
       this.master.connect(this.ctx.destination)
+      this.effectBus = this.ctx.createGain()
+      this.effectBus.gain.value = this.fxLevel ?? 1
+      this.effectBus.connect(this.master)
       document.addEventListener('visibilitychange', () => this.sync())
     }
     this.sync()
+  }
+
+  levels({music,effects}) {
+    this.musicLevel = music/100
+    this.fxLevel = effects/100
+    if(this.volume) this.volume.gain.value = this.musicLevel
+    if(this.effectBus) this.effectBus.gain.value = this.fxLevel
   }
 
   mute(isMuted) {
@@ -366,6 +376,7 @@ export class Sound {
     }
     if (this.playing !== mode || this.song) return
     this.volume = this.ctx.createGain()
+    this.volume.gain.value = this.musicLevel ?? 1
     this.volume.connect(this.master)
     this.song = this.source(mode)
     this.song.loop = true
@@ -402,7 +413,7 @@ export class Sound {
     if (['fire', 'blast', 'honey', 'storm', 'frost', 'hit', 'pop', 'toss', 'reflect'].includes(name)) {
       voice.playbackRate.value = .945 + Math.random() * .11
     }
-    voice.connect(this.master)
+    voice.connect(this.effectBus)
     voice.start()
   }
 }

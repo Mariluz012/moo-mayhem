@@ -149,7 +149,7 @@ export class Arena {
     this.draw(0);
   }
   nextWave(){
-    this.wave++;
+    this.wave++;this.chain=0;
     this.flag=this.flagRun&&this.wave%2?flagSite(this.nav,(this.wave+1)/2):null;
     this.bossRegion=this.rush?this.wave-1:this.region;
     const variant=(this.stage-1)%4;
@@ -228,9 +228,9 @@ export class Arena {
   view(){
     const p=this.hero, cam=this.cam;
     // PvP server rays start at eye height and use the unmodified look angles.
-    const bob=this.dueling?0:.031*p.running*cos(2*p.step);
+    const bob=this.dueling||this.steady?0:.031*p.running*cos(2*p.step);
     cam.position.set(p.x,p.y+1.72+bob,p.z);
-    cam.rotation.set(this.dueling?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,sin(this.time*43)*this.hurt*.014,'YXZ');
+    cam.rotation.set(this.dueling||this.steady?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,this.steady?0:sin(this.time*43)*this.hurt*.014,'YXZ');
     this.sky.position.copy(cam.position);
     cam.updateMatrixWorld();
   }
@@ -238,14 +238,17 @@ export class Arena {
     const p=this.hero;
     const {keys,moveX,moveY}=input;
     const key=code=>keys.has(code)?1:0;
+    const options=input.options;
+    this.steady=options?.steady;
     const aim=input.aim||input.padAim||key('KeyC');
     const zoom=p.zoom=aim?optics[p.slot][1]:1;
     if(this.cam.isPerspectiveCamera&&this.aspect){
-      const fov=(this.aspect<1?78:65)/zoom;
+      const fov=((options?.fov??65)+(this.aspect<1?13:0))/zoom;
       if(this.cam.fov!==fov){this.cam.fov=fov;this.cam.updateProjectionMatrix()}
     }
-    p.yaw+=input.dx/zoom+dt*2.43*(key('ArrowRight')-key('ArrowLeft'));
-    p.pitch=clamp(p.pitch-input.dy/zoom+dt*1.42*(key('ArrowUp')-key('ArrowDown')),-1.2,1.12);
+    const gain=aim?(options?.ads??100)/100:1;
+    p.yaw+=gain*(input.dx/zoom+dt*2.43*(key('ArrowRight')-key('ArrowLeft')));
+    p.pitch=clamp(p.pitch+gain*(options?.invert?-1:1)*(-input.dy/zoom+dt*1.42*(key('ArrowUp')-key('ArrowDown'))),-1.2,1.12);
     input.dx=input.dy=0;
     let x=key('KeyD')-key('KeyA')+moveX+(input.padX||0), z=key('KeyW')-key('KeyS')-moveY-(input.padY||0);
     p.shield=max(0,p.shield-dt);p.chill=max(0,p.chill-dt);
@@ -354,11 +357,12 @@ export class Arena {
     const power=slot>=5?gun.damage:gun.damage*(1+this.ranks[weaponRankIndex[slot]]*[.2,.25,.18,.2,.15][slot]);
     const boosted=(e,value)=>!mastered?value:slot===2&&e.sticky?value*1.45:slot===4&&e.frozen?value+100:value;
     const count=gun.pellets+(mastered&&slot===1?2:0);
+    let direct=false;
     for(let i=0;i<count;i++){
       const pierced=mastered&&slot===3?[]:null;
       const dir=direction.clone();
       if(i){
-        const theta=i*2.4+.32*Math.random(), r=.032+i*.009;
+        const theta=i*2.39996323, r=.032+i*.009;
         dir.add(new V(sin(theta)*r,cos(theta)*r,0).applyQuaternion(cam.quaternion)).normalize();
       }
       const ray=new T.Ray(origin,dir);
@@ -372,6 +376,7 @@ export class Arena {
         if(ray.intersectBox(bounds,vec)){
           const d=vec.distanceTo(origin);
           if(d<dist){
+            if(!i)direct=true;
             if(slot===3){
               pierced?.push(e);
               this.damage(e,power,slot);
@@ -422,6 +427,15 @@ export class Arena {
       }
       if(dist<78)this.fx.burst(end.x,end.y,end.z,gun.color,i?2:6,2.15);
       if(i<4)this.fx.trail(from,end,gun.color,!i);
+    }
+    // One center hit per trigger, regardless of pellet count or splash.
+    if(this.progress&&!this.rush&&this.chain<6&&!this.breakTime){
+      this.chain=direct?this.chain+1:0;
+      if(this.chain===6){
+        this.progress.earn(8);this.earned+=8;
+        this.hero.dash=0;
+        this.ui.announce('Deadeye • +8 coins • Dash ready',1.6);
+      }
     }
   }
   damage(e,amount,slot){

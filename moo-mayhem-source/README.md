@@ -1,6 +1,14 @@
-# Moo Mayhem 1.5
+# Moo Mayhem 1.6
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
+
+## Settings and hitscan
+
+Open **Settings** from Home or Pause. In **Keybinds**, select an action and press a key. Duplicate bindings swap places. Escape cancels. **Aim & Sound** lets you tune mouse, touch, stick and scoped sensitivity, stick deadzone, field of view, camera motion, aim behavior and audio. Preferences save automatically in this browser independently of campaign progress. Controls below describe defaults.
+
+All player guns resolve hits immediately along the firing line. Aim directly at moving enemies. Online, the server can check up to 200 ms of recent target movement to match your view. Network delays can still delay confirmation. The axe requires close range. Keep dodging enemy projectiles.
+
+In campaign waves, land six consecutive center hits for **Deadeye**. A miss breaks the streak. Earn eight coins and refresh dash once per wave.
 
 ## Loadouts and aerial duels
 

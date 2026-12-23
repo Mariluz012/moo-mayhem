@@ -60,11 +60,19 @@
  </div>
  <button id="pauseBtn" class="square" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
  <div class="top">
+   <button id="settingsBtn" class="square" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M2 5h4V3h4v2h12v3H10v2H6V8H2zm0 10h12v-2h4v2h4v3h-4v2h-4v-2H2z"/></svg></button>
    <button id="savesBtn" class="square" aria-label="Save backups" title="Save backups"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h15v2h2v2h2v16H2V2zm4 1v7h10V3zm5 1h3v5h-3zM6 14v6h12v-6z"/></svg></button>
    <button id="sound" class="square" aria-label="Mute sound" title="Mute sound"><svg><use href="#i-sound"/></svg></button>
    <button id="fullscreen" class="square" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#i-full"/></svg></button>
  </div>
  <div id="shade">
+ <section class="dialog" id="settings" role="dialog" aria-label="Settings" hidden>
+  <h2>Settings</h2>
+  <nav><button id="tuneTab">Aim &amp; sound</button><button id="bindTab">Keybinds</button></nav>
+  <div id="prefBody"><div id="tuning"></div><div id="bindings" hidden></div></div>
+  <p id="prefMsg" role="status"></p>
+  <footer><button id="defaults">Reset defaults</button><button class="btn green" id="prefDone">Done</button></footer>
+ </section>
  <section class="dialog" id="styles" hidden role="dialog" aria-label="Skins">
   <h2>Skins</h2><div id="portrait"></div>
   <div id="coats"></div><div id="hats"></div>
@@ -138,6 +146,7 @@
     <div id="practice" hidden><button id="dev-safe" aria-pressed="false">Invincible</button><button id="dev-ammo" aria-pressed="false">Infinite ammo</button></div>
     <p class="desktop tip">Enter to resume and lock the mouse</p>
     <button id="resume" class="btn green"><svg><use href="#i-play"/></svg>Resume</button>
+    <button class="textbtn" id="pausePrefs">Settings</button>
     <button id="learn" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
     <button class="textbtn homeBtn">Main menu</button>
   </section>

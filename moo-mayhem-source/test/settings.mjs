@@ -1,0 +1,30 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+try{
+ const p=await b.newPage({viewport:{width:1000,height:660}});
+ p.setDefaultTimeout(15000);
+ const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e)});
+ await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));
+ await p.click('#settingsBtn');
+ await p.locator('#mouseSlider').press('End');
+ await p.click('#toggleFlag');
+ await p.screenshot({path:'scratch/tuning.png'});
+ await p.click('#bindTab');await p.click('#bindKeyF');await p.keyboard.press('r');
+ assert.equal(await p.textContent('#bindKeyR b'),'F');
+ await p.click('#prefDone');await p.reload();
+ await p.click('#settingsBtn');
+ assert.equal(await p.inputValue('#mouseSlider'),'300');
+ await p.click('#prefDone');await p.click('#start');
+ await p.waitForFunction(()=>document.body.dataset.state==='play');
+ await p.mouse.click(480,320,{button:'right'});await p.waitForSelector('#scope');
+ await p.keyboard.press('r');
+ await p.waitForFunction(()=>document.getElementById('ammo').textContent==='17');
+ await p.keyboard.press('p');await p.click('#pausePrefs');await p.click('#bindTab');
+ await p.screenshot({path:'scratch/keys.png'});
+ assert.equal(await p.textContent('#bindKeyF b'),'R');
+ await p.click('#defaults');assert.equal(await p.textContent('#bindKeyF b'),'F');
+ await p.keyboard.press('Escape');await p.waitForSelector('#resume');
+ assert.deepEqual(errors,[]);
+ console.log('Settings, persistent bindings, toggle ADS, pause and reset passed');
+}finally{await b.close()}

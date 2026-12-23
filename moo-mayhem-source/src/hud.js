@@ -48,7 +48,7 @@ export class Hud {
     $('life').style.width=p.hp+'%';
     set('score',score.toLocaleString('en-US'));
     set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits');
-    set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'));
+    set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'+(game.chain?' • '+(game.chain===6?'Deadeye ✓':'Aim '+game.chain+'/6'):'')));
     set('danger',game.hazards.warning);
     set('dashState',p.dash?'Dash '+p.dash.toFixed(1)+'s':'Dash');
     $('rush').style.opacity=Math.min(1,p.dashing*6);

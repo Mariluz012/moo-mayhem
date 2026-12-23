@@ -123,7 +123,7 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    $('pause').append($('chat'));
    a=enter(m);
    a.clear();a.dueling=m.mode===2||m.mode===3;a.pending=[];a.kit=gear.net();a.hero.slot=a.kit[0];a.noJet=m.mode===4;a.guardUnlocked=m.mode!==4;
-   a.fire=()=>send({fire:true});
+   a.fire=()=>send({fire:true,viewTime:a.viewTime});
    a.moo=()=>{if(m.mode===4)return;a.hero.moo=9;a.fx.wave(a.hero);sound.play('moo');send({moo:true})};
   });
   socket.on('state',v=>{if(match)state=v});
@@ -213,6 +213,9 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    a.guard.update(a,dt);
    if(performance.now()>sendAt){send();sendAt=performance.now()+42}
   }
+  // Track the presentation time of the same smoothed targets the shooter saw.
+  const blend=Math.min(1,dt*16);
+  a.viewTime=a.viewTime===undefined?state.time:a.viewTime+(state.time-a.viewTime)*blend;
   const entities=[...state.bots,...state.players.filter(q=>q!==me)];
   for(const [id,obj] of actors)if(!entities.some(q=>q.id===id)){
    a.scene.remove(obj.root);obj.tag?.remove();obj.dispose();actors.delete(id);
@@ -230,7 +233,9 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
     actors.set(q.id,obj);a.scene.add(obj.root);obj.root.position.set(q.x,q.y,q.z);
    }
    obj.root.visible=!blind&&(!!q.hp||coop);
-   obj.root.position.lerp(new Vector3(q.x,q.y,q.z),Math.min(1,dt*16));
+   if(obj.life!==q.life)obj.root.position.set(q.x,q.y,q.z);
+   obj.life=q.life;
+   obj.root.position.lerp(new Vector3(q.x,q.y,q.z),blend);
    obj.root.rotation.y=q.type?q.yaw:Math.PI-q.yaw;
    obj.root.scale.y=q.hp?1:.32;
    obj.animate?.(a.time,.6,0,0);

@@ -425,3 +425,27 @@ body.touch #beaconMeter{display:none}
 #scope:not([hidden]) ~ #jetMeter{left:72%;top:65%;background:#101832bd;padding:.12em .3em;border-radius:.22em}
 body:has(#kit:not([hidden]),#styles:not([hidden])) .top{display:none}
 body.network #feed{font-size:1.85em;top:24%;pointer-events:none}
+#settingsBtn{width:auto;gap:.36em;padding:0 .6em}
+#settingsBtn:after{content:'Settings';font-size:.92em}
+#settingsBtn svg{width:1.2em}
+body:has(#settings:not([hidden])) .top{display:none}
+#settings{width:38em;font-size:min(2.45vh,3.55vw,22px);gap:.72em;padding:1.3em;max-height:95dvh;background:linear-gradient(150deg,#344671,#19223e)}
+#settings h2{font-size:3em}
+#settings nav,#settings footer{display:flex;gap:.65em;width:100%;align-items:center;justify-content:space-between}
+#settings nav button,#defaults{flex:1;background:#17223e;padding:.48em;color:#bcd6ff;font-size:1.28em;border-radius:.3em}
+#settings nav [aria-pressed=true]{background:#80eed4;color:#152442;box-shadow:0 .13em #369a93}
+#prefBody{width:100%;overflow:auto;overscroll-behavior:contain;min-height:0;padding:.4em;scrollbar-color:#7d94c5 #192440}
+#settings,#settings *{touch-action:pan-y}
+#tuning,#bindings{display:grid;grid-template-columns:1fr 1fr;gap:.54em}
+#tuning label,#tuning button,#bindings button{border-radius:.32em;background:#131d38;padding:.42em .65em;font-size:1.2em;text-align:left;line-height:1.08;text-transform:none;justify-content:space-between;box-shadow:inset 0 -2px #0e1630}
+#tuning output{float:right;color:#8affdf}
+#tuning input{width:100%;display:block;margin:.42em 0 .1em;accent-color:#78edd4;touch-action:none}
+#tuning button:after{content:'OFF';color:#9fadd0}
+#tuning [aria-pressed=true]:after{content:'ON';color:#80eed4}
+#bindings b{font-weight:400;background:#334a74;color:#ffdf70;border-radius:.18em;min-width:2.3em;padding:.14em;text-align:center}
+#bindings .waiting{background:#795227}
+#settings #prefDone{font-size:1.6em}
+#prefMsg{font-size:1.13em;color:#ffe899}
+#pause{max-height:95dvh;overflow:auto;gap:.8em}
+#pausePrefs{color:#85f3dd}
+@media(max-width:570px){#settingsBtn:after{display:none}#settingsBtn{padding:0 .3em}#settings{padding:.9em}#tuning{grid-template-columns:1fr}#bindings button{font-size:1.04em}}

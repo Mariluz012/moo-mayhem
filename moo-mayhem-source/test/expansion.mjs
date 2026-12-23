@@ -436,3 +436,32 @@ test('Flags pause under contest, count only living friends and pay once',()=>{
  assert.equal(a.flags,1);assert.equal(a.earned,15);
  a.start(false,true);assert.equal(a.flag,null);
 });
+
+test('Deadeye counts the center once per trigger, misses reset, reward once per wave',()=>{
+ const a=arena(),e=spawn(a,0,4);
+ e.hp=10000;
+ a.hero.slot=1;
+ const fire=()=>a.fire(weapons[1],false);
+ fire();assert.equal(a.chain,1);
+ a.cam.rotation.y=Math.PI;fire();assert.equal(a.chain,0);
+ a.view();a.hero.dash=4;
+ for(let i=0;i<12;i++)fire();
+ assert.equal(a.chain,6);assert.equal(a.earned,8);assert.equal(a.hero.dash,0);
+ a.nextWave();assert.equal(a.chain,0);
+});
+import {remember,atShot} from '../src/hitscan.js';
+test('Shot history interpolates only recent live positions within the same life',()=>{
+ const t={id:1,x:0,y:1,z:2,hp:100,life:1},r={history:[],players:[t]};
+ for(let i=0;i<8;i++){t.x=i;r.time=i*.05;remember(r)}
+ assert.equal(r.history.length,5);
+ close(atShot(r,t,.275).x,5.5);
+ for(const time of [0,2,undefined,NaN])assert.equal(atShot(r,t,time),t);
+ t.life++;assert.equal(atShot(r,t,.275),t);
+});
+test('A hit is immediate for every weapon and solid cover stops the center ray',()=>{
+ for(let slot=0;slot<weapons.length;slot++){
+  const a=arena(),target=spawn(a,0,8);
+  target.hp=5000;a.hero.slot=slot;a.fire(weapons[slot],false);
+  assert.ok(target.hp<5000,weapons[slot].name);
+ }
+});

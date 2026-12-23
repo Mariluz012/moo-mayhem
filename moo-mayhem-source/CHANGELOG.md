@@ -1,3 +1,10 @@
+## 1.6.0 • Deadeye
+
+- Added Settings to Home and Pause with keyboard remapping, separate sensitivities, aim toggle, invert Y, field of view, stick deadzone, reduced motion, wheel switching and audio controls. Key hints follow remaps.
+- Added server-side hitscan checks against recent target positions in multiplayer, height-aware co-op cover checks and repeatable solo pellet patterns.
+- Added Deadeye campaign streaks. Six consecutive center hits pay eight coins and refresh dash once per wave.
+- Added regression coverage for instant hits, target history, streaks and saved settings.
+
 ## 1.5.1 • Precision hits
 
 - Raised headshot damage and lowered body damage for all ten PvP firearms. Both shotguns now reward accurate headshots. A full-health player survives any single body hit.

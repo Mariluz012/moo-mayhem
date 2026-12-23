@@ -1,3 +1,4 @@
+import {preferences} from './settings.js';
 import {wardrobe} from './skins.js';
 import {setupKit} from './loadout.js';
 import {controller} from "./controller.js";
@@ -30,6 +31,7 @@ function refresh(){
 const sound=new Sound(), ui=new Hud();
 let arena,state='menu',modal=null,muted=false,best=0,last=0,frames=0,slow=0,animationFrame;
 const input={keys:new Set(),touch:matchMedia('(pointer: coarse)').matches,dx:0,dy:0,moveX:0,moveY:0};
+const prefs=preferences(input,sound),options=input.options;
 const fingers=new Map(),stick=$('stick'),knob=stick.firstElementChild;
 const active=()=>state==='play'&&!modal;
 body.classList.toggle('touch',input.touch);
@@ -175,7 +177,7 @@ function frame(now){
   if(elapsed<=0){animationFrame=requestAnimationFrame(frame);return}
   last=now;
   const dt=Math.min(.1,elapsed), steps=Math.ceil(dt*80);
-  input.dx+=(input.lookX||0)*dt;input.dy+=(input.lookY||0)*dt;
+  input.dx+=(input.lookX||0)*dt*options.pad/100;input.dy+=(input.lookY||0)*dt*options.pad/100;
   if(net.playing){net.frame(dt,input);animationFrame=requestAnimationFrame(frame);return}
   let result;
   for(let n=0;n<steps;n++){
@@ -221,6 +223,8 @@ refresh();
 bind('retry',()=>start(false,arena.rush));
 bind('resume',resume);
 bind('pauseBtn',pause);
+for(const id of ['settingsBtn','pausePrefs'])bind(id,()=>{prefs.open();setState(state,'settings')});
+bind('prefDone',back);
 bind('guide',()=>setState('menu','how'));
 bind('learn',()=>setState('paused','how'));
 function back(){if(modal==='styles')return setState('menu',styleFrom);if(modal==='kit'&&gear.online())return setState('menu','online');setState(state,state==='paused'?'pause':null)}
@@ -310,13 +314,15 @@ window.addEventListener('resize',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('keydown',ev=>{
-  const code=ev.code;
+  if(modal==='settings'&&prefs.capture(ev))return;
+  const code=ev.code==='Escape'||ev.code==='Enter'?ev.code:prefs.code(ev.code);
+  if(!code)return;
   if(ev.target.matches('input,select')&&code!=='Escape')return;
   if(code==='KeyT'&&active()&&net.playing){ev.preventDefault();pause();$('messageNet').focus();return}
   if(modal==='online'){if(code==='Escape')$('exitNet').click();return}
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(!ev.repeat&&code==='Escape'){
-    if(modal==='how'||modal==='store'||modal==='backups'||modal==='kit'||modal==='styles')back();
+    if(modal==='how'||modal==='store'||modal==='backups'||modal==='kit'||modal==='styles'||modal==='settings')back();
     else if(active())pause();
     return;
   }
@@ -333,6 +339,7 @@ window.addEventListener('keydown',ev=>{
   }
   if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(code))ev.preventDefault();
   if(ev.repeat)return;
+  if(code==='KeyC'&&options.toggle){input.aim=!input.aim;return}
   input.keys.add(code);
   switch(code){
     case 'Space':input.jump=true;break;
@@ -348,17 +355,17 @@ window.addEventListener('keydown',ev=>{
     case 'KeyM':$('sound').click();break;
   }
 });
-window.addEventListener('keyup',e=>input.keys.delete(e.code));
+window.addEventListener('keyup',e=>input.keys.delete(prefs.code(e.code)));
 canvas.addEventListener('wheel',e=>{
   if(!active())return;
-  e.preventDefault();input.swap=e.deltaY<0?-2:-1;
+  e.preventDefault();if(!options.wheel)return;input.swap=e.deltaY<0?-2:-1;
 },{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',ev=>{
   if(!active()||input.touch)return;
   if(document.pointerLockElement===canvas||ev.buttons){
-    input.dx+=ev.movementX*.0026;
-    input.dy+=ev.movementY*.0026;
+    input.dx+=ev.movementX*.0026*options.mouse/100;
+    input.dy+=ev.movementY*.0026*options.mouse/100;
   }
 });
 function moveStick(ev){
@@ -371,11 +378,11 @@ function moveStick(ev){
 // Pointer events only report the first button down and last button up.
 canvas.addEventListener('mousedown',ev=>{
  if(!active())return;
- if(ev.button===2)input.aim=true;
+ if(ev.button===2)input.aim=options.toggle?!input.aim:true;
  if(ev.button===0)input.fire=input.pressed=true;
 });
 window.addEventListener('mouseup',ev=>{
- if(ev.button===2)input.aim=false;
+ if(ev.button===2&&!options.toggle)input.aim=false;
  if(ev.button===0)input.fire=false;
 });
 window.addEventListener('pointerdown',ev=>{
@@ -393,14 +400,14 @@ window.addEventListener('pointerdown',ev=>{
   if(ev.pointerType==='mouse'){
     if(ev.target!==canvas)return;
     tryLock();
-    if(ev.button===2)input.aim=true;
+    if(ev.button===2&&!options.toggle)input.aim=true;
     if(ev.button===0)input.fire=input.pressed=true;
     return;
   }
   if(ev.target!==canvas&&!$('touch').contains(ev.target))return;
   ev.preventDefault();
   const key=stick.contains(ev.target)?'stick':id;
-  if(key==='zoom')input.aim=true;
+  if(key==='zoom')input.aim=options.toggle?!input.aim:true;
   if(key==='jump')input.jet=input.jump=true;
   if(key==='dash')input.dash=true;
   if(key==='beacon')input.beacon=true;
@@ -417,8 +424,8 @@ window.addEventListener('pointermove',ev=>{
   if(!f||!active())return;
   if(f.key==='stick')moveStick(ev);
   if(f.key==='world'||f.key==='shoot'){
-    input.dx+=(ev.clientX-f.x)*3.58/Math.max(530,innerWidth);
-    input.dy+=(ev.clientY-f.y)*2.19/Math.max(440,innerHeight);
+    input.dx+=(ev.clientX-f.x)*3.58*options.touch/100/Math.max(530,innerWidth);
+    input.dy+=(ev.clientY-f.y)*2.19*options.touch/100/Math.max(440,innerHeight);
   }
   f.x=ev.clientX;f.y=ev.clientY;
 });
@@ -426,7 +433,7 @@ function release(ev){
   const f=fingers.get(ev.pointerId);
   if((ev.pointerType==='mouse'&&ev.button===0)||f?.key==='shoot')input.fire=false;
   if(f?.key==='jump')input.jet=false;
-  if(ev.button===2||f?.key==='zoom')input.aim=false;
+  if(!options.toggle&&(ev.button===2||f?.key==='zoom'))input.aim=false;
   if(f?.key==='stick'){knob.style.transform='';input.moveX=input.moveY=0}
   fingers.delete(ev.pointerId);
 }
@@ -458,4 +465,4 @@ const net=network({style,gear,sound,pause,openMenu:()=>setState('menu','online')
   setState('menu',close?null:'online');
  }
 });
-controller(input,active,pause,resume,back,()=>modal);
+controller(input,active,pause,resume,back,()=>modal,prefs.apply);

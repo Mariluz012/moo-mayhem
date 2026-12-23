@@ -112,7 +112,8 @@ for(let mode=0;mode<6;mode++){
   a.emit('move',{...p,y:6,skillPress:true,yaw:0,pitch:Math.atan(-6.46/36),fire:true});
   const result=await hit;
   assert.equal(result.players[1].hp,61);
-  assert.ok(result.players[0].active>0);
+  assert.ok(result.players[0].active>4&&result.players[0].cd<=7);
+  assert.ok(result.players[1].active>5&&result.players[1].cd<=8);
   console.log('Perch high ground and Butter Slide passed');
  }finally{a.disconnect();b.disconnect()}
 }

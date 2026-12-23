@@ -98,7 +98,7 @@ export class Hud {
       meter.querySelector('span').textContent=t.name;
       button.setAttribute('aria-label',t.name);
     }
-    const status=p.hook?'Release':p.wall?'Jump off':p.active?'Active '+p.active.toFixed(1)+'s':
+    const status=p.hook?'Release':p.wall?'Jump off':p.active?(({perch:'Dive',buck:'Quick draw',skate:'Skating'})[p.skill]||'Active')+' '+p.active.toFixed(1)+'s':
       p.cd?Math.ceil(p.cd)+'s':p.skill==='gate'?(p.nextGate?'Fire orange':'Fire blue'):'Ready';
     const detail=p.skill==='gate'&&p.gates.length===2?status+' · '+Math.ceil(p.gateTime)+'s left':status;
     const caption=meter.querySelector('small');

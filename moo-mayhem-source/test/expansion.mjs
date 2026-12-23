@@ -735,17 +735,22 @@ test('Harvest tactics change movement, ammo and fuel and respect cooldowns',()=>
 });
 test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries',()=>{
  const a=arena(),p=a.hero;
- Object.assign(p,fresh('skate'),{slot:20,yaw:0,y:0,ground:true});
+ Object.assign(p,fresh('skate'),{slot:20,yaw:0,y:0,z:20,ground:true});
  a.controls(.01,{...input(),skill:true,pressed:true});
- assert.ok(p.vz<-8);
+ assert.ok(p.vz<-36);
  step(55,dt=>a.controls(dt,input()));
- a.controls(.01,{...input(),pressed:true});assert.ok(p.vz<-17);
+ a.controls(.01,{...input(),pressed:true});assert.ok(p.vz<-41&&p.vz>=-42);
  Object.assign(p,fresh('perch'),{x:0,y:0,z:5,ground:true});
  a.controls(.01,{...input(),skill:true});
- step(70,dt=>a.controls(dt,input()));assert.ok(p.y>8&&p.vy===0);
- a.controls(.01,{...input(),skill:true});assert.ok(!p.active&&p.vy<0);
+ step(70,dt=>a.controls(dt,input()));assert.ok(p.y>15&&p.vy===0);
+ p.fuel=0;step(30,dt=>a.controls(dt,{...input(),jet:true,moveX:1}));
+ assert.ok(p.y>19&&p.vx>14&&p.fuel===0);
+ a.controls(.01,{...input(),skill:true});assert.ok(!p.active&&p.vy<=-25);
  Object.assign(p,fresh('buck'),{y:0,ground:true});
- a.controls(.01,{...input(),skill:true});assert.ok(p.vz>20&&p.vy>9);
+ p.ammo[p.slot]=0;p.loading=1;
+ a.controls(.01,{...input(),skill:true});assert.ok(p.vz>32&&p.vy>13);
+ assert.equal(p.ammo[p.slot],weapons[p.slot].max);assert.equal(p.loading,0);
+ a.kit=[20,17];a.controls(.01,{...input(),swap:1});assert.equal(p.slot,17);assert.equal(p.swap,0);
  Object.assign(p,fresh('rush'),{x:0,y:0,z:19,ground:true});
  a.controls(.01,{...input(),skill:true});
  step(80,dt=>a.controls(dt,input()));

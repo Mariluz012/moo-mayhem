@@ -291,11 +291,15 @@ export class Arena {
     const prev=!this.online&&p.gates.length===2?{x:p.x,y:p.y,z:p.z}:null;
     cool(p,dt);
     if(input.skill&&!this.noJet){
-      const wasHook=!!p.hook,error=activate(p,this.nav);
+      const wasHook=!!p.hook,error=activate(p,this.nav,x,z);
       if(error)this.ui.announce(error,.65);
       else{
         this.sendSkill?.(wasHook);
         this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump',rush:'charge',skate:'dash',perch:'jump',buck:'kickback',feed:'heal',glide:'jump'})[p.skill]);
+        if(p.skill==='buck'){
+          p.ammo[p.slot]=weapons[p.slot].max;p.loading=p.swap=0;
+          this.ui.announce('Loaded • Quick draw',.85);
+        }
         if(p.skill==='feed'){
           for(const i of this.kit||[p.slot])p.ammo[i]=weapons[i].max;
           p.loading=0;this.ui.announce('Loaded • Dash ready',.85);
@@ -352,13 +356,14 @@ export class Arena {
     const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet&&!(p.buffer&&p.vy<0&&p.y-floor<2);
     p.fuel??=100;
     const glide=p.skill==='glide'&&p.active;
-    if(thrust&&p.fuel>0){
+    const perched=p.skill==='perch'&&p.active;
+    if(thrust&&!perched&&p.fuel>0){
       p.fuel=max(0,p.fuel-dt*(glide?13.5:54));
       if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
     p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
     if(glide)p.vy=max(-1.4,p.vy);
-    if(p.skill==='perch'&&p.active)p.vy=p.active>2.55?21:0;
+    if(perched)p.vy=p.active>4.5?32:thrust?12:0;
     const ceiling=this.nav.headroom(p,radius);
     p.y+=dt*p.vy;if(p.y>ceiling){p.y=ceiling;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
@@ -381,7 +386,9 @@ export class Arena {
         this.ui.announce('Clear stage '+weaponUnlocks[slot]+' first',1);
       }else if(slot!==p.slot){
         p.slot=slot;
-        p.loading=0;p.swap=1;p.shoot=max(p.shoot,.18);
+        p.loading=0;
+        if(p.skill==='buck'&&p.active)p.swap=0;
+        else{p.swap=1;p.shoot=max(p.shoot,.18)}
         this.sound.play('click');
       }
       input.swap=undefined;

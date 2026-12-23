@@ -11,9 +11,9 @@ export const tactics=[
  {id:'rush',name:'Bull Rush',color:'#ff9868',delay:5,tip:'Launch at 37 m/s or faster. Steer through turns and carry your speed across landings for 1.6s.',trick:'Turn in midair and rush to round a corner at speed.'},
  {id:'glide',name:'Barn Owl',color:'#a2eaff',delay:11,tip:'Spread your wings for 6 seconds. Gain lift and use only a quarter of normal jet fuel.',trick:'Cast at the crest of a launch to float over cover.'},
  {id:'feed',name:'Feed Bag',color:'#ffdb6e',delay:14,tip:'Instantly fill both magazines and restore 70 jet fuel. Refresh your dash.',trick:'Use after emptying both guns to stay in the fight.'},
- {id:'skate',name:'Butter Slide',color:'#ffdf66',delay:9,tip:'Skate for 5s. Carry speed over the ground and carve tight turns. Release movement to coast.',trick:'Fire Soda Pop while skating to stack forward boosts.'},
- {id:'perch',name:'High Perch',color:'#a9e9ff',delay:8,tip:'Vault straight up and hover for 3 seconds. Tap again to drop early.',trick:'Aim down with Sky Rooster while you have the height advantage.'},
- {id:'buck',name:'Buck Off',color:'#faa7ff',delay:5,tip:'Leap backwards while keeping your sights on your opponent.',trick:'Back out of shotgun range, then use the Needle Rye scope.'},
+ {id:'skate',name:'Butter Slide',color:'#ffdf66',delay:8,tip:'Launch at 28 m/s and carve turns for 6s. Release movement to coast.',trick:'Fire Soda Pop while skating to stack forward boosts.'},
+ {id:'perch',name:'High Perch',color:'#a9e9ff',delay:7,tip:'Vault 16 m and hover for up to 5s. Strafe freely, hold jump to climb or tap again to dive.',trick:'Aim down with Sky Rooster while you have the height advantage.'},
+ {id:'buck',name:'Buck Off',color:'#faa7ff',delay:4,tip:'Blast backward at 33 m/s. Reload your current weapon and swap instantly for 2s.',trick:'Back out of shotgun range, then use the Needle Rye scope.'},
  {id:'gate',name:'Portals',color:'#79afff',delay:3,tip:'Aim at ground, cover or fence. Tap once for blue, again for orange. Run into either opening.',trick:'Only your team sees through. Anyone can travel or shoot through for 20s. Fire again to move the oldest.'}
 ];
 export const tactic=id=>tactics.find(t=>t.id===id)||tactics[0];
@@ -100,9 +100,9 @@ function adjacent(p,nav){
  }
  return wall;
 }
-export function activate(p,nav){
+export function activate(p,nav,side=0,forward=0){
  if(p.hook){p.active=0;p.hook=null;return}
- if(p.skill==='perch'&&p.active){p.active=0;p.vy=min(0,p.vy);return}
+ if(p.skill==='perch'&&p.active){p.active=0;p.vy=-25;p.buffer=0;return}
  if(p.cd>.001)return 'Recharging';
  const t=tactic(p.skill);
  if(p.skill==='hook'||p.skill==='gate'){
@@ -124,12 +124,16 @@ export function activate(p,nav){
   p.wall={...n,tx:n.nz*sign,tz:-n.nx*sign};
   p.active=2.6;p.vy=max(3.6,p.vy);p.ground=false;
  }else if(p.skill==='skate'){
-  p.active=5;p.carry=1;
+  const heading=p.yaw+(hypot(side,forward)>.15?Math.atan2(side,forward):0);
+  const speed=min(42,max(28,hypot(p.vx,p.vz)+6));
+  p.vx=sin(heading)*speed;p.vz=-cos(heading)*speed;
+  p.active=6;p.carry=1;p.kickGrace=0;
  }else if(p.skill==='perch'){
-  p.active=3;p.vy=21;p.vx*=.12;p.vz*=.12;p.ground=false;
+  p.active=5;p.vy=32;p.vx=p.vz=p.kickGrace=0;p.ground=false;
  }else if(p.skill==='buck'){
-  p.vx=-21*sin(p.yaw);p.vz=21*cos(p.yaw);p.vy=10;
-  p.carry=1.2;p.ground=false;p.kickGrace=.38;
+  const heading=p.yaw-.72*max(-1,min(1,side));
+  p.vx=-33*sin(heading);p.vz=33*cos(heading);p.vy=14;p.active=2;
+  p.carry=1.6;p.ground=false;p.kickGrace=.5;
  }else if(p.skill==='rush'){
   const speed=min(42,max(37,hypot(p.vx,p.vz)+10));
   p.vx=sin(p.yaw)*speed;p.vz=-cos(p.yaw)*speed;
@@ -148,7 +152,7 @@ export function activate(p,nav){
   if(p.skill!=='stim')p.dashing=0;
   linkMove(p,t.name);
  }
- if(p.skill==='leap'||p.skill==='hook'||p.skill==='wall')p.coyote=p.hop=p.skid=0;
+ if(['leap','hook','wall','buck','perch'].includes(p.skill))p.coyote=p.hop=p.skid=0;
  p.cd=t.delay;
 }
 export function reveal(p){if(p.skill==='cloak')p.active=0}
@@ -191,7 +195,7 @@ function reel(p,dt){
 export function steer(p,nav,dt,x,z){
  const skate=p.skill==='skate'&&p.active,rushing=p.skill==='rush'&&p.active;
  if(skate||rushing)p.carry=max(1,p.carry);
- const speed=(skate?16:6.85)*(p.slot===17?1.23:1)*(p.chill?.58:1)*(p.skill==='stim'&&p.active?1.8:1);
+ const speed=(skate?23:6.85)*(p.slot===17?1.23:1)*(p.chill?.58:1)*(p.skill==='stim'&&p.active?1.8:1);
  if(p.wall){
   const w=p.wall,n=adjacent(p,nav);
   if(!n||n.nx!==w.nx||n.nz!==w.nz){p.wall=null;p.active=0}
@@ -205,7 +209,11 @@ export function steer(p,nav,dt,x,z){
   }
  }
  if(!p.wall){
-  if(p.ground&&!p.hook&&!p.carry){
+  if(p.skill==='perch'&&p.active&&!p.kickGrace){
+   // Tight lateral tracking and a fast stop for scoped shots.
+   const response=1-exp(-dt*16);
+   p.vx+=(x*15-p.vx)*response;p.vz+=(z*15-p.vz)*response;
+  }else if(p.ground&&!p.hook&&!p.carry){
    p.vx=x*speed;p.vz=z*speed;
   }else{
    // Accelerate only along the requested heading. No speed clamp to walking
@@ -218,12 +226,12 @@ export function steer(p,nav,dt,x,z){
     const dot=(p.vx*x+p.vz*z)/len;
     if(v>8&&dot>-.25*v&&!p.kickGrace){
      const a=Math.atan2(p.vx*z-p.vz*x,dot*len);
-     const maxTurn=dt*(skate?5:rushing?3.4:p.hook?1.45:p.ground?2.4:2.05)*len;
+     const maxTurn=dt*(skate?8:rushing?3.4:p.hook?1.45:p.ground?2.4:2.05)*len;
      const turn=max(-maxTurn,min(maxTurn,a)),c=cos(turn),s=sin(turn);
      [p.vx,p.vz]=[p.vx*c-p.vz*s,p.vz*c+p.vx*s];
     }
     const along=(p.vx*x+p.vz*z)/len;
-    const dv=p.kickGrace&&along<0?0:min(max(0,speed*len-along),dt*(p.ground?40:along<0?30:19))/len;
+    const dv=p.kickGrace&&along<0?0:min(max(0,speed*len-along),dt*(skate?105:p.ground?40:along<0?30:19))/len;
     p.vx+=dv*x;p.vz+=dv*z;
    }
    const brake=min(1,max(0,(.95-p.carry)*3));

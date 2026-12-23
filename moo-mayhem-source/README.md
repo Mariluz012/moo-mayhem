@@ -49,9 +49,9 @@ Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldow
 
 | Ability | Cooldown | How to use it |
 | --- | --- | --- |
-| Butter Slide | 9 s | Coast and carve turns for five seconds. |
-| High Perch | 8 s | Vault and hover for up to three seconds. Tap again to drop. |
-| Buck Off | 5 s | Leap backward without turning. |
+| Butter Slide | 8 s | Launch along your movement direction at 28–42 m/s. Steer or coast for six seconds. |
+| High Perch | 7 s | Vault up to 16 m and hover for up to five seconds. Hold jump to climb without fuel, release to hover or tap the ability again to dive. |
+| Buck Off | 4 s | Leap backward at 33 m/s. Strafe to angle the leap. Reload your held weapon and swap instantly for two seconds. Firing cooldowns still apply. |
 | Bull Rush | 5 s | Launch at 37–42 m/s and keep momentum through landings for 1.6 seconds. |
 | Barn Owl | 11 s | Gain lift, slow descent and use one quarter jet fuel for six seconds. |
 | Feed Bag | 14 s | Fill both magazines and restore up to 70 jet fuel and reset dash. |

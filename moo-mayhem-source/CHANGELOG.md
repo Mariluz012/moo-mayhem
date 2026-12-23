@@ -1,3 +1,10 @@
+## 1.11.1 • Movement boost
+
+- Butter Slide launches immediately at 28–42 m/s in the chosen direction. The six-second slide turns faster and recovers speed faster after hitting cover. Cooldown reduced to eight seconds.
+- High Perch vaults up to 16 m. Strafe at up to 15 m/s, release movement to stabilize, hold jump for free ascent or press the ability again to dive. Five seconds of flight on a seven-second cooldown.
+- Buck Off launches backward at 33 m/s and accepts side input for diagonal escapes. It reloads the held weapon and grants two seconds of instant swaps while preserving firing cooldowns. Cooldown reduced to four seconds.
+- Updated ability cards, HUD and movement tests.
+
 ## 1.11.0 • Full Throttle
 
 - Three new quick kits bring the armory to 15 mains, eight secondaries and 12 tactics. Every new weapon has a voxel model, portrait, sight and campaign KO perk.

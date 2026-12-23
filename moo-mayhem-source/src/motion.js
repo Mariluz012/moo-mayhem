@@ -1,6 +1,6 @@
 // All distances are metres. The server uses the same placement and crossing
 // routines as solo. A client never supplies a grapple target or exit position.
-import {flightCeiling} from './navigation.js';
+import {flightCeiling,playerHeight} from './navigation.js';
 const {hypot,sin,cos,abs,max,min,exp}=Math;
 export const tactics=[
  {id:'hook',name:'Grapple',color:'#5be8ff',delay:4,tip:'Aim at cover or the perimeter. Tap to reel in, strafe to swing, tap again to let go.',trick:'Release before the anchor to carry speed over cover.'},
@@ -28,8 +28,8 @@ export function cast(p,nav){
   if(!(d>.001&&d<best))return;
   const X=x+dx*d,Y=y+dy*d,Z=z+dz*d;
   if(abs(X)>edge+.001||abs(Z)>edge+.001||Y<-.001||Y>(b?.h??(nav.field?12:6))+.001)return;
-  if(b&&(X<b.left-.001||X>b.right+.001||Z<b.near-.001||Z>b.far+.001))return;
-  best=d;hit={x:X,y:Y,z:Z,nx,nz,top,d};
+  if(b&&(Y<b.bottom-.001||X<b.left-.001||X>b.right+.001||Z<b.near-.001||Z>b.far+.001))return;
+  best=d;hit={x:X,y:Y,z:Z,nx,nz,top,d,overhead:!!b?.bottom&&!top};
  }
  if(dy<0)face(-y/dy,-sin(p.yaw),cos(p.yaw),null,true);
  if(dx)face((Math.sign(dx)*edge-x)/dx,-Math.sign(dx),0);
@@ -38,6 +38,7 @@ export function cast(p,nav){
   if(dx)face(((dx>0?b.left:b.right)-x)/dx,-Math.sign(dx),0,b);
   if(dz)face(((dz>0?b.near:b.far)-z)/dz,0,-Math.sign(dz),b);
   if(dy<0)face((b.h-y)/dy,-sin(p.yaw),cos(p.yaw),b,true);
+  if(dy>0&&b.bottom)face((b.bottom-y)/dy,0,0,b);
  }
  return hit;
 }
@@ -47,8 +48,10 @@ function clearPad(g,nav){
  return hypot(q.x-g.x,q.z-g.z)<.001;
 }
 function place(p,nav,h){
+ if(h.overhead)return false;
  const {nx,nz}=h, offset=h.top?0:.44;
  const g={x:h.x+nx*offset,z:h.z+nz*offset,y:h.top?max(0,h.y):0,nx,nz};
+ if(!h.top&&nav.overhangs?.length)g.y=nav.floor({...g,y:h.y},.39);
  // Reserve a footprint and a clear landing strip on the outward side.
  const exit={...g,x:g.x+nx*.82,z:g.z+nz*.82};
  if(h.d<1.6||!clearPad(g,nav)||!clearPad(exit,nav)||p.gates.some((q,i)=>i!==p.nextGate&&hypot(q.x-g.x,q.z-g.z)<3))return false;
@@ -85,7 +88,7 @@ function adjacent(p,nav){
  const check=(nx,nz,d)=>{if(d>=0&&d<near){near=d;wall={nx,nz}}};
  check(-1,0,nav.edge-p.x);check(1,0,nav.edge+p.x);check(0,-1,nav.edge-p.z);check(0,1,nav.edge+p.z);
  for(const b of nav.boxes){
-  if(p.y>=b.h)continue;
+  if(p.y>=b.h||p.y+playerHeight<=b.bottom)continue;
   if(abs(p.x-b.x)<b.hx+.22){check(0,-1,b.near-p.z);check(0,1,p.z-b.far)}
   if(abs(p.z-b.z)<b.hz+.22){check(-1,0,b.left-p.x);check(1,0,p.x-b.right)}
  }

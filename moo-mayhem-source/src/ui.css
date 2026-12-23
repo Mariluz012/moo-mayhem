@@ -575,7 +575,7 @@ body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid w
 /* Test run route selection and the extra-large arena picker */
 #trialArena{font:inherit;font-size:1.37em;align-self:stretch;background:#101931;color:#a4ffec;border:.1em solid #50649a;border-radius:.32em;padding:.25em .52em;max-width:38%;min-width:0;touch-action:auto}
 #kit footer:has(#trialArena:not([hidden])) span{display:none}
-#online #xlPicker{gap:.36em}
+#online #xlPicker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36em}
 #online #xlPicker button{display:flex;flex-direction:column;align-items:center;gap:.16em;padding:.42em .16em;background:#14203b;border:2px solid #354767;box-shadow:none;line-height:1;font-size:.87em}
 #xlPicker canvas{width:3.75em;height:3.75em;border-radius:.17em}
 #xlPicker b{font-weight:400}

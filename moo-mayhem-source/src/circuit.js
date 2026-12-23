@@ -64,6 +64,7 @@ export class Course{
   this.elapsed=this.start===null?0:a.time-this.start;
   this.hint=bearing+' · '+Math.ceil(d)+' m'+(y?' · Rooftop':'');
   if(d>(this.wide?3:1.95)||p.y<y-.2||p.y>y+(this.wide?16:5))return;
+  if(this.wide&&a.nav.overhangs.some(b=>b.h>y&&b.h<=p.y&&x>b.left&&x<b.right&&z>b.near&&z<b.far))return;
   a.fx.burst(x,y+1,z,0x72ffcb,18,4);
   if(++this.index===checks.length){
    this.laps++;this.index=0;this.start=a.time;
@@ -76,7 +77,7 @@ export class Course{
    a.sound.play('victory');
   }else{
    a.sound.play('heal');
-   if(this.index===4)a.ui.announce('Hold jump to fly up',1.7);
+   if(this.index===4)a.ui.announce(this.roof>20?'Use a gold pad for height':'Hold jump to fly up',1.7);
   }
  }
 }

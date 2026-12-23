@@ -1,10 +1,21 @@
-# Moo Mayhem 1.8
+# Moo Mayhem 1.9
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
 
 ## XL arenas and host settings
 
-In Multiplayer, choose Free for All or Team Battle to play Windmill Valley (144 × 144 m), Copper Divide (176 × 176 m) or Midnight Metro (208 × 208 m). The host can change the map and timer in the lobby. Set a winning score from 1 to 100 in either combat PvP mode. Everyone must ready up again after a change.
+In Multiplayer, choose Free for All or Team Battle and select one of the six XL map cards. The host can change the map and timer in the lobby. Set a winning score from 1 to 100 in either combat PvP mode. Everyone must ready up again after a change.
+
+| Arena | Size | Route to try |
+| --- | --- | --- |
+| Hangar District | 168 × 168 m | Blast through the freight halls, duck out a side door and grapple onto the hangar roof. |
+| Skyline Atrium | 184 × 184 m | Fight under the bridges or use a gold pad in the light well to jump through the skylight. Land behind the rooftop vents. |
+| Citadel Rise | 224 × 224 m | Run toward the central tower from either inner gold pad. Steer back as you cross the outer ledge to land on the 58 m summit. |
+| Windmill Valley | 144 × 144 m | Swing from the grain silos above the barns. |
+| Copper Divide | 176 × 176 m | Follow the rails and use the boxcars for cover. |
+| Midnight Metro | 208 × 208 m | Link rooftop jumps over the neon streets. |
+
+Roofs and bridges block fire and catch the grapple. Enter portals from a clear floor or rooftop. The radar switches to rooftop cover when you climb above the hangars or atrium. You can practice all six maps in **Loadout → Test run**.
 
 Cyan pads carry speed and gold pads launch you high. Steer through the air, dash along your route, then tap jump just before or on landing to rebound. Hold dash through landing for a longer slide and jump out of it. Flight tops out at 250 m. The radar shows teammates, friendly portals, launch pads, your next practice ring and enemy gunfire for 1.6 seconds. On XL maps the grapple reaches 80 m, the sniper reaches 145 m and the DMR reaches 94 m.
 
@@ -49,7 +60,7 @@ Open **Loadout** on the home screen before solo play. In Multiplayer, choose **E
 
 Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
 
-In Free for All and Team Battle, choose any of ten arenas or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper hides its hip-fire reticle and deals 125 damage to the head and 54 to the body. Shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
+In Free for All and Team Battle, choose any of 13 arenas or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper hides its hip-fire reticle and deals 125 damage to the head and 54 to the body. Shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
 
 ## Optics, outfits and fair play
 

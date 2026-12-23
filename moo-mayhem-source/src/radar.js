@@ -1,5 +1,5 @@
 // North is -Z. Use the same layout for the lobby diagrams and in-game map.
-export function mapImage(field,size){
+export function mapImage(field,size,roof=false){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=canvas.height=size;
  const scale=size/(2*field.r);
@@ -14,8 +14,14 @@ export function mapImage(field,size){
  ctx.rotate(-Math.PI);
  ctx.fillStyle=field.accent;
  for(const b of field.blocks){
-  ctx.globalAlpha=.26+b.h*.043;
+  if(b.kind==='vent'&&!roof)continue;
+  if(roof && b.kind!=='vent' && b.kind!=='roof' && (field.id===11||Math.abs(b.x)<28&&Math.abs(b.z)<56))continue;
+  ctx.globalAlpha=b.kind==='roof'?.10:b.kind==='bridge'?.34:Math.min(.94,.26+b.h*.034);
   ctx.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d);
+  if(b.bottom){
+   ctx.globalAlpha=.65;ctx.lineWidth=.9;ctx.strokeStyle=field.accent;
+   ctx.strokeRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d);
+  }
  }
  ctx.globalAlpha=1;
  const r=Math.max(2.1,1.8/scale);
@@ -25,7 +31,7 @@ export function mapImage(field,size){
  }
  return canvas;
 }
-let terrain,lastField,next=0;
+let terrain,lastField,lastRoof,next=0;
 const blue='#5dbfff',orange='#ffac51';
 export function drawRadar(canvas,game){
  const f=game.nav.field;
@@ -33,7 +39,8 @@ export function drawRadar(canvas,game){
  if(!f)return;
  const now=performance.now();
  if(lastField===f&&now<next)return;
- if(lastField!==f){terrain=mapImage(f,canvas.width);lastField=f}
+ const roof=f.id===11?game.hero.y>=25:f.id===10&&game.hero.y>=15;
+ if(lastField!==f||lastRoof!==roof){terrain=mapImage(f,canvas.width,roof);lastField=f;lastRoof=roof}
  next=now+50;
  const ctx=canvas.getContext('2d'),p=game.hero,center=canvas.width/2,scale=center/f.r;
  ctx.drawImage(terrain,0,0);

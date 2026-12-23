@@ -5,10 +5,10 @@ import {fieldPlan} from './fields.js';
 // renderer cull whole buildings outside the view, including portal views.
 export function makeField(id,{box,at,beam,flush},random){
  const plan=fieldPlan(id),{r,blocks,pads,base,path,trim,ink}=plan;
- const farm=id===7,rail=id===8,city=id===9;
+ const farm=id===7,rail=id===8,city=id===9,hangar=id===10,atrium=id===11,citadel=id===12;
  const side=[-1,1],dark=0x252646,milk=0xfff1c7,cyan=0x55ffea;
  box(0,-.35,0,r*2+8,.68,r*2+8,base);
- for(let i=0;i<1550;i++){
+ for(let i=0;i<(atrium?0:1550);i++){
   const x=(random()*2-1)*r,z=(random()*2-1)*r;
   box(x,-.014,z,.4+random()*2,.014,.5+random(),random()<.5?ink:path);
  }
@@ -25,21 +25,45 @@ export function makeField(id,{box,at,beam,flush},random){
    for(const s of side)box(x+s*1.35,.1,0,.16,.13,2*r,0x554954);
   }
  });
+ if(hangar){
+  for(const s of side){
+   box(0,.045,36*s,54,.022,38,0x576378);
+   for(const x of [-6,6])box(x,.067,36*s,.23,.02,40,trim);
+   for(let i=-18;i<19;i+=3)box(i,.07,36*s,1.6,.02,.18,milk);
+   // Landing marks on the apron.
+   for(const x of [-52,52]){
+    box(x,.05,0,14,.02,14,0x344254);
+    for(const t of side)box(x+t*2,.08,0,1,.025,8,trim);
+    box(x,.08,0,5,.025,1,trim);
+   }
+  }
+ }
+ if(atrium){
+  for(let i=-88;i<=88;i+=8){
+   box(i,.05,0,.11,.02,180,ink);box(0,.05,i,180,.02,.11,ink);
+  }
+  for(const s of side)for(const k of [26,28,65]){
+   box(s*k,.07,0,.16,.02,k*2,trim);box(0,.07,s*k,k*2,.02,.16,trim);
+  }
+ }
+ if(citadel)for(let j=0;j<32;j++)at(0,0,0,j*Math.PI/16,()=>{
+  for(const radius of [25,54,86])box(0,.055,radius,radius*.195,.025,.48,ink);
+ });
  flush('Routes',false);
  // Landmark silhouettes sit beyond the playable perimeter.
  const rotors=[];
  for(let j=0;j<4;j++){
   at(0,0,0,j*Math.PI/2,()=>{
    for(let i=-r;i<=r;i+=8){
-    const h=(city?18:rail?12:6)+random()*(city?48:17);
+    const h=(city||atrium?18:rail?12:6)+random()*(city||atrium?48:17);
     const z=-r-18-random()*10;
-    box(i,h*.5,z,11,h,13,city?0x383860:rail?0xad513c:0x66a341);
-    if(city){
+    box(i,h*.5,z,11,h,13,city||atrium?0x383860:hangar?0x526074:citadel?0x9a5345:rail?0xad513c:0x66a341);
+    if(city||atrium){
      for(let y=3;y<h;y+=5)box(i,y,z+6.55,8,.74,.18,random()<.55?0x8571f2:0x5496d2);
      box(i,h+2,z,1,4,1,0xff679b);
-    }else if(rail){
-     box(i,h,z,11.5,2,13.4,0xf19757);
-     box(i,h*.66,z,11.2,1.4,13.2,0x803a39);
+    }else if(rail||hangar||citadel){
+     box(i,h,z,11.5,2,13.4,hangar?0x82969e:0xf19757);
+     box(i,h*.66,z,11.2,1.4,13.2,hangar?trim:0x803a39);
     }else{
      box(i,4,-r-7,1.6,8,1.6,0x8d542f);
      box(i,9,-r-7,7,6,7,0x509539);
@@ -77,11 +101,87 @@ export function makeField(id,{box,at,beam,flush},random){
    rotors.push(m);
   }
  }
- for(const {x,z,w,d,h,kind} of blocks){
-  const accent=(x||z)>0?city?0x45f6ff:trim:city?0xff62a9:0xff7649;
+ for(const {x,z,w,d,h,kind,bottom=0} of blocks){
+  const accent=atrium?((z||x)>0?0x47fff4:trim):hangar?((z||x)>0?trim:0xff7543):(x||z)>0?city?0x45f6ff:trim:city?0xff62a9:0xff7649;
+  if(kind==='vent'){
+   const height=h-bottom;
+   box(x,bottom+height/2,z,w,height,d,0x343951);
+   for(let i=.45;i<height-.4;i+=.55)box(x,bottom+i,z,w+.12,.13,d+.12,0x697a9c);
+   box(x,h-.4,z,w+.18,.35,d+.18,accent);
+   box(x,h,z,w-.7,.04,d-.7,0x858faa);
+   flush('Roof equipment');continue;
+  }
+  if(bottom){
+   const bridge=kind==='bridge';
+   box(x,(h+bottom)/2,z,w,h-bottom,d,bridge?0x513d82:ink);
+   box(x,h-.05,z,w-.4,.12,d-.4,hangar?0x788696:0x685699);
+   for(const s of side){
+    box(x+s*w/2,h-.4,z,.14,.3,d,accent);
+    box(x,h-.4,z+s*d/2,w,.3,.14,accent);
+    box(x+s*(w/2-.6),h,z,.22,.055,d,accent);
+    box(x,h,z+s*(d/2-.6),w,.055,.22,accent);
+   }
+   // Recessed light strips and beams make the underside easy to read.
+   for(let i=-w/2+2;i<w/2;i+=8){
+    box(x+i,bottom,z,.4,.10,d,dark);
+    for(let j=-d/2+3;j<d/2;j+=8)box(x+i,bottom-.06,z+j,.56,.05,4,bridge?accent:0xfffbd9);
+   }
+   flush(kind);continue;
+  }
   box(x,.055,z,w+.68,.015,d+.68,ink);
   at(x,0,z,0,()=>{
-   if(kind==='barn'){
+   if(kind==='hangar'||kind==='cargo'){
+    const wall=kind==='hangar',paint=wall?0x636f83:(x>0?0xb64432:0x216791);
+    box(0,h/2,0,w,h,d,paint);
+    for(let i=-w/2+.4;i<w/2;i+=wall?2:1)box(i,h/2,0,.18,h,d+.11,wall?0x435067:ink);
+    for(let j=-d/2+.4;j<d/2;j+=wall?2:1)box(0,h/2,j,w+.11,h,.18,wall?0x435067:ink);
+    for(const y of [.3,h-.3])box(0,y,0,w+.15,.45,d+.15,dark);
+    box(0,h*.72,0,w+.18,wall?1:.24,d+.18,accent);
+    if(wall){
+     for(const s of side)box(s*(w/2-.25),h/2,0,.55,h,d+.25,accent);
+     for(const s of side)for(let i=-w/2+2;i<w/2-1;i+=3){
+      box(i,h*.53,s*d/2,2.55,2,.2,dark);
+      box(i,h*.53,s*d/2,2.13,1.6,.23,0x8bd5de);
+     }
+    }
+   }else if(atrium){
+    const pillar=kind==='column',outer=kind==='facade';
+    box(0,h/2,0,w,h,d,pillar?0x423663:0x302554);
+    for(const y of [.4,h-.4])box(0,y,0,w+.15,.45,d+.15,accent);
+    if(pillar){
+     for(const s of side)for(const t of side)box(s*w*.41,h/2,t*d*.41,.24,h,.24,accent);
+     box(0,h*.5,0,w+.16,h*.66,d+.16,0x64659c);
+    }else{
+     for(let y=2;y<h-1;y+=5){
+      box(0,y,0,w+.07,2,d+.07,0x527bb1);
+      box(0,y+1,0,w+.16,.19,d+.16,accent);
+     }
+     for(let i=-w/2+.4;i<w/2;i+=4)box(i,h/2,0,.36,h,d+.1,ink);
+     for(let j=-d/2+.4;j<d/2;j+=4)box(0,h/2,j,w+.1,h,.36,ink);
+     if(!outer)box(0,h,0,w-.4,.04,d-.4,0xa38ebd);
+    }
+   }else if(citadel){
+    const spire=kind==='spire';
+    box(0,h/2,0,w,h,d,spire?0x402940:0x89423c);
+    for(let y=1;y<h-1;y+=3)box(0,y,0,w+.1,.3,d+.1,0x63353d);
+    for(const s of side)for(const t of side)box(s*(w/2-.6),h/2,t*(d/2-.6),1.4,h,1.4,0xc46d45);
+    for(const y of [.6,h-1.4])box(0,y,0,w+.24,.7,d+.24,trim);
+    if(spire)for(let j=0;j<4;j++)at(0,0,0,j*Math.PI/2,()=>{
+     for(const s of side){
+      box(8*s,h/2,13,2,h,.17,0xb34d37);
+      box(8*s,h/2,13,.48,h-.65,.21,trim);
+     }
+     for(let k=0;k<4;k++){
+      const y=8+12*k;
+      for(const s of side)beam(0,y+3,4*s,y,13,.94,.29,k%2?0xff8146:trim);
+     }
+    });
+    box(0,h,0,w-.4,.05,d-.4,0xc58051);
+    if(spire)for(let j=0;j<4;j++)at(0,0,0,j*Math.PI/2,()=>{
+     box(0,h+.045,9,18.5,.025,.64,trim);
+     box(0,h+.045,5,10.5,.025,.64,ink);
+    });
+   }else if(kind==='barn'){
     box(0,h/2,0,w,h,d,0xc02d32);
     for(let i=-w/2+.4;i<w/2;i+=.8)box(i,h*.5,0,.2,h-.4,d+.06,0xec5038);
     for(const s of side){

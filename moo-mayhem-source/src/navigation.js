@@ -25,14 +25,16 @@ function outside(x,z,b,r,from) {
 }
 
 export const flightCeiling=250;
+export const playerHeight=2.25;
 export class Navigation {
   constructor(obstacles,field) {
     this.field=field
     this.edge=field?.r??23
     this.ceiling=flightCeiling
-    this.boxes = obstacles.map(({x,z,w,d,h}) => ({
-      x,z,h,hx:w/2,hz:d/2,left:x-w/2,right:x+w/2,near:z-d/2,far:z+d/2
+    this.boxes = obstacles.map(({x,z,w,d,h,bottom=0}) => ({
+      x,z,h,bottom,hx:w/2,hz:d/2,left:x-w/2,right:x+w/2,near:z-d/2,far:z+d/2
     }))
+    this.overhangs=this.boxes.filter(b=>b.bottom>0)
     this.routes = new Map()
   }
 
@@ -40,7 +42,7 @@ export class Navigation {
     p.x = bound(p.x+dx,radius,this.edge)
     p.z = bound(p.z+dz,radius,this.edge)
     for (const b of this.boxes) {
-      if (p.y >= b.h || !overlaps(p.x,p.z,b,radius)) continue
+      if (p.y >= b.h || p.y+playerHeight<=b.bottom || !overlaps(p.x,p.z,b,radius)) continue
       const edge = outside(p.x,p.z,b,radius,p)
       p.x = edge.x
       p.z = edge.z
@@ -55,6 +57,29 @@ export class Navigation {
     return y
   }
 
+  headroom(p,radius) {
+    let limit=this.ceiling
+    for(const b of this.overhangs){
+      if(p.y<b.h && overlaps(p.x,p.z,b,radius))limit=Math.min(limit,b.bottom-playerHeight)
+    }
+    return limit
+  }
+
+  // Interpolate the vertical part of a packet too. A roof can be approached
+  // from either side, or cleared mid-jump as a player exits the building.
+  movePacket(p,target) {
+    const dy=clamp(target.y,0,this.ceiling)-p.y
+    const dx=target.x-p.x,dz=target.z-p.z
+    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.42))
+    if(!this.field)p.y+=dy
+    for(let j=0;j<n;j++){
+      this.slide(p,dx/n,dz/n,.38)
+      if(this.field){
+        p.y=clamp(p.y+dy/n,this.floor(p,.38),this.headroom(p,.38))
+      }
+    }
+  }
+
   // A circle swept between two valid positions collides if its center line
   // crosses a box, or passes within its radius of one of the four corners.
   clear(a,b,radius) {
@@ -63,6 +88,8 @@ export class Navigation {
     const minX=Math.min(a.x,b.x), maxX=Math.max(a.x,b.x)
     const minZ=Math.min(a.z,b.z), maxZ=Math.max(a.z,b.z)
     for (const o of this.boxes) {
+      if(this.overhangs.length && (Math.max(a.y??0,b.y??0)+playerHeight<=o.bottom ||
+          Math.min(a.y??0,b.y??0)>=o.h))continue
       if (maxX+r<=o.left || minX-r>=o.right || maxZ+r<=o.near || minZ-r>=o.far) continue
       const gap = Math.abs((o.x-a.x)*dz-(o.z-a.z)*dx) - o.hx*Math.abs(dz) - o.hz*Math.abs(dx)
       if (gap>0 && gap*gap>=len2*r*r) continue

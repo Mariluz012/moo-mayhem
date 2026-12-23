@@ -268,10 +268,7 @@ io.on('connection',s=>{
   if(![o.x,o.y,o.z,o.yaw,o.pitch].every(Number.isFinite))return;
   const prev={x:p.x,y:p.y,z:p.z};
   if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<10){
-   // Subdivide packets so a fast runner cannot skip narrow cover.
-   const n=Math.max(1,Math.ceil(dist(p,o)/.42)),dx=(o.x-p.x)/n,dz=(o.z-p.z)/n;
-   p.y=Math.max(0,Math.min(r.nav.ceiling,o.y));
-   for(let j=0;j<n;j++)r.nav.slide(p,dx,dz,.38);
+   r.nav.movePacket(p,o);
   }
   p.yaw=o.yaw;p.pitch=Math.max(-1.52,Math.min(1.52,o.pitch));
   if(p.kit.includes(o.slot))p.slot=o.slot;
@@ -296,7 +293,7 @@ io.on('connection',s=>{
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
    reveal(p);p.moo=r.time+9;
-   for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&dist(p,t)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
+   for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&Math.hypot(dist(p,t),r.nav.field?p.y-t.y:0)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
   }
  });
  function leave(){

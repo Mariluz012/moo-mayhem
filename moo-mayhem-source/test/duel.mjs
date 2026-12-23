@@ -20,9 +20,11 @@ for(const i of maps.keys()){
  const map=makePasture(new Scene(),arenaStage(i),i);
  const nav=new Navigation(map.obstacles,map.field);
  layouts.add(JSON.stringify(nav.boxes));
- for(const [x,z] of map.field?.spawns??[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]])assert.equal(nav.floor({x,z},.4),0);
+ for(const [x,z] of map.field?.spawns??[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]]){
+  const p={x,y:0,z};nav.slide(p,0,0,.4);assert.deepEqual(p,{x,y:0,z});
+ }
 }
-assert.equal(layouts.size,10);
+assert.equal(layouts.size,13);
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1080,height:680}});
@@ -66,5 +68,5 @@ try{
  await page.keyboard.press('q');await gun('Fencepost sniper');
  assert.equal(await page.isVisible('#reticle'),false);
  assert.deepEqual(errors,[]);
- console.log('Ten maps, headshots, aerial cover, loadout persistence, jet and swap passed');
+ console.log('Thirteen maps, headshots, aerial cover, loadout persistence, jet and swap passed');
 }finally{await browser.close()}

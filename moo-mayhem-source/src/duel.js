@@ -21,7 +21,7 @@ export function validKit(k){
 export function blocked(boxes,p,dx,dz,slope,d){
  for(const b of boxes){
   let lo=0,hi=d;
-  for(const [origin,v,min,max] of [[p.x,dx,b.left,b.right],[p.z,dz,b.near,b.far],[p.y+1.72,slope,0,b.h]]){
+  for(const [origin,v,min,max] of [[p.x,dx,b.left,b.right],[p.z,dz,b.near,b.far],[p.y+1.72,slope,b.bottom??0,b.h]]){
    if(Math.abs(v)<1e-7){if(origin<min||origin>max){hi=-1;break}continue}
    const a=(min-origin)/v,c=(max-origin)/v;
    lo=Math.max(lo,Math.min(a,c));hi=Math.min(hi,Math.max(a,c));

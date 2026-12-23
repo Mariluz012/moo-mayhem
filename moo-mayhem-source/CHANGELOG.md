@@ -1,3 +1,17 @@
+## 1.9.0 • Rooftop routes
+
+- Added three XL arenas to Free for All, Team Battle and offline Test Run. Hosts can switch to any of them from the lobby.
+- Hangar District connects two roofed freight halls to an open yard through wide doors and side exits.
+- Skyline Atrium has two tiers of bridges, a central skylight and a roof with equipment for cover. Gold pads launch players through the opening.
+- Citadel Rise has a 58 m central tower. Ride the east or west inner gold pad toward the summit and brake over the roof.
+- Roofs and bridges stop shots, catch grapples and allow movement above and below. Radar switches to rooftop cover at roof height. XL Power Moo now measures vertical as well as horizontal distance.
+- Each new practice route has six checkpoints and separate best times per ability and profile.
+
+## 1.8.1 • PvP hit feedback
+
+- PvP damage now shows a floating damage value for the shooter.
+- Headshot, bodyshot and elimination feedback remain visually distinct while using the more forgiving hit regions.
+
 ## 1.8.0 • Sky launches
 
 - Race through Windmill Valley, Copper Divide and Midnight Metro in Free for All, Team Battle and solo Test Run. Each XL map has six checkpoints, 14 launch pads and a minimap.
@@ -101,7 +115,3 @@
 - Farm Shop lets players revisit unlocked stages. Progress is stored locally under bessie-campaign.
 - Campaign simulation, shop persistence, pointer lock, and ending tests cover the update.
 - Added five rotating stage mutators. Moonlight Surge changes jump physics, Rich Harvest doubles enemy coin drops, and the remaining mutators are surfaced as stage rules in the Farm Shop and scale future expansions.
-## 1.8.1 • PvP hit feedback
-
-- PvP damage now shows a floating damage value for the shooter.
-- Headshot, bodyshot and elimination feedback remain visually distinct while using the more forgiving hit regions.

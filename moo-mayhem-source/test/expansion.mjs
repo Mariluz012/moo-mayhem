@@ -632,18 +632,21 @@ test('A fast bank, inline dash and recoil keep the chain and respect a 42 m/s ca
  assert.ok(Math.hypot(p.vx,p.vz)>41);
 });
 test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every new map',()=>{
- for(const id of [7,8,9]){
+ for(const id of [7,8,9,10,11,12]){
   const f=fieldPlan(id),a=arena(),p=a.hero;
   a.nav=new Navigation(f.blocks,f);
-  assert.equal(f.pads.length,14);assert.equal(f.spawns.length,8);
-  assert.equal(a.nav.edge,[72,88,104][id-7]);assert.equal(a.nav.ceiling,250);
-  for(const pt of [...f.pads,...f.spawns.map(([x,z])=>({x,z}))])assert.equal(a.nav.floor({...pt,y:250},2.4),0);
+  assert.equal(f.pads.length,id===12?16:14);assert.equal(f.spawns.length,8);
+  assert.equal(a.nav.edge,[72,88,104,84,92,112][id-7]);assert.equal(a.nav.ceiling,250);
+  for(const pt of [...f.pads,...f.spawns.map(([x,z])=>({x,z}))]){
+   const pos={x:pt.x,z:pt.z,y:0};a.nav.slide(pos,0,0,2.4);
+   close(pos.x,pt.x);close(pos.z,pt.z);
+  }
   Object.assign(p,{x:0,z:f.r-10});const k={...input(),moveY:-1};
   step(112,dt=>a.controls(dt,k));
   assert.ok(p.vz<-25&&p.vy>0);assert.equal(p.lastLink,'Launch');
   step(152,dt=>a.controls(dt,k));
   assert.ok(p.links>=1&&p.flow>0);
-  const high=f.pads.find(q=>q.high);
+  const high=f.pads.find(q=>q.high&&q.x>0);
   Object.assign(p,fresh('hook'),{x:high.x,z:high.z,y:0,ground:true,yaw:-Math.PI/2});
   step(275,dt=>a.controls(dt,input()));
   assert.ok(p.y>85&&p.y<90);assert.equal(p.lastLink,'Sky launch');
@@ -652,7 +655,8 @@ test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every n
   assert.equal(course.best,0);
   for(const [i,[x,z]] of f.checkpoints.entries()){
    const y=i===4?course.roof:0;
-   assert.equal(a.nav.floor({x,z,y:250},.4),y);
+   const pt={x,z,y};a.nav.slide(pt,0,0,.4);
+   assert.deepEqual(pt,{x,z,y});assert.equal(a.nav.floor(pt,.4),y);
    a.time++;Object.assign(p,{x,y,z});course.update(a);
   }
   assert.equal(course.laps,1);assert.equal(new Course(a.scene,'hook',false,f).best,5);
@@ -673,4 +677,43 @@ test('KO rings are capped, visibly expand and expire without changing the arena'
  assert.equal(a.fx.rings.length,5);
  assert.ok(a.fx.rings.every(r=>r.visible&&r.scale.x>1));
  a.fx.update(.6);assert.ok(a.fx.rings.every(r=>!r.visible));
+});
+
+test('Hangar doors admit runners and fire, roof slabs catch grapples and block vertical shots',async()=>{
+ const {blocked}=await import('../src/duel.js');
+ const f=fieldPlan(10),nav=new Navigation(f.blocks,f);
+ const p={x:0,y:0,z:42,yaw:0,pitch:1.5};
+ assert.equal(nav.headroom(p,.38),11.75);
+ assert.equal(blocked(nav.boxes,p,0,-1,0,25),false);
+ assert.equal(blocked(nav.boxes,p,0,-1,2,8),true);
+ assert.equal(blocked(nav.boxes,{...p,y:18},0,-1,-2,8),true);
+ assert.equal(blocked(nav.boxes,{...p,x:23},0,-1,0,30),true);
+ close(cast(p,nav).y,14);
+ const gate={...p,...fresh('gate')};
+ assert.ok(activate(gate,nav));assert.equal(gate.gates.length,0);
+ const a=arena();a.nav=nav;
+ Object.assign(a.hero,p,{vy:50,ground:false});
+ step(35,dt=>a.controls(dt,input()));assert.ok(a.hero.y<=11.75&&a.hero.y>11);
+ Object.assign(a.hero,p,{y:20,vy:-40,ground:false});
+ step(25,dt=>a.controls(dt,input()));close(a.hero.y,15);
+});
+
+test('Opening dash clears each indoor lane, and a gold pad reaches the spire',()=>{
+ for(const id of [10,11]){
+  const f=fieldPlan(id),a=arena(),p=a.hero;
+  a.nav=new Navigation(f.blocks,f);
+  Object.assign(p,{z:f.r-10});
+  const k={...input(),moveY:-1};
+  step(88,dt=>a.controls(dt,k));k.dash=true;
+  step(125,dt=>a.controls(dt,k));assert.ok(p.vz<-28&&p.z<34);
+ }
+ const f=fieldPlan(12),a=arena(),p=a.hero;
+ a.nav=new Navigation(f.blocks,f);
+ Object.assign(p,{x:43,z:0,yaw:-Math.PI/2});
+ const k={...input(),moveY:-1};
+ // Launch toward the keep, then brake when the tower comes underfoot.
+ step(190,dt=>a.controls(dt,k));k.moveY=1;
+ for(let n=0;n<140&&p.vx<-.35;n++)a.controls(.01,k);
+ k.moveY=0;step(270,dt=>a.controls(dt,k));
+ close(p.y,58);assert.ok(p.ground);
 });

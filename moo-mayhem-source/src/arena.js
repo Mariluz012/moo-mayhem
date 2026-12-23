@@ -90,7 +90,7 @@ export class Arena {
       scene.fog.near=58;scene.fog.far=this.nav.edge*2.28;
       sun.castShadow=false;
     }
-    this.blocks=this.pasture.obstacles.map(({x,z,w,d,h})=>new T.Box3(new V(x-w/2,0,z-d/2),new V(x+w/2,h,z+d/2)));
+    this.blocks=this.pasture.obstacles.map(({x,z,w,d,h,bottom=0})=>new T.Box3(new V(x-w/2,bottom,z-d/2),new V(x+w/2,h,z+d/2)));
     this.fx=new Effects(scene);
     this.hands=makeHands();this.motionView=new MotionView(scene);
     this.enemies=[];this.items=[];
@@ -351,7 +351,8 @@ export class Arena {
       if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
     p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
-    p.y+=dt*p.vy;if(p.y>this.nav.ceiling){p.y=this.nav.ceiling;p.vy=min(0,p.vy)}
+    const ceiling=this.nav.headroom(p,radius);
+    p.y+=dt*p.vy;if(p.y>ceiling){p.y=ceiling;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
     if(p.ground){p.y=floor;p.vy=0}
     landing(p,wasGround,key('ShiftLeft')||input.slide||input.padSlide);

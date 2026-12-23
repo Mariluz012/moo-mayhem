@@ -130,7 +130,14 @@ export class Hud {
     $('boss').hidden=!earl;
     if(earl)$('boss').firstChild.nodeValue=bosses[game.bossRegion];
     if(earl)$('boss').querySelector('.bar div').style.width=(100*earl.hp/earl.maxHp)+'%';
-    if(game.course){
+    if(game.rangeMode){
+      const {shots,hits,heads,kos}=game.course;
+      set('wave','Shooting range');
+      set('left',hits+' / '+shots+' hits • '+(shots?Math.round(100*hits/shots):0)+'%');
+      set('score',kos+' KOs');
+      set('bells',heads+' headshots');
+      set('runStats','Lanes • 7 / 22 / 42 / 52 m/s');
+    }else if(game.course){
       const run=game.course;
       set('wave',run.name+' · '+(run.index+1)+'/6');
       set('left',run.hint||'Chase the rings');

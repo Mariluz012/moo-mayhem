@@ -453,9 +453,9 @@ import {remember,atShot} from '../src/hitscan.js';
 test('Shot history interpolates only recent live positions within the same life',()=>{
  const t={id:1,x:0,y:1,z:2,hp:100,life:1},r={history:[],players:[t]};
  for(let i=0;i<8;i++){t.x=i;r.time=i*.05;remember(r)}
- assert.equal(r.history.length,5);
+ assert.equal(r.history.length,7);
  close(atShot(r,t,.275).x,5.5);
- for(const time of [0,2,undefined,NaN])assert.equal(atShot(r,t,time),t);
+ for(const time of [0,2,undefined,NaN])assert.equal(atShot(r,t,time).x,t.x);
  t.life++;assert.equal(atShot(r,t,.275),t);
 });
 test('A hit is immediate for every weapon and solid cover stops the center ray',()=>{
@@ -739,7 +739,7 @@ test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries'
  a.controls(.01,{...input(),skill:true,pressed:true});
  assert.ok(p.vz<-36);
  step(55,dt=>a.controls(dt,input()));
- a.controls(.01,{...input(),pressed:true});assert.ok(p.vz<-41&&p.vz>=-42);
+ a.controls(.01,{...input(),pressed:true});assert.ok(p.vz<-45&&p.vz>=-52);
  Object.assign(p,fresh('perch'),{x:0,y:0,z:5,ground:true});
  a.controls(.01,{...input(),skill:true});
  step(70,dt=>a.controls(dt,input()));assert.ok(p.y>15&&p.vy===0);
@@ -788,4 +788,54 @@ test('Medals stack once per match without granting extra score',()=>{
  assert.equal(medals(p,{x:0,z:4}),null);
  assert.equal(medals(p,{x:14,z:0}).xp,10);
  assert.equal(p.medalXP,40);assert.equal(p.score,1);
+});
+
+import {duelHit} from '../src/duel.js';
+test('Speed scales body and head width, with unchanged damage, falloff and cover',()=>{
+ const p={x:0,y:0,z:0,yaw:0,pitch:0};
+ const shot=(speed,x,slot=0,boxes=[])=>duelHit(slot,p,{x,y:0,z:-8,speed},boxes);
+ assert.ok(!shot(9,.69)&&shot(10,.681)&&!shot(20,.80));
+ assert.equal(shot(42,.849).amount,17);assert.equal(shot(42,.851),undefined);
+ assert.equal(shot(42,.417).amount,38);assert.equal(shot(42,.419).amount,17);
+ assert.equal(shot(0,.4).head,false);
+ for(const slot of [6,12,17])assert.ok(shot(0,.71,slot)&&!shot(0,.72,slot));
+ assert.equal(shot(42,.81,0,[{left:-1,right:1,near:-6,far:-5,h:3}]),undefined);
+ assert.equal(shot(42,.7,1).amount,shot(0,.7,1).amount);
+});
+test('Server speed survives packet gaps but resets on a portal jump',()=>{
+ const t={id:1,x:0,y:0,z:0,life:1,hp:100,serial:0};
+ const r={history:[],players:[t]};
+ for(let i=0;i<7;i++){t.x=4.2*Math.floor(i/2);r.time=i*.05;remember(r)}
+ close(atShot(r,t,.125).speed,42);close(atShot(r,t,.075).x,2.1);
+ t.x=-21;t.serial++;r.time=.35;remember(r);
+ const after=atShot(r,t,.325);assert.equal(after.x,-21);assert.equal(after.speed,0);
+});
+test('Range uses duel damage, respawns targets and never awards campaign credit',()=>{
+ const a=arena(),saved=JSON.stringify(a.progress.data);
+ a.rangeMode=true;a.start(false,false,true);
+ const run=a.course,t=run.targets[0];
+ a.hero.slot=5;a.fire(weapons[5],false);
+ assert.equal(t.hp,0);assert.equal(run.heads,1);assert.equal(run.kos,1);
+ a.hero.yaw=Math.PI;a.fire(weapons[5],false);
+ assert.equal(run.shots,2);assert.equal(run.hits,1);
+ step(90,dt=>run.update(a,dt));assert.equal(t.hp,100);
+ assert.equal(run.targets[2].trail.tail.visible,true);
+ run.targets[2].trail.update(run.targets[2],.01,false);
+ assert.equal(run.targets[2].trail.tail.visible,false);
+ assert.equal(JSON.stringify(a.progress.data),saved);
+});
+
+test('Butter Slide raises the cap for chained boosts, jumps and dashes only while active',async()=>{
+ const {beginDash,dashStep,popBoost,jump,cool,steer,launch}=await import('../src/motion.js');
+ const a=arena(),p=a.hero;
+ Object.assign(p,fresh('skate'),{x:0,z:0,yaw:0});
+ activate(p,a.nav);assert.equal(p.active,6);assert.equal(p.cd,12);
+ for(let i=0;i<3;i++)popBoost(p);
+ close(p.vz,-52);
+ p.ground=true;p.hop=.15;jump(p,true,.01);close(p.vz,-52);
+ p.y=p.vy=0;launch(p,{pads:[{x:0,z:0}]});close(p.vz,-52);
+ beginDash(p,0,true);dashStep(p,a.nav,.01);close(p.vz,-52);
+ cool(p,6);dashStep(p,a.nav,.01);close(p.vz,-42);
+ assert.equal(activate(p,a.nav),'Recharging');
+ cool(p,6);assert.equal(activate(p,a.nav),undefined);
 });

@@ -1,4 +1,5 @@
 import {bounty} from './bounty.js';
+import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
@@ -85,6 +86,7 @@ export class Arena {
     this.sky.material.color.setHex(skyColors[this.region]);
     sun.color.setHex([0xfff1dc,0xffc786,0xff9785,0xc6edff,0xb0a3ff,0xffb470][this.region]);
     scene.fog.color.setHex([0xc4ecff,0xffdeb7,0xffbac2,0xd8ffff,0x867ab0,0xc65938][this.region]);
+    this.rangeMode=arenaId===-2;
     this.pasture=makePasture(scene,stage,arenaId);
     this.nav=new Navigation(this.pasture.obstacles,this.pasture.field);
     if(this.nav.field){
@@ -157,8 +159,15 @@ export class Arena {
       ammo:weapons.map(w=>w.max),reload:0,loading:0,step:0,running:0,swap:0,recoil:0,moo:0,mooing:0,shoot:0};
     if(trial){
       this.stashes.clear();this.pending=[];this.guardUnlocked=this.beaconEnabled=false;this.hero.z=this.nav.field?.spawns[0][1]??18;
-      this.mutator='';this.course=new Course(this.scene,this.hero.skill,this.progress?.dev,this.nav.field);
-      this.ui.announce(this.course.name+' • Chase the rings',2);
+      this.mutator='';
+      if(this.rangeMode){
+        this.dueling=true;this.ranks.fill(0);this.hero.dashCooldown=5;
+        this.course=new Range(this.scene);
+        this.ui.announce('Near to far • 7 / 22 / 42 / 52 m/s',2);
+      }else{
+        this.course=new Course(this.scene,this.hero.skill,this.progress?.dev,this.nav.field);
+        this.ui.announce(this.course.name+' • Chase the rings',2);
+      }
     }else this.nextWave();
     this.view();
     this.draw(0);
@@ -436,6 +445,7 @@ export class Arena {
     return limit;
   }
   fire(gun,aid){
+    if(this.rangeMode)return this.course.fire(this,gun);
     const cam=this.cam,origin=cam.position,direction=cam.getWorldDirection(new V());
     const from=new V(.17,-.144,-.85).applyQuaternion(cam.quaternion).add(origin);
     const slot=this.hero.slot;
@@ -751,7 +761,7 @@ export class Arena {
     this.hit=max(0,this.hit-dt);
     this.energy=min(100,this.energy+dt*3);
     this.controls(dt,input);
-    if(this.course){this.course.update(this);this.guard.update(this,dt);return}
+    if(this.course){this.course.update(this,dt);this.guard.update(this,dt);return}
     if(this.field?.left)pulse(this.field,dt,[this.hero],this.enemies,this.nav,(e,n)=>this.damage(e,n));
     if(this.stashes.update(dt,this.hero)){
       const p=this.hero;

@@ -1,54 +1,19 @@
+import {cow} from './cow.js';
+import {remember,atShot} from './hitscan.js';
+import {SpeedTrail} from './speedTrail.js';
 import {fresh} from './motion.js';
 import {Flag,flagHint} from './flag.js';
 import {BeaconView} from './beacon.js';
 import {io} from 'socket.io-client';
 import {Vector3} from 'three';
 import {makeFarmer} from './farmers.js';
-import {model,weapons} from './arsenal.js';
+import {weapons} from './arsenal.js';
 import {dropModel} from './effects.js';
 import {regions} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
 const rules=['2–4 • Clear five waves together. Stand near friends to revive. B or + plants a healing beacon.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
-import {coats as colors} from './skins.js';
-function cow(skin,hay,hat){
- const root=model(b=>{
-  if(hay){
-   b(0,.67,0,1.55,1.34,1.35,0xffbc30);
-   for(const x of [-.46,.46])b(x,.67,0,.12,1.37,1.38,0x994418);
-   for(let i=0;i<6;i++)b(0,.14+i*.21,.68,1.55,.025,.02,0xec9221);
-   return;
-  }
-  if(hat===1){
-   b(0,2.13,0,1.38,.09,1.16,0xa85c33);b(0,2.3,0,.77,.28,.68,0xa85c33);b(0,2.22,0,.8,.08,.7,0xf29a40);
-  }else if(hat===2){
-   b(0,2.16,0,.76,.18,.65,0xffcb35);
-   for(const x of [-.32,0,.32])b(x,2.3,.25,.12,.2,.15,0xffcb35);
-   b(0,2.16,.34,.12,.12,.06,0xff546e);
-  }else if(hat===3){
-   b(0,2.12,0,1.18,.1,.26,0x32507e);
-   for(const x of [-.57,.57]){
-    b(x,1.76,0,.19,.73,.35,0x32507e);b(x,1.64,0,.25,.31,.42,0x72faff);
-   }
-  }
-  const c=colors[skin],ink=0x26233a;
-  b(0,.91,0,.94,1.04,.79,c);b(-.25,1,.07,.47,.49,.68,ink);
-  b(0,1.64,.05,1.04,.87,.84,c);b(.24,1.8,.08,.48,.56,.83,ink);
-  b(0,1.42,.52,.85,.39,.35,0xff91a0);
-  b(0,1.2,0,1.02,.16,.9,0xe53a45);
-  for(const s of [-1,1]){
-   b(.44*s,1,-.55,.34,.86,.35,0x2c3651);
-   b(.44*s,.61,-.55,.26,.12,.27,0x67f8ff);
-   b(.32*s,.26,0,.33,.52,.47,ink);b(.65*s,1.81,0,.32,.22,.28,c);
-   b(.39*s,2.15,0,.18,.25,.24,0xffdd91);
-   b(.25*s,1.76,.49,.21,.25,.08,0xffffff);b(.25*s,1.73,.55,.13,.19,.07,ink);
-   b(.2*s,1.44,.71,.09,.13,.05,ink);
-  }
-  b(-.53,1,.51,.3,.3,1.18,0x25334e);b(-.53,1,1.1,.23,.21,.06,0x5beaff);
- });
- return {root,dispose(){root.geometry.dispose();root.material.dispose()}};
-}
 import {maps} from './duel.js';
 import {fields,fieldPlan} from './fields.js';
 import {mapImage} from './radar.js';
@@ -99,7 +64,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   $('messages').textContent='';notice('');rank();socket?.emit('list');
  };
  function cleanup(){
-  for(const obj of actors.values()){a.scene.remove(obj.root);obj.tag?.remove();obj.dispose()}
+  for(const obj of actors.values()){a.scene.remove(obj.root);obj.tag?.remove();obj.trail?.dispose();obj.dispose()}
   flag?.dispose();flag=null;actors.clear();for(const view of beacons.splice(0))view.dispose();
   for(const m of shots)a.scene.remove(m);
   shots=[];match=null;state=null;a=null;
@@ -159,7 +124,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   });
   socket.on('begin',m=>{
    $('map').dataset.match=m.arenaId+25;
-   match=m;wasDown=false;life=serial=sendAt=0;notice('');
+   match=m;match.history=[];wasDown=false;life=serial=sendAt=0;notice('');
    document.body.classList.add('network');$('scores').hidden=false;
    $('pause').append($('chat'));
    a=enter(m);
@@ -172,6 +137,10 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('state',v=>{
    if(!match)return;
    state=v;
+   if(a.dueling){
+    match.time=v.time;match.players=v.players;match.received=performance.now();
+    remember(match);
+   }
    const me=v.players.find(p=>p.id===socket.id);
    if(!me||match.mode===4)return;
    if(!me.hp){
@@ -290,15 +259,19 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   }
   // Track the presentation time of the same smoothed targets the shooter saw.
   const blend=Math.min(1,dt*16);
-  a.viewTime=a.viewTime===undefined?state.time:a.viewTime+(state.time-a.viewTime)*blend;
+  if(a.dueling){
+   const delayed=state.time-.05+(performance.now()-match.received)/1000;
+   a.viewTime=Math.min(state.time,Math.max(a.viewTime||match.history[0].time,delayed));
+  }else a.viewTime=a.viewTime===undefined?state.time:a.viewTime+(state.time-a.viewTime)*blend;
   const entities=[...state.bots,...state.players.filter(q=>q!==me)];
   for(const [id,obj] of actors)if(!entities.some(q=>q.id===id)){
-   a.scene.remove(obj.root);obj.tag?.remove();obj.dispose();actors.delete(id);
+   a.scene.remove(obj.root);obj.tag?.remove();obj.trail?.dispose();obj.dispose();actors.delete(id);
   }
   for(const q of entities){
    let obj=actors.get(q.id);
    if(!obj){
     obj=q.type?makeFarmer(q.type,q.region):(m===3||m===4)&&q.team?makeFarmer('fork'):cow(q.skin,m===4,q.hat);
+    if(a.dueling)obj.trail=new SpeedTrail(a.scene,q.team===me.team?0x35eeff:0xff8844);
     if(!q.type&&m!==4){
      obj.tag=document.createElement('div');obj.tag.className='nameTag';
      obj.tag.textContent=q.name;
@@ -311,12 +284,17 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    obj.root.visible=!blind&&(!!q.hp||coop)&&(!cloaked||q.team===me.team);
    if(obj.life!==q.life||obj.serial!==q.serial)obj.root.position.set(q.x,q.y,q.z);
    obj.life=q.life;obj.serial=q.serial;
-   obj.root.position.lerp(new Vector3(q.x,q.y,q.z),blend);
+   if(a.dueling){
+    const pose=atShot(match,q,a.viewTime);
+    obj.root.position.copy(pose);
+    obj.trail.update(pose,dt,obj.root.visible&&!cloaked&&obj.lastLife===q.life&&obj.lastWarp===q.serial);
+    obj.lastLife=q.life;obj.lastWarp=q.serial;
+   }else obj.root.position.lerp(new Vector3(q.x,q.y,q.z),blend);
    obj.root.rotation.y=q.type?q.yaw:Math.PI-q.yaw;
    obj.root.scale.y=q.hp?1:.32;
    obj.animate?.(a.time,.6,0,0);
    if(obj.tag){
-    const v=new Vector3(q.x,q.y+(q.hp?2.65:1.15),q.z).project(a.cam);
+    const v=obj.root.position.clone();v.y+=q.hp?2.65:1.15;v.project(a.cam);
     obj.tag.hidden=!obj.root.visible||v.z>1||v.z<0||!a.nav.clear(p,q,.01);
     obj.tag.style.left=(50+v.x*50)+'%';obj.tag.style.top=(50-v.y*50)+'%';
     obj.tag.style.setProperty('--hp',q.hp+'%');

@@ -53,15 +53,15 @@ export function duelHit(slot,p,t,boxes,travel=0,wide=false){
  const d=x*dx+z*dz,off=Math.abs(x*dz-z*dx),s=Math.tan(p.pitch),y=p.y+1.72+d*s-t.y;
  const scatter=slot===21||slot===14||slot===7||slot===1||slot===11,melee=slot===10;
  const total=d+travel;
- // Give competitive hits a forgiving center lane while preserving weapon
- // spread. Precision weapons use a slightly wider body lane so near-center
- // tracking feels consistent at online tick rates.
- const width=melee?1.1:scatter?.62+total*.098:.68;
+ // Keep pellet falloff and the central precision lane independent of aim tolerance.
+ const boost=Math.max(0,Math.min(1,((t.speed||0)-9)/33));
+ const base=scatter?.62+total*.098:.68;
+ const width=melee?1.1:base*(1+.25*boost)+([6,12,17].includes(slot)?.035:0);
  if(d<=0||total*Math.hypot(1,s)>maxRange(slot,wide)||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
  // Use the same central face area for every gun, even inside a wide pellet cone.
- const head=!melee&&off<=.38&&y>=1.58&&y<=2.12;
+ const head=!melee&&off<=.38*(1+.1*boost)&&y>=1.58&&y<=2.12;
  let damage=head?headDamage[slot]:peak[slot];
- if(scatter)damage*=Math.max(.18,1-Math.max(0,total-3)*(slot===14?.05:slot===1?.043:slot===11?.115:.095)-off/width*.6-(head?0:Math.abs(y-1.26)*.16));
+ if(scatter)damage*=Math.max(.18,1-Math.max(0,total-3)*(slot===14?.05:slot===1?.043:slot===11?.115:.095)-off/base*.6-(head?0:Math.abs(y-1.26)*.16));
  if(slot===18&&p.y-t.y>=3)damage+=head?20:9;
  if(slot===17)damage*=Math.max(.6,1-Math.max(0,total-12)*.03);
  if(slot===13&&total>=20)damage+=head?22:16;

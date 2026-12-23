@@ -11,7 +11,7 @@ export const tactics=[
  {id:'rush',name:'Bull Rush',color:'#ff9868',delay:5,tip:'Launch at 37 m/s or faster. Steer through turns and carry your speed across landings for 1.6s.',trick:'Turn in midair and rush to round a corner at speed.'},
  {id:'glide',name:'Barn Owl',color:'#a2eaff',delay:11,tip:'Spread your wings for 6 seconds. Gain lift and use only a quarter of normal jet fuel.',trick:'Cast at the crest of a launch to float over cover.'},
  {id:'feed',name:'Feed Bag',color:'#ffdb6e',delay:14,tip:'Instantly fill both magazines and restore 70 jet fuel. Refresh your dash.',trick:'Use after emptying both guns to stay in the fight.'},
- {id:'skate',name:'Butter Slide',color:'#ffdf66',delay:8,tip:'Launch at 28 m/s and carve turns for 6s. Release movement to coast.',trick:'Fire Soda Pop while skating to stack forward boosts.'},
+ {id:'skate',name:'Butter Slide',color:'#ffdf66',delay:12,tip:'Launch at 28 m/s or faster. Stack boosts up to 52 m/s for 6s. Release movement to coast.',trick:'Fire Soda Pop while skating to stack forward boosts.'},
  {id:'perch',name:'High Perch',color:'#a9e9ff',delay:7,tip:'Vault 16 m and hover for up to 5s. Strafe freely, hold jump to climb or tap again to dive.',trick:'Aim down with Sky Rooster while you have the height advantage.'},
  {id:'buck',name:'Buck Off',color:'#faa7ff',delay:4,tip:'Blast backward at 33 m/s. Reload your current weapon and swap instantly for 2s.',trick:'Back out of shotgun range, then use the Needle Rye scope.'},
  {id:'gate',name:'Portals',color:'#79afff',delay:3,tip:'Aim at ground, cover or fence. Tap once for blue, again for orange. Run into either opening.',trick:'Only your team sees through. Anyone can travel or shoot through for 20s. Fire again to move the oldest.'}
@@ -125,7 +125,7 @@ export function activate(p,nav,side=0,forward=0){
   p.active=2.6;p.vy=max(3.6,p.vy);p.ground=false;
  }else if(p.skill==='skate'){
   const heading=p.yaw+(hypot(side,forward)>.15?Math.atan2(side,forward):0);
-  const speed=min(42,max(28,hypot(p.vx,p.vz)+6));
+  const speed=min(52,max(28,hypot(p.vx,p.vz)+6));
   p.vx=sin(heading)*speed;p.vz=-cos(heading)*speed;
   p.active=6;p.carry=1;p.kickGrace=0;
  }else if(p.skill==='perch'){
@@ -170,8 +170,9 @@ export function kick(p){
  if(p.wall){p.active=0;p.wall=null}
  limit(p);
 }
+const cap=p=>p.skill==='skate'&&p.active?52:42;
 function limit(p){
- const k=min(1,42/(hypot(p.vx,p.vz)||1));
+ const k=min(1,cap(p)/(hypot(p.vx,p.vz)||1));
  p.vx*=k;p.vz*=k;
 }
 export function wallJump(p){
@@ -226,7 +227,7 @@ export function steer(p,nav,dt,x,z){
     const dot=(p.vx*x+p.vz*z)/len;
     if(v>8&&dot>-.25*v&&!p.kickGrace){
      const a=Math.atan2(p.vx*z-p.vz*x,dot*len);
-     const maxTurn=dt*(skate?8:rushing?3.4:p.hook?1.45:p.ground?2.4:2.05)*len;
+     const maxTurn=dt*(1-.24*min(1,max(0,(v-22)/20)))*(skate?8:rushing?3.4:p.hook?1.45:p.ground?2.4:2.05)*len;
      const turn=max(-maxTurn,min(maxTurn,a)),c=cos(turn),s=sin(turn);
      [p.vx,p.vz]=[p.vx*c-p.vz*s,p.vz*c+p.vx*s];
     }
@@ -270,7 +271,7 @@ export function jump(p,pressed,dt){
   if((p.hop||p.skid)&&speed>8){
    // A quick rebound beats a long slide, but holding dash buys time
    // to line up the exit while carrying almost all of the approach.
-   const gain=min(42,speed+(p.hop?2.8:1))/speed;
+   const gain=min(cap(p),speed+(p.hop?2.8:1))/speed;
    p.vx*=gain;p.vz*=gain;
    p.carry=1;linkMove(p,p.hop?'Rebound':'Slide jump');
   }
@@ -298,7 +299,7 @@ export function beginDash(p,heading,moving){
  const boost=max(24,along+8);
  const vx=x*boost+z*across,vz=z*boost-x*across;
  const v=hypot(vx,vz);
- p.dashX=vx/v;p.dashZ=vz/v;p.dashSpeed=min(42,v);
+ p.dashX=vx/v;p.dashZ=vz/v;p.dashSpeed=min(cap(p),v);
  p.keepDash=moving||!p.ground||hypot(p.vx,p.vz)>8;
  p.dash=p.dashCooldown;p.dashing=.21;p.chill=0;
  linkMove(p,'Dash');
@@ -306,6 +307,7 @@ export function beginDash(p,heading,moving){
 export function dashStep(p,nav,dt){
  const step=min(p.dashing,dt);
  p.dashing=max(0,p.dashing-dt);
+ p.dashSpeed=min(cap(p),p.dashSpeed);
  p.vx=p.dashSpeed*p.dashX;p.vz=p.dashSpeed*p.dashZ;
  sweep(p,nav,step);
  const v=hypot(p.vx,p.vz);
@@ -319,7 +321,7 @@ export function launch(p,field){
  if(!field||p.plate||p.y>.65||p.vy>0)return false;
  const plate=field.pads.find(q=>abs(p.x-q.x)<2.4&&abs(p.z-q.z)<2.4);
  if(!plate)return false;
- const v=hypot(p.vx,p.vz),speed=min(42,max(27,v+5));
+ const v=hypot(p.vx,p.vz),speed=min(cap(p),max(27,v+5));
  const dx=v>1?p.vx/v:sin(p.yaw),dz=v>1?p.vz/v:-cos(p.yaw);
  p.vx=dx*speed;p.vz=dz*speed;
  p.vy=plate.high?62:19;p.plate=.9;p.carry=1.3;p.ground=false;p.dashing=0;

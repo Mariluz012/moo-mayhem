@@ -40,7 +40,7 @@ In co-op, Free for All and Team Battle, each of the four feats awards a medal on
 
 ### Full Throttle kits
 
-- **Speedster** equips Zip Cob, Soda Pop and Butter Slide. Skate forward, fire the sidearm three times, then swap to the lightweight SMG. Steer into corners while sliding. The horizontal cap is 42 m/s. Zip Cob raises ordinary run speed by 23%.
+- **Speedster** equips Zip Cob, Soda Pop and Butter Slide. Skate forward, fire the sidearm three times, then swap to the lightweight SMG. Steer into corners while sliding. The horizontal cap rises from 42 to 52 m/s during Butter Slide. Zip Cob raises ordinary run speed by 23%.
 - **Sky Ace** equips Sky Rooster, Salt Shaker and High Perch. Vault, aim down and fire. At least 3 m above a rival, Sky Rooster deals 39 body or 82 head damage instead of 30 or 62. Tap the ability again to drop. Use Salt Shaker if chased.
 - **Outlaw** equips Twin Turnip, Needle Rye and Buck Off. Hold fire for alternating 80 ms and 340 ms gaps. Leap back while keeping your aim on a pursuer, then switch to the scoped sidearm.
 
@@ -66,7 +66,7 @@ Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldow
 
 | Ability | Cooldown | How to use it |
 | --- | --- | --- |
-| Butter Slide | 8 s | Launch along your movement direction at 28–42 m/s. Steer or coast for six seconds. |
+| Butter Slide | 12 s | Launch along your movement direction at 28–52 m/s. Steer or coast for six seconds. |
 | High Perch | 7 s | Vault up to 16 m and hover for up to five seconds. Hold jump to climb without fuel, release to hover or tap the ability again to dive. |
 | Buck Off | 4 s | Leap backward at 33 m/s. Strafe to angle the leap. Reload your held weapon and swap instantly for two seconds. Firing cooldowns still apply. |
 | Bull Rush | 5 s | Launch at 37–42 m/s and keep momentum through landings for 1.6 seconds. |
@@ -81,7 +81,7 @@ Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldow
 
 Enter a portal from the glowing front. Only the owner and their teammates can see the live exit. In Free for All only the owner gets the view. Rivals see an opaque, striped surface and can still travel or shoot through. Travel rotates your aim and momentum into the new direction. Firearms can shoot through one linked pair per shot. The distance on both sides counts toward weapon range. The two nearest visible front-facing openings show live views to limit rendering cost. No recursive views. Online traversal waits for the server.
 
-**Kickback** is a two-shell double-barrel secondary. Look down and fire to launch upward. Turn away from your route and fire to accelerate, or fire forward to brake. The impulse stacks with swings and jumps up to a horizontal speed of 42 m/s. A short landing slide lets you chain moves. At close range it hits for up to 53 body or 85 head damage in PvP, with a 10 m limit.
+**Kickback** is a two-shell double-barrel secondary. Look down and fire to launch upward. Turn away from your route and fire to accelerate, or fire forward to brake. The impulse stacks with swings and jumps up to a horizontal speed of 42 m/s (52 during Butter Slide). A short landing slide lets you chain moves. At close range it hits for up to 53 body or 85 head damage in PvP, with a 10 m limit.
 
 ## Returning after a KO
 
@@ -91,11 +91,17 @@ Choose **Edit loadout** on the defeat screen, then **Done**. Press **R**, X on X
 - In co-op, queue for a nine-second return while a teammate is alive. A teammate can still revive you sooner. A full wipe ends the run.
 - In solo campaign, one rescue per stage attempt restores you in the current wave with three seconds of protection. The next death allows a stage retry. Boss Rush keeps its one-life rule and Hide and Seek keeps caught players out.
 
+## Shooting range and tracking
+
+In Loadout, open the Test run map list, choose Shooting range, then Test run. The four cows move at 7, 22, 42 and 52 m/s. Each has 100 HP and respawns after 0.85 seconds. Practice uses normal-size PvP weapon ranges and direct-hit damage, including precision hits and piercing. It excludes splash damage, online latency, campaign rewards and upgrades. Accuracy counts trigger pulls that hit at least one target. Pause and edit your loadout to restart.
+
+In Free for All and Team Battle, orange wakes mark fast rivals and cyan wakes mark teammates. Cloaking hides the wake. Above 9 m/s, body width grows gradually to 125% and head width to 110% at 42 m/s. Faster slides get no further increase. Hornet SMG, Zip Cob and Corn Crank also get 3.5 cm of extra body tolerance on each side. Shotgun damage falloff, axe reach and headshot multipliers are unchanged. Steering becomes more gradual above 22 m/s.
+
 ## Settings and hitscan
 
 Open **Settings** from Home or Pause. In **Keybinds**, select an action and press a key. Duplicate bindings swap places. Escape cancels. **Aim & Sound** lets you tune mouse, touch, stick and scoped sensitivity, stick deadzone, field of view, camera motion, aim behavior and audio. Preferences save automatically in this browser independently of campaign progress. Controls below describe defaults.
 
-All player guns resolve hits immediately along the firing line. Aim directly at moving enemies. Online, the server can check up to 200 ms of recent target movement to match your view. Network delays can still delay confirmation. The axe requires close range. Keep dodging enemy projectiles.
+All player guns resolve hits immediately along the firing line. Aim directly at moving enemies. Online, the server can check up to 250 ms of recent target movement to match your view. Network delays can still delay confirmation. The axe requires close range. Keep dodging enemy projectiles.
 
 In campaign waves, land six consecutive center hits for **Deadeye**. A miss breaks the streak. Earn eight coins and refresh dash once per wave.
 

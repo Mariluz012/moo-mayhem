@@ -116,7 +116,32 @@ for(let mode=0;mode<6;mode++){
   const result=await hit;
   assert.equal(result.players[1].hp,61);
   assert.ok(result.players[0].active>4&&result.players[0].cd<=7);
-  assert.ok(result.players[1].active>5&&result.players[1].cd<=8);
+  assert.ok(result.players[1].active>5&&result.players[1].cd>11&&result.players[1].cd<=12);
   console.log('Perch high ground and Butter Slide passed');
+ }finally{a.disconnect();b.disconnect()}
+}
+// Shoot a previous frame after the runner has already crossed the sightline.
+{
+ const a=io(url),b=io(url);
+ try{
+  await Promise.all([a,b].map(s=>wait(s,'connect')));
+  const room=wait(a,'room');
+  a.emit('join',{mode:2,stage:25,name:'Spotter',kit:[5,9],create:true});
+  const {code}=await room,full=wait(a,'room',r=>r.players.length===2);
+  b.emit('join',{name:'Runner',code});await full;
+  const ready=wait(a,'room',r=>r.players.every(p=>p.ready));
+  a.emit('ready');b.emit('ready');await ready;
+  const start=wait(a,'state',r=>r.time>2.1);a.emit('start');
+  const [p,q]=(await start).players;
+  let viewed;
+  for(const x of [-3.4,-1.3,.8,2.9,5]){
+   const moved=wait(a,'state',r=>Math.abs(r.players[1].x-x)<.001);
+   b.emit('move',{...q,x});const frame=await moved;
+   if(x===.8)viewed=frame.time;
+  }
+  const result=wait(a,'impact',v=>v.direct);
+  a.emit('move',{...p,fire:true,yaw:0,pitch:0,viewTime:viewed});
+  assert.equal((await result).damage,54);
+  console.log('Rewound fast body hit across two clients passed');
  }finally{a.disconnect();b.disconnect()}
 }

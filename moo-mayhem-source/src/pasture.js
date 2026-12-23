@@ -761,7 +761,7 @@ export function makePasture(scene,stage=1,arenaId=-1) {
   if(!open)for(let i=0;i<(heavy?10:4+route);i++)positions.push(central[(i+3*route)%central.length])
   if(arenaId===6)circuit({obstacles,box,at,flush,shade})
   else if(arenaId>=0)layout(arenaId).forEach(([x,z,t,h],i)=>stack(x,z,i%4<2?'crate':'hay',!!h,!!t))
-  else positions.forEach(([x,z],i)=>{
+  else if(arenaId!==-2)positions.forEach(([x,z],i)=>{
     const straw=heavy?i%4!==0:region===0?[1,3,5,6,7,8,9].includes(i):(i+route)%4===0
     const high=heavy?i%3!==2:region===0?[0,1,4,5,7,9].includes(i):(i+route)%3===1
     const turn=region===2?i%3!==1:region===0?[0,7,8,9].includes(i):(i+route)%2===0

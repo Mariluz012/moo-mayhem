@@ -1,3 +1,10 @@
+## 1.13.0 • Tracking range
+
+- Added an offline shooting range with four moving cow targets, speed markers, health bars, instant hit feedback, headshot count, KOs and accuracy.
+- Competitive play now renders and rewinds opponents along the same snapshot path. The server checks up to 250 ms of history without crossing respawns or portal jumps.
+- Added speed-dependent body and head tolerance, a small tracking weapon bonus, team-colored speed trails and gentler turns at extreme speeds.
+- Butter Slide now allows 52 m/s for six seconds with a 12-second cooldown. Other movement retains the 42 m/s limit.
+
 ## 1.12.0 • Bounty board
 
 - All 24 campaign stages have a weapon KO contract, with live tracking, instant payouts and stage selection markers. The first completion gives 20–45 coins and refreshes dash and the equipped ability.

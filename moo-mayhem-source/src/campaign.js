@@ -58,6 +58,7 @@ export function campaign(dev=false){
     rush:{best:integer(old.rush?.best,86400000),won:integer(old.rush?.won,999999),
       waves:integer(old.rush?.waves,bosses.length),score:integer(old.rush?.score,Number.MAX_SAFE_INTEGER)},
     times:Array.from({length:totalStages},(_,i)=>integer(old.times?.[i],86400000)),
+    bounties:Array.from({length:totalStages},(_,i)=>(dev||i<=cleared)&&old.bounties?.[i]===true),
     bells:Array.from({length:totalStages},(_,i)=>old.bells?.[i]===true)
   };
   if(!dev&&weaponUnlocks[data.preferred]>cleared)data.preferred=0;
@@ -67,6 +68,7 @@ export function campaign(dev=false){
     restore(backup){Object.assign(data,backup);return save()},
     get available(){return dev?totalStages:Math.min(totalStages,data.cleared+1)},
     get stars(){return data.stars.reduce((sum,n)=>sum+starCount(n),0)},
+    get contracts(){return data.bounties.filter(Boolean).length},
     get hunts(){return data.bells.filter(Boolean).length},
     get canRush(){return dev||data.cleared>=rushUnlock},
     get canGuard(){return dev||data.cleared>=guardUnlock},

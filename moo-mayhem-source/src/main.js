@@ -1,3 +1,4 @@
+import {supplies} from './bounty.js';
 import {preferences} from './settings.js';
 import {wardrobe} from './skins.js';
 import {setupKit} from './loadout.js';
@@ -169,8 +170,12 @@ function finish(win){
     '<span><i class="star '+(mask&(1<<i)?'earned':'')+'"></i>'+text+'</span>').join('');
   const reward={2:'Honeycomb • Equip in Loadout',3:'Herd Beacon unlocked • B to heal and attack',4:'Thunder Hooves now in the shop',6:'Storm Coil • Equip in Loadout',8:'Milk Guard unlocked • Reflect shots with G',12:'Frostbite and Boss Rush unlocked',20:'Ember Forge unlocked'}[stage];
   const mastered=mastery.findIndex((m,i)=>m.stage===stage&&progress.mastered(i));
-  const prizes=[reward,mastered<0?'':weapons[mastered].name+' mastered!'].filter(Boolean);
-  $('unlocks').hidden=!win||previous>=stage||!prizes.length||DEV;
+  const prizes=win&&previous<stage&&!DEV?[reward,mastered<0?'':weapons[mastered].name+' mastered!'].filter(Boolean):[];
+  if(arena.paidBounty){
+    const supply=supplies.find(([n])=>n===progress.contracts);
+    prizes.push(supply?supply[1]+' each wave':arena.paidBounty.name+' +'+arena.paidBounty.reward+' coins');
+  }
+  $('unlocks').hidden=!prizes.length;
   $('unlocks').textContent=prizes.join(' • ');
   $('retry').lastChild.textContent=win&&stage<totalStages?'Next stage':!win&&!arena.rescued?'Restart stage':'Play again';
   if(win&&stage<totalStages)stage++;

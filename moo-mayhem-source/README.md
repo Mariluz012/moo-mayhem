@@ -21,6 +21,23 @@ Cyan pads carry speed and gold pads launch you high. Steer through the air, dash
 
 ## Movement lab
 
+### Bounty board
+
+Check the green card on the stage preview. Get the listed number of weapon KOs in one attempt. The four objectives rotate by region. Sidekick requires secondary KOs, Longshot requires at least 14 m of horizontal separation, Barnstormer requires 5 m or less, and Sky High requires a height advantage of at least 3 m. Use High Perch or the jetpack for Sky High.
+
+Each stage pays once, even if you lose afterward. Rewards rise from 20 coins for three KOs to 45 for eight. Completing a bounty refreshes dash and your ability. A green line marks paid stages. From wave two onward, campaign supplies stack at these milestones.
+
+| Paid stages | Start of each new wave |
+|---|---|
+| 4 | Refill jet fuel |
+| 8 | Reload both weapons |
+| 16 | Refresh ability cooldown |
+| 24 | Restore 15 HP, capped at 100 |
+
+Boss Rush, boss skips and Test Run do not earn bounties. Earlier saves and version 1 backups start with all bounties available. Use the current game to import new backups.
+
+In co-op, Free for All and Team Battle, each of the four feats awards a medal on your first qualifying direct weapon KO per match. Earn multiple medals with one KO. Each adds 10 XP at match end, up to 40 XP. Medals do not grant points, coins or combat perks. Hide and Seek is excluded.
+
 ### Full Throttle kits
 
 - **Speedster** equips Zip Cob, Soda Pop and Butter Slide. Skate forward, fire the sidearm three times, then swap to the lightweight SMG. Steer into corners while sliding. The horizontal cap is 42 m/s. Zip Cob raises ordinary run speed by 23%.

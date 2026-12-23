@@ -87,3 +87,12 @@ test('Extra fields, practice toggles, and prototype-shaped keys cannot leak into
   assert.deepEqual(imported,{best:10,data:before.data});
   assert.equal(imported.data.safe,undefined);
 });
+
+test('Bounties migrate from v1 and cannot be credited on locked stages',()=>{
+ const old=fixture(false);old.version=1;delete old.data.bounties;
+ assert.deepEqual(readSave(JSON.stringify(old)).data.bounties,Array(totalStages).fill(false));
+ rejectChange(d=>d.bounties[1]=true,/bounty/);
+ rejectChange(d=>d.bounties[0]=1,/bounty/);
+ const current=fixture(false);current.data.bounties[0]=true;
+ assert.equal(readSave(JSON.stringify(current)).data.bounties[0],true);
+});

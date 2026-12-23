@@ -756,3 +756,36 @@ test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries'
  step(80,dt=>a.controls(dt,input()));
  assert.ok(p.ground&&p.vz<-35&&p.z<-9&&p.cd<4.3);
 });
+
+import {bounty,medals} from '../src/bounty.js';
+test('All 24 bounties pay once and persist across restarts without crossing profiles',()=>{
+ const p=campaign();
+ for(let stage=1;stage<=24;stage++){
+  const a=arena(stage,p),task=bounty(stage);
+  const slot=task.name==='Sidekick'?9:0;
+  a.hero.y=task.name==='Sky High'?4:0;
+  a.hero.cd=5;
+  for(let i=0;i<task.need;i++){
+   const target=spawn(a,0,task.name==='Longshot'?-9:8);
+   const before=p.data.coins;
+   a.damage(target,10000,slot);
+   assert.equal(p.data.coins-before,(a.mutator==='Rich harvest'?4:2)+(i===task.need-1?task.reward:0));
+  }
+  assert.equal(a.hero.cd,0);assert.equal(a.contract,null);
+  assert.equal(campaign().contracts,stage);
+  assert.equal(arena(stage,p).contract,null);
+  p.win(stage,90,10);
+ }
+ assert.equal(campaign(true).contracts,0);
+ const a=arena(1,p);Object.assign(a.hero,{hp:50,cd:6,fuel:0,loading:1});a.hero.ammo.fill(0);a.nextWave();
+ assert.equal(a.hero.hp,65);assert.equal(a.hero.cd,0);assert.equal(a.hero.fuel,100);
+ assert.deepEqual(a.hero.ammo,weapons.map(w=>w.max));
+ a.start(false,true);assert.equal(a.contract,null);
+});
+test('Medals stack once per match without granting extra score',()=>{
+ const p={x:0,y:3,z:0,slot:9,medals:0,medalXP:0,score:1};
+ assert.equal(medals(p,{x:0,z:4}).xp,30);
+ assert.equal(medals(p,{x:0,z:4}),null);
+ assert.equal(medals(p,{x:14,z:0}).xp,10);
+ assert.equal(p.medalXP,40);assert.equal(p.score,1);
+});

@@ -1,3 +1,4 @@
+import {bounty} from './bounty.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
@@ -143,6 +144,8 @@ export class Arena {
     if(this.stashes?.scene!==this.scene)this.stashes=new Stashes(this.scene,this.stage,this.blocks);
     this.ranks=upgrades.map((_,i)=>this.progress?.data.ranks[i]||0);
     this.weaponCount=weaponUnlocks.filter(n=>this.progress?.dev||n<=(this.progress?.data.cleared||0)).length;
+    this.paidBounty=null;
+    this.contract=this.progress&&!this.rush&&!bossOnly&&!trial&&!this.progress.data.bounties[this.stage-1]?bounty(this.stage):null;
     this.earned=this.hitsTaken=0;
     this.warnedArmor=false;this.armorTip=0;
     this.clear();
@@ -176,6 +179,13 @@ export class Arena {
   }
   nextWave(){
     this.wave++;this.chain=0;
+    if(this.wave>1&&this.progress&&!this.rush){
+      const n=this.progress.contracts,p=this.hero;
+      if(n>=4)p.fuel=100;
+      if(n>=8){p.loading=0;p.ammo=weapons.map(g=>g.max)}
+      if(n>=16)p.cd=0;
+      if(n>=24)p.hp=min(100,p.hp+15);
+    }
     this.flag=this.flagRun&&this.wave%2?flagSite(this.nav,(this.wave+1)/2):null;
     this.bossRegion=this.rush?this.wave-1:this.region;
     const variant=(this.stage-1)%4;
@@ -551,6 +561,15 @@ export class Arena {
     if(e.hp>0){this.sound.play('hit');return}
     this.kills++;this.energy=min(100,this.energy+6);
     if(slot!==undefined&&this.progress){
+      const task=this.contract;
+      if(task&&task.test(this.hero,e,slot)&&++task.count===task.need){
+        this.paidBounty=task;this.contract=null;
+        this.hero.cd=0;this.hero.dash=0;
+        this.progress.data.bounties[this.stage-1]=true;
+        this.progress.earn(task.reward);this.earned+=task.reward;
+        this.ui.announce(task.name+' • +'+task.reward+' coins',1.8);
+        this.sound.play('heal');
+      }
       fieldBonus(this.progress,slot,this.hero);
       if(this.progress.credit(slot))this.ui.announce(weapons[slot].name+' mastered!',1.6);
       if(slot===0&&this.progress.mastered(0))this.hero.ammo[0]=min(weapons[0].max,this.hero.ammo[0]+3);

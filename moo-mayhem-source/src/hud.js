@@ -50,6 +50,9 @@ export class Hud {
     set('hp',p.hp);
     $('life').style.width=p.hp+'%';
     set('score',score.toLocaleString('en-US'));
+    const task=game.contract;
+    $('bountyMeter').hidden=!task;
+    if(task)set('bountyMeter',task.goal+'  '+task.count+'/'+task.need+' • +'+task.reward);
     set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits');
     set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'+(game.chain?' • '+(game.chain===6?'Deadeye ✓':'Aim '+game.chain+'/6'):'')));
     set('danger',game.hazards.warning);

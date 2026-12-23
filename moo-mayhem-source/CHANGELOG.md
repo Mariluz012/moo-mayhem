@@ -1,3 +1,10 @@
+## 1.12.0 • Bounty board
+
+- All 24 campaign stages have a weapon KO contract, with live tracking, instant payouts and stage selection markers. The first completion gives 20–45 coins and refreshes dash and the equipped ability.
+- Earn four permanent wave supplies by completing 4, 8, 16 and 24 different contracts.
+- Added four server-awarded medals to combat multiplayer. Each pays 10 XP once per match without altering damage or win conditions.
+- Backup format 2 stores bounties and reads format 1. Dev and normal profiles remain separate.
+
 ## 1.11.1 • Movement boost
 
 - Butter Slide launches immediately at 28–42 m/s in the chosen direction. The six-second slide turns faster and recovers speed faster after hitting cover. Cooldown reduced to eight seconds.

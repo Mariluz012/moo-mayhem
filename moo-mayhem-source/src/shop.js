@@ -1,3 +1,4 @@
+import {bounty,supplyHint} from './bounty.js';
 import {bosses,regions,routes,mutators,ruleTips,upgrades,stageGoal,starCount,totalStages,weaponRankIndex,rushUnlock,mastery} from './campaign.js';
 import {specials,specialTips} from './hazards.js';
 
@@ -15,6 +16,9 @@ export function renderShop(tab,stage,progress,choose,purchase,equip){
   $('wallet').innerHTML='<span class="coin"></span> '+(dev?'Free':stats.coins+' coins')+' <i class="star earned"></i> '+progress.stars+' / '+totalStages*3;
   $('hunt').textContent=(stats.bells[stage-1]?'Bells found':'Find 3 bells • +35 coins')+'  •  '+progress.hunts+'/'+totalStages+' hunts';
   const rush=tab===3;
+  const task=bounty(stage),done=stats.bounties[stage-1],card=$('bountyCard');
+  card.hidden=rush;
+  card.textContent=(done?'✓ '+task.name+' complete':task.need+' '+task.goal+'  +'+task.reward+' coins')+'\n'+supplyHint(progress.contracts);
   $('shopTitle').textContent=tab===0?'Stages':rush?'Boss Rush':'Farm shop';
   $('atlas').hidden=tab!==0;
   $('goods').hidden=tab===0||rush;
@@ -32,6 +36,7 @@ export function renderShop(tab,stage,progress,choose,purchase,equip){
       for(let j=1;j<=4;j++){
         const id=r*4+j, b=document.createElement('button');
         const marks=stats.stars[id-1];
+        if(stats.bounties[id-1])b.classList.add('paid');
         b.disabled=id>progress.available;
         b.setAttribute('aria-pressed',String(id===stage));
         b.setAttribute('aria-label','Stage '+id+', '+region+', '+starCount(marks)+' stars'+(b.disabled?', locked':''));

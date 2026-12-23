@@ -651,3 +651,10 @@ body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid w
 @media(max-width:760px),(orientation:portrait){
  #tactics{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,3.8em)}
 }
+
+#bountyCard,#bountyMeter{position:absolute;background:#10192ff0;color:#91f8c2;border-left:.22em solid #58e79a;border-radius:.25em;padding:.26em .6em;line-height:1.05;white-space:pre;text-align:left;pointer-events:none}
+#bountyCard{z-index:1;top:.45em;left:.45em;font-size:1.08em}
+#bountyMeter{right:4em;top:5.5em;font-size:1.35em}
+#atlas button.paid{box-shadow:inset 0 -.21em #58e79a}
+body.network #bountyMeter{display:none}
+@media(max-aspect-ratio:5/4){#bountyMeter{right:1.45em;font-size:1.17em;top:6.5em}}

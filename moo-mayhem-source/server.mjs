@@ -1,3 +1,4 @@
+import {medals} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture} from './src/siege.js';
 import {createServer} from 'node:http';
@@ -66,7 +67,7 @@ function start(r){
  }
  r.nav=maps.get(r.stage);
  r.players.forEach((p,i)=>{
-  Object.assign(p,{energy:100,bonus:0,score:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
+  Object.assign(p,{energy:100,bonus:0,score:0,medals:0,medalXP:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
   p.home=i;spawn(p,i,r.coop,r.nav.field);
  });
  if(r.coop)wave(r);
@@ -82,7 +83,8 @@ function end(r,label,winners=[]){
 function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp||t.shield>0)return;
  t.hp=Math.max(0,t.hp-d);
- if(p)emit(r,'impact',{id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t):'';
+ if(p)emit(r,'impact',{medal,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
@@ -129,7 +131,7 @@ function shoot(r,p,time){
     const boss=t.type==='boss';
     if(off>(boss?1.1:.72)+(d+travel)*(gun.pellets>1?.09:.014)||Math.abs(eye.y+d*slope-q.y-1.12)>(boss?2:1.24)||blocked(r.nav.boxes,origin,dx,dz,slope,d))continue;
     const amount=coopHit(p.slot,d+travel,p.y-(t.y||0));
-    hit(r,t,amount,p);
+    hit(r,t,amount,p,false,true);
     if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
      e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
     }

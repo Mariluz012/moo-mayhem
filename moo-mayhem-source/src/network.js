@@ -195,7 +195,8 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    else a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
    if(v.id===socket.id){
     a.ui.points(v.x,v.z,v.damage,a.cam);
-    if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
+    if(v.medal)a.ui.announce((v.head?'Headshot KO! ':'')+v.medal.label+' • +'+v.medal.xp+' XP',1.4);
+    else if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
     else if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
     else if(v.direct&&a.dueling)a.ui.announce((v.melee?'Melee':'Body')+' · '+v.damage,.34);
     a.hit=.15;a.hitKill=v.kill;a.hitHead=v.head;
@@ -210,10 +211,10 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('result',v=>{
    if(!match)return;
    const win=v.winners.includes(socket.id),me=v.players.find(p=>p.id===socket.id);
-   const earned=(win?50:0)+5*me.score+me.bonus;
+   const earned=(win?50:0)+5*me.score+me.bonus+(me.medalXP||0);
    xp+=earned;try{localStorage.setItem(key,String(xp))}catch{}
    cleanup();rank();sound.play(win?'victory':'defeat');
-   notice(v.label+' • +'+earned+' XP\n'+v.players.map(p=>p.name+' '+p.score).join(' • '));
+   notice(v.label+' • +'+earned+' XP'+(me.medalXP?' • '+me.medalXP+' from medals':'')+'\n'+v.players.map(p=>p.name+' '+p.score).join(' • '));
   });
  }
  function join(create,code){
@@ -333,7 +334,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   }
   $('wave').textContent=modes[m]+' • '+state.left+'s';
   $('left').textContent=coop?'Wave '+state.wave+'/'+(m===1?6:5)+' • '+state.bots.length+' left':m===3?(me.team?'Farmers':'Cows'):m===4?(me.team?'Seeker':'Disguised as hay'):'First to '+match.goal;
-  $('bells').textContent=room.code;
+  $('bells').textContent=(m===4?'':'Medals '+me.medalXP/10+'/4 • ')+room.code;
   if(m===3){
    const score=[0,0];for(const q of state.players)score[q.team]+=q.score;
    $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • Goal '+match.goal+' • You '+(me.team?'farm':'moo');

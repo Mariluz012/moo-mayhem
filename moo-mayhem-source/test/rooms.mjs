@@ -54,6 +54,9 @@ for(let mode=0;mode<6;mode++){
     assert.equal(report.damage,mode===2?125:17);
     if(mode===3)assert.equal(snapshot.players[1].hp,83);
     if(mode===2){
+     assert.deepEqual(report.medal,{label:'Longshot',xp:10});
+     assert.equal(snapshot.players[0].medalXP,10);
+     assert.equal(snapshot.players[0].score,1);
      assert.equal(snapshot.players[0].slot,5); // forged third weapon rejected
      assert.equal(snapshot.players[1].hp,0);
     }

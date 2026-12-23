@@ -1,0 +1,29 @@
+import {backups} from './duel.js';
+
+// Overlapping feats can be earned on the same knockout.
+export const feats=[
+ {name:'Sidekick',goal:'Secondary KOs',test:(p,t,slot)=>backups.includes(slot)},
+ {name:'Longshot',goal:'KOs from 14 m+',test:(p,t)=>Math.hypot(p.x-t.x,p.z-t.z)>=14},
+ {name:'Barnstormer',goal:'KOs within 5 m',test:(p,t)=>Math.hypot(p.x-t.x,p.z-t.z)<=5},
+ {name:'Sky High',goal:'KOs from 3 m above',test:(p,t)=>p.y-(t.y||0)>=3}
+];
+export function bounty(stage){
+ const region=Math.floor((stage-1)/4);
+ return {...feats[(stage-1+region)%4],need:3+region,reward:20+region*5,count:0};
+}
+export const supplies=[[4,'Full fuel'],[8,'Reload both guns'],[16,'Ability ready'],[24,'Heal 15 HP']];
+export function supplyHint(n){
+ const next=supplies.find(([goal])=>n<goal);
+ return next?n+'/'+next[0]+' • '+next[1]+' each wave':'24/24 • All supplies earned';
+}
+export function medals(p,t){
+ const names=[];
+ for(const [i,f] of feats.entries()){
+  if(!(p.medals&(1<<i))&&f.test(p,t,p.slot)){
+   p.medals|=1<<i;
+   p.medalXP+=10;
+   names.push(f.name);
+  }
+ }
+ return names.length?{label:names.join(' + '),xp:names.length*10}:null;
+}

@@ -1,7 +1,7 @@
 import {bosses,mastery,rushUnlock,stageGoal,totalStages,upgrades,weaponUnlocks} from './campaign.js';
 
 export const MAX_SAVE_BYTES=64*1024;
-const format='moo-mayhem',version=1;
+const format='moo-mayhem',version=2;
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function check(valid,message){
   if(!valid)throw new Error(message);
@@ -51,6 +51,10 @@ function validate(data,best,dev){
     check(Boolean(stars[i]&2)===(ms>0&&ms<=stageGoal(i+1)*1000),'Time and speed star do not match.');
     return ms;
   });
+  const bounties=list(data.bounties,'bounty',totalStages,(done,i)=>{
+    check(typeof done==='boolean'&&(dev||!done||i<=cleared),'Invalid bounty result.');
+    return done;
+  });
   const bells=list(data.bells,'bell hunt',totalStages,(done,i)=>{
     check(typeof done==='boolean','Invalid bell hunt result.');
     // A hunt is banked at the third pickup, even if the run ends in defeat.
@@ -66,7 +70,7 @@ function validate(data,best,dev){
   check(dev||cleared>=rushUnlock||!Object.values(rush).some(Boolean),'Boss Rush is still locked.');
   check(Boolean(rush.best)===Boolean(rush.won)&&Boolean(rush.won)===(rush.waves===bosses.length),
     'Inconsistent Boss Rush results.');
-  return {best,data:{coins,cleared,ranks,preferred,kills,...(dev?{masterAll:data.masterAll}:{}),stars,rush,times,bells}};
+  return {best,data:{coins,cleared,ranks,preferred,kills,...(dev?{masterAll:data.masterAll}:{}),stars,rush,times,bells,bounties}};
 }
 
 export function exportSave(progress,best){
@@ -83,6 +87,10 @@ export function readSave(text,dev=false){
   try{file=JSON.parse(text.replace(/^\uFEFF/,''))}
   catch{throw new Error('Backup is not valid JSON.')}
   check(object(file)&&file.format===format,'Choose a Moo Mayhem backup.');
+  if(file.version===1&&object(file.data)){
+    file.data.bounties=Array(totalStages).fill(false);
+    file.version=version;
+  }
   check(file.version===version,'Unsupported backup version.');
   check(typeof dev==='boolean'&&file.mode===(dev?'dev':'normal'),
     dev?'Choose a dev backup.':'Choose a normal campaign backup.');

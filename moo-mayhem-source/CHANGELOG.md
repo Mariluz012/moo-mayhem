@@ -101,3 +101,7 @@
 - Farm Shop lets players revisit unlocked stages. Progress is stored locally under bessie-campaign.
 - Campaign simulation, shop persistence, pointer lock, and ending tests cover the update.
 - Added five rotating stage mutators. Moonlight Surge changes jump physics, Rich Harvest doubles enemy coin drops, and the remaining mutators are surfaced as stage rules in the Farm Shop and scale future expansions.
+## 1.8.1 • PvP hit feedback
+
+- PvP damage now shows a floating damage value for the shooter.
+- Headshot, bodyshot and elimination feedback remain visually distinct while using the more forgiving hit regions.

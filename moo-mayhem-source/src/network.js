@@ -194,6 +194,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    if(v.kill)a.fx.knockout(v.x,v.y,v.z,v.head);
    else a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
    if(v.id===socket.id){
+    a.ui.points(v.x,v.z,v.damage,a.cam);
     if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
     else if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
     else if(v.direct&&a.dueling)a.ui.announce((v.melee?'Melee':'Body')+' · '+v.damage,.34);

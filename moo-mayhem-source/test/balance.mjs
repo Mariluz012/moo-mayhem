@@ -46,7 +46,7 @@ assert.equal(new Set(weapons.map((g,i)=>sight(i,g.color))).size,weapons.length);
 for(let i=0;i<weapons.length;i++){
  if(i===10)continue;
  const aim=(x,y)=>duelHit(i,{x:0,y:0,z:0,yaw:0,pitch:Math.atan((y-1.72)/5)},{x,y:0,z:-5},[]);
- for(const [x,y,head] of [[0,1.72,true],[.31,1.88,true],[.33,1.88,false],[0,1.64,false],[0,2.07,false]]){
+ for(const [x,y,head] of [[0,1.72,true],[.37,1.88,true],[.40,1.88,false],[0,1.57,false],[0,2.13,false]]){
   const hit=aim(x,y);
   assert.equal(hit.head,head);
   for(let j=0;j<50;j++)assert.deepEqual(aim(x,y),hit);

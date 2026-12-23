@@ -717,3 +717,19 @@ test('Opening dash clears each indoor lane, and a gold pad reaches the spire',()
  k.moveY=0;step(270,dt=>a.controls(dt,k));
  close(p.y,58);assert.ok(p.ground);
 });
+
+test('Harvest tactics change movement, ammo and fuel and respect cooldowns',()=>{
+ const a=arena(),p=a.hero;
+ a.kit=[12,16];
+ Object.assign(p,fresh('feed'),{slot:12,loading:1,fuel:10});
+ p.ammo[12]=p.ammo[16]=0;
+ a.controls(.01,{...input(),skill:true});
+ assert.equal(p.ammo[12],42);assert.equal(p.ammo[16],3);assert.equal(p.loading,0);
+ assert.ok(p.fuel>=45&&p.fuel<46);
+ p.ammo[12]=3;a.controls(.01,{...input(),skill:true});assert.equal(p.ammo[12],3);
+ Object.assign(p,fresh('glide'),{y:10,ground:false,vy:-15,fuel:100});
+ a.controls(.01,{...input(),skill:true});assert.equal(p.vy,-2);
+ a.controls(.1,{...input(),jet:true});close(p.fuel,97.3);
+ Object.assign(p,fresh('rush'),{yaw:Math.PI/2,vz:28});
+ a.controls(.01,{...input(),skill:true});assert.ok(p.vx>32&&Math.abs(p.vz)<1&&p.vy>3);
+});

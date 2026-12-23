@@ -32,7 +32,13 @@ try{
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.goto('http://127.0.0.1:'+(process.env.PORT||3000));
  await page.click('#loadout');
- assert.equal(await page.locator('#kitList .gunArt').count(),12);
+ assert.equal(await page.locator('#kitList .gunArt').count(),17);
+ for(const [index,main,back,skill] of [[0,12,16,'feed'],[1,13,15,'glide'],[2,14,11,'rush']]){
+  await page.locator('#presets button').nth(index).click();
+  assert.deepEqual(await page.locator('#kitList [aria-pressed=true]').evaluateAll(list=>list.map(el=>+el.dataset.slot)),[main,back]);
+  assert.equal(await page.locator('#tactics [aria-pressed=true]').getAttribute('data-skill'),skill);
+ }
+ await page.click('[data-skill="hook"]');
  await page.click('#outfit');
  await page.click('#coats button:nth-child(2)');
  await page.click('#hats button:nth-child(3)');

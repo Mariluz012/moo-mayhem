@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {weapons} from '../src/arsenal.js';
+import {weapons,cadence} from '../src/arsenal.js';
 import {duelHit,reach,peak,headDamage,coopHit} from '../src/duel.js';
 function shot(slot,d,head=false){
  const p={x:0,y:0,z:0,pitch:head?0:Math.atan(-.46/d),yaw:0};
@@ -7,14 +7,19 @@ function shot(slot,d,head=false){
 }
 function ttk(slot,d){
  const g=weapons[slot],n=Math.ceil(100/shot(slot,d));
+ if(slot===12&&Number.isFinite(n)){
+  const p={slot};let time=0;
+  for(let j=1;j<n;j++)time+=cadence(p,time);
+  return time;
+ }
  return Number.isFinite(n)?Number(((n-1)*g.interval+Math.floor((n-1)/g.max)*g.reload).toFixed(3)):Infinity;
 }
 for(const [i,g] of weapons.entries()){
  assert.equal(shot(i,2),peak[i]);
  assert.equal(shot(i,2,true),headDamage[i]);
  if(i!==10){
-  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26,0,58][i]);
-  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39,0,78][i]);
+  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26,0,58,12,38,45,16,43][i]);
+  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39,0,78,19,70,65,26,80][i]);
   for(const d of [2,8,18,35].filter(d=>d<reach[i])){
    assert.ok(shot(i,d,true)>shot(i,d));
   }

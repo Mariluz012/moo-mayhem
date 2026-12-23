@@ -1,6 +1,6 @@
 export const optics=[
  ['Halo',1.5],['Twin arc',1.3],['Honeycomb',1.6],['Split rail',1.85],['Glacier',1.6],
- ['Longview',3],['Reflex',1.35],['Buck ring',1.25],['Ranger',2],['Pinpoint',1.5],['Cleaver',1.15],['Twin flare',1.25]
+ ['Longview',3],['Reflex',1.35],['Buck ring',1.25],['Ranger',2],['Pinpoint',1.5],['Cleaver',1.15],['Twin flare',1.25],['Rotor',1.35],['Surveyor',2.4],['Briar',1.3],['Sprout',1.45],['Bell',1.7]
 ];
 const marks=[
  'M-12 0h6M6 0h6M0 6v6',
@@ -14,10 +14,15 @@ const marks=[
  'M-44 0H-6M6 0H44M-4 4L0 1L4 4M0 6V44M-3 10H3M-2 16H2',
  'M-5 0H-2M2 0H5M0 2V6',
  'M-6 -6L-3 -3M6 -6L3 -3M-6 6L-3 3M6 6L3 3',
- 'M-4 -6H-10V6H-4M4 -6H10V6H4M-2 4L0 2L2 4'
+ 'M-4 -6H-10V6H-4M4 -6H10V6H4M-2 4L0 2L2 4',
+ 'M-9 0L-5 -7H5L9 0L5 7H-5ZM0 5V11',
+ 'M-40 0H-5M5 0H40M0 4V40M-3 10H3M-5 16H5M0 -4V-9',
+ 'M-12 -6L-7 0L-12 6M12 -6L7 0L12 6M0 6V10',
+ 'M0 9V4L-5 1M0 4L5 1',
+ 'M-8 4L-6 -4L0 -7L6 -4L8 4ZM0 6V9'
 ];
 export function sight(i,color){
- const precision=i===5||i===8,c='#'+color.toString(16).padStart(6,'0');
+ const precision=i===5||i===8||i===13,c='#'+color.toString(16).padStart(6,'0');
  const edge=precision?'<circle r="45"/>':'<rect x="-37" y="-28" width="74" height="56" rx="13"/>';
  const ticks=Array.from({length:36},(_,n)=>'<path transform="rotate('+n*10+')" d="M0 -44v'+(n%3===0?3:1.3)+'"/>').join('');
  return '<svg viewBox="-50 -50 100 100" fill="none" style="fill:none" stroke="#11162a" stroke-width="4">'+

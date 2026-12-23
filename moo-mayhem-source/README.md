@@ -21,12 +21,27 @@ Cyan pads carry speed and gold pads launch you high. Steer through the air, dash
 
 ## Movement lab
 
+### Harvest quick kits
+
+Each button in Loadout equips a full kit. Customize any slot afterward. Campaign and multiplayer remember their own picks.
+
+| Kit | Main | Secondary | Ability |
+|---|---|---|---|
+| Harvester | Corn Crank spins from 7 to nearly 15 shots/s. Keep firing to maintain speed. | Bull Bell carries three heavy rounds. | Feed Bag |
+| Lookout | Silo Driver gains damage at 20 m. Its PvP body hit rises from 34 to 50. | Pea Whisper fires without leaving an XL radar ping. | Barn Owl |
+| Stampede | Briar Broom fires five thorns per shell in solo play. Close the gap for maximum PvP damage. | Kickback launches you backward. | Bull Rush |
+
+Campaign KOs unlock extra benefits after clearing specific stages. Pea Whisper restores 20 fuel after stage 3, Corn Crank refunds eight rounds after 7, Briar Broom heals 6 HP after 9, Bull Bell reloads one round after 11 and Silo Driver cuts ability cooldown by three seconds after 14.
+
 Open **Loadout** and pick one main, one secondary and one ability. Start a **Test run** to practice on Rocket Ranch or any XL map. Chase the six green markers, including the rooftop fifth checkpoint. Hold jump to fly up to it. Timing starts when you move. Your best lap for each ability is saved separately for normal and dev play. Use Pause → Edit loadout to try another setup. This course awards no campaign coins or online XP. Rocket Ranch is also available in Free for All and Team Battle.
 
 Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldowns start when you activate an ability. Jetpack, dash and existing powers keep their own controls. Hide and Seek disables the mobility slot and shotgun boost.
 
 | Ability | Cooldown | How to use it |
 | --- | --- | --- |
+| Bull Rush | 7 s | Redirect momentum along your facing direction with a low leap. |
+| Barn Owl | 11 s | Slow descent and halve jet fuel use for five seconds. |
+| Feed Bag | 14 s | Fill both magazines and restore up to 35 jet fuel. |
 | Grapple | 4 s | Aim at cover, ground or the high rail above the fence. Tap to reel, strafe to swing and tap again to detach early. The tether releases automatically after 2.3 s (3.1 s on XL maps) or near the anchor. |
 | Wall run | 5 s | Get within a metre of a wall, face along it and activate. Jump off during the 2.6 s run to kick away. |
 | Cloak | 13 s | Hide from rivals and enemy targeting for 4 s. Firing or Power Moo breaks the cloak. Hazards and incoming attacks still hurt. |
@@ -123,7 +138,7 @@ The workspace preview is personal. To share a public game link, deploy the sourc
 
 In **Flag Siege**, stand inside the ring for eight seconds. Each additional teammate inside adds 50% capture speed. Farmers turn the ring red and halt progress until you clear them. Each flag gives everyone 10 bonus XP and 25 beacon charge.
 
-In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All twelve weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
+In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All seventeen weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
 
 Earn 5 XP per KO, 15 shared XP per defeated boss and 50 XP for winning. Every 100 XP gives a level. Lavender and Caramel unlock at 100 and 200 XP. Online XP is local to the browser and server address and separate from solo coins, dev saves and backup files.
 

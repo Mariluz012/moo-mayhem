@@ -8,10 +8,13 @@ export const tactics=[
  {id:'cloak',name:'Cloak',color:'#cd9aff',delay:13,tip:'Disappear from rivals and farmers for 4 seconds. Firing or using Power Moo reveals you.',trick:'Incoming shots and hazards can still hurt you.'},
  {id:'leap',name:'Super jump',color:'#9aee73',delay:6,tip:'Launch upward from the ground or midair. Keep your horizontal speed.',trick:'Boost again with the jetpack as you fall.'},
  {id:'stim',name:'Stim',color:'#ff87ad',delay:10,tip:'Sprint at 1.8× speed for 4 seconds. Clears a freeze on activation.',trick:'Jump before it ends to carry your speed.'},
+ {id:'rush',name:'Bull Rush',color:'#ff9868',delay:7,tip:'Snap your momentum toward your crosshair heading with a low forward leap.',trick:'Turn in midair and rush to round a corner at speed.'},
+ {id:'glide',name:'Barn Owl',color:'#a2eaff',delay:11,tip:'Spread your wings for 5 seconds. Slow your descent and halve jet fuel use.',trick:'Cast at the crest of a launch to float over cover.'},
+ {id:'feed',name:'Feed Bag',color:'#ffdb6e',delay:14,tip:'Instantly fill both magazines and restore 35 jet fuel.',trick:'Use after emptying both guns to stay in the fight.'},
  {id:'gate',name:'Portals',color:'#79afff',delay:3,tip:'Aim at ground, cover or fence. Tap once for blue, again for orange. Run into either opening.',trick:'Only your team sees through. Anyone can travel or shoot through for 20s. Fire again to move the oldest.'}
 ];
 export const tactic=id=>tactics.find(t=>t.id===id)||tactics[0];
-export const fresh=id=>({skill:tactic(id).id,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,hop:0,skid:0,buffer:0,coyote:0,plate:0,kickGrace:0,links:0,flow:0,gates:[],nextGate:0,gateTime:0,lockout:0});
+export const fresh=id=>({skill:tactic(id).id,crank:0,lastKernel:-1,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,hop:0,skid:0,buffer:0,coyote:0,plate:0,kickGrace:0,links:0,flow:0,gates:[],nextGate:0,gateTime:0,lockout:0});
 export function cool(p,dt){
  for(const key of ['active','cd','carry','lockout','gateTime','buffer','hop','skid','coyote','plate','kickGrace','flow'])p[key]=max(0,p[key]-dt);
  if(!p.ground&&p.links&&hypot(p.vx,p.vz)>8)p.flow=max(p.flow,.4);
@@ -116,6 +119,14 @@ export function activate(p,nav){
   const sign=sin(p.yaw)*n.nz+cos(p.yaw)*n.nx>=0?1:-1;
   p.wall={...n,tx:n.nz*sign,tz:-n.nx*sign};
   p.active=2.6;p.vy=max(3.6,p.vy);p.ground=false;
+ }else if(p.skill==='rush'){
+  const speed=min(42,max(23,hypot(p.vx,p.vz)+5));
+  p.vx=sin(p.yaw)*speed;p.vz=-cos(p.yaw)*speed;
+  p.vy=max(4,p.vy);p.ground=false;p.carry=1;p.coyote=p.hop=p.skid=0;
+ }else if(p.skill==='glide'){
+  p.active=5;
+ }else if(p.skill==='feed'){
+  p.fuel=min(100,(p.fuel??100)+35);
  }else if(p.skill==='leap'){
   p.vy=max(17,p.vy);p.ground=false;p.carry=1;
  }else{

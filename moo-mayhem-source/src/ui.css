@@ -474,7 +474,7 @@ body:has(#settings:not([hidden])) .top{display:none}
 .backupGrid .gunArt{width:100%;height:3.4em}
 #abilities{display:flex;flex-direction:column}
 #abilities h4{margin:0 0 .32em;text-align:left;font-size:1.23em;text-transform:uppercase;letter-spacing:.07em;color:#b9caff;font-weight:400}
-#tactics{display:grid;gap:.52em;flex:1;grid-template-rows:repeat(6,1fr)}
+#tactics{display:grid;gap:.52em;flex:1;grid-template-rows:repeat(9,1fr)}
 #tactics button{position:relative;border-radius:.54em;border:.15em solid #465784;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 17%,#131d36),#131d36 92%);justify-content:flex-start;gap:.65em;padding:0 .66em;text-align:left}
 #tactics button:hover{border-color:var(--accent)}
 #tactics span{font-size:1.12em}
@@ -536,7 +536,7 @@ body.touch #skillMeter{display:none}
  #kit footer{position:sticky;bottom:-1em;background:#1d294a;padding:.64em 0;z-index:2;gap:.5em}
  #kit footer span{display:none}
  #equipped{font-size:1.04em}
- #tactics{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,3.9em)}
+ #tactics{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,3.9em)}
  #tactics button{padding:0 .35em;gap:.42em}
  #tactics span{font-size:1em}
  #kitInfo{grid-template-columns:7em 1fr}
@@ -605,3 +605,27 @@ body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid w
 #hostRules small{width:100%;color:#a3bcdd;font-size:.86em}
 #online #hostRules select{display:block;margin-top:.2em;padding:.28em}
 #online:has(#lobby:not([hidden])){width:min(95vw,38em);gap:.42em;font-size:min(2.14vh,2.72vw,19px)}
+
+[data-art="12"]{--pic:url("WEAPON_IMAGE_12")}
+[data-art="13"]{--pic:url("WEAPON_IMAGE_13")}
+[data-art="14"]{--pic:url("WEAPON_IMAGE_14")}
+[data-art="15"]{--pic:url("WEAPON_IMAGE_15")}
+[data-art="16"]{--pic:url("WEAPON_IMAGE_16")}
+#presets{display:flex;gap:.35em}
+#presets button{background:#132040;color:#ffdf85;border:1px solid #748eba;padding:.36em .68em;border-radius:.45em;font-size:1.1em}
+#presets button:hover,#presets button:focus-visible{background:#ffdf85;color:#152341}
+@media(min-width:761px) and (orientation:landscape){
+ #kitList .mainGrid{grid-template-columns:repeat(4,1fr)}
+ #kitList button span{font-size:1em}
+ #kitList .backupGrid button{height:4.4em}
+ #kitList .backupGrid .gunArt{height:2.8em}
+}
+@media(max-width:760px),(orientation:portrait){
+ #kit header{flex-wrap:wrap}
+ #presets{order:5;width:100%;justify-content:center;margin-top:.35em}
+}
+@media(min-width:761px) and (orientation:landscape){
+ #kit{font-size:min(1.42vw,2.07vh,24px)}
+ #kit header{gap:1em}
+ #presets{margin-right:auto}
+}

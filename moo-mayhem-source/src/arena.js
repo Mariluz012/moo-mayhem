@@ -16,7 +16,7 @@ import {makePasture} from './pasture.js';
 import {makeFarmer} from './farmers.js';
 import {makeForeman} from './foreman.js';
 import {Navigation} from './navigation.js';
-import {weapons,makeHands} from './arsenal.js';
+import {weapons,cadence,makeHands} from './arsenal.js';
 import {Effects,dropModel,shadow} from './effects.js';
 const {sin,cos,max,min,hypot,abs}=Math;
 const clamp=T.MathUtils.clamp;
@@ -295,7 +295,12 @@ export class Arena {
       if(error)this.ui.announce(error,.65);
       else{
         this.sendSkill?.(wasHook);
-        this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump'})[p.skill]);
+        this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump',rush:'dash',feed:'heal',glide:'jump'})[p.skill]);
+        if(p.skill==='feed'){
+          for(const i of this.kit||[p.slot])p.ammo[i]=weapons[i].max;
+          p.loading=0;this.ui.announce('Loaded • +35 fuel',.85);
+        }
+        if(['rush','feed','glide'].includes(p.skill))this.fx.burst(p.x,p.y+.45,p.z,p.skill==='rush'?0xff9868:p.skill==='feed'?0xffdb6e:0xa2eaff,16,4);
         if(p.skill==='gate'){
           const g=p.gates[1-p.nextGate];
           this.fx.trail(new V(p.x,p.y+1.47,p.z),new V(g.x,g.y+1.25,g.z),p.nextGate?0x35cfff:0xff9432,true);
@@ -346,11 +351,13 @@ export class Arena {
     const wasGround=p.ground;
     const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet&&!(p.buffer&&p.vy<0&&p.y-floor<2);
     p.fuel??=100;
+    const glide=p.skill==='glide'&&p.active;
     if(thrust&&p.fuel>0){
-      p.fuel=max(0,p.fuel-dt*54);
+      p.fuel=max(0,p.fuel-dt*(glide?27:54));
       if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
     p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
+    if(glide)p.vy=max(-2,p.vy);
     const ceiling=this.nav.headroom(p,radius);
     p.y+=dt*p.vy;if(p.y>ceiling){p.y=ceiling;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
@@ -393,12 +400,12 @@ export class Arena {
       this.sound.play('reload');
     }else if((input.pressed||input.fire||input.padFire||key('KeyF'))&& !p.shoot && !p.swap){
       if(p.slot!==10&&!(this.progress?.dev&&this.practice?.ammo))p.ammo[p.slot]--;
-      p.shoot=gun.interval;
+      p.shoot=cadence(p,performance.now()/1000);
       p.recoil=1;
       reveal(p);
       this.fire(gun,input.touch||key('KeyF'));
       if(p.slot===11&&!this.noJet)kick(p);
-      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash','kickback'][p.slot]);
+      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash','kickback','fire','storm','blast','click','kickback'][p.slot]);
     }
     input.pressed=input.reload=false;
   }
@@ -458,7 +465,7 @@ export class Arena {
         trace();
       }
       const end=ray.at(dist,new V());
-      if(target)this.damage(target,boosted(target,power),slot);
+      if(target)this.damage(target,boosted(target,slot===13&&dist>=20?power+40:power),slot);
       if((slot===2||slot===4)&&dist<78){
         const ice=slot===4, reach=ice?3.35:4.3;
         const center=end.clone().addScaledVector(dir,-.055);

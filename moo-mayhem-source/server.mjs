@@ -12,7 +12,7 @@ import {remember,atShot} from './src/hitscan.js';
 import {fieldPlan} from './src/fields.js';
 import {canSet,defaultTimes} from './src/roomRules.js';
 import {arenaStage,maxRange,validKit,duelHit,coopHit,blocked} from './src/duel.js';
-import {weapons} from './src/arsenal.js';
+import {weapons,cadence} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
  if(!['/','/index.html'].includes(req.url.split('?')[0])){res.writeHead(404);return res.end()}
@@ -96,10 +96,10 @@ function shoot(r,p,time){
  const now=performance.now()/1000;
  if(p.shot>now+.025||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
  reveal(p);
- const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+gun.interval;
+ const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+cadence(p,now);
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
  const slope=Math.tan(p.pitch);
- if(r.nav.field&&p.slot!==10)p.ping={time:r.time,x:p.x,z:p.z};
+ if(r.nav.field&&p.slot!==15&&p.slot!==10)p.ping={time:r.time,x:p.x,z:p.z};
  const limit=r.coop?(gun.range||80):maxRange(p.slot,r.nav.field)/Math.hypot(1,slope);
  const struck=new Set();
  function segment(origin,travel,allowGate){

@@ -1,3 +1,11 @@
+## 1.10.0 • Harvest arsenal
+
+- Added Corn Crank, Silo Driver and Briar Broom mains plus Pea Whisper and Bull Bell secondaries. Each has a voxel model, matching loadout portrait and a dedicated optic.
+- Added Bull Rush for midair turns, Barn Owl for extended flight and Feed Bag for instant resupply.
+- Pick Harvester, Lookout or Stampede in Loadout to swap a full kit. Campaign and online selections remain independent.
+- Added five campaign KO perks. All new gear is available immediately at base power online.
+- Extended automated tests for armory presets, ability physics, cooldowns, weapon balance and synchronized multiplayer damage.
+
 ## 1.9.0 • Rooftop routes
 
 - Added three XL arenas to Free for All, Team Battle and offline Test Run. Hosts can switch to any of them from the lobby.

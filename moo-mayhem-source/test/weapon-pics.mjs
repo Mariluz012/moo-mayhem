@@ -9,7 +9,7 @@ const root = new URL('../',import.meta.url);
 const entry = `
 import * as T from 'three';
 import {weapons,blaster,honeycomb,stormCoil,frostbite,fieldGun} from './src/arsenal.js';
-const guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10,11].map(fieldGun)];
+const guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...weapons.slice(5).map((_,i)=>fieldGun(i+5))];
 const player={recoil:0,loading:0,ammo:weapons.map(w=>w.max)};
 const renderer=new T.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});
 renderer.setSize(240,180);
@@ -82,7 +82,7 @@ try{
   const page=await browser.newPage();
   page.on('pageerror',e=>console.error(e));
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  for(let i=Number(process.env.FIRST_GUN)||0;i<12;i++){
+  for(let i=Number(process.env.FIRST_GUN)||0;i<17;i++){
     const url=await page.evaluate(index=>window.thumbnail(index),i);
     const data=Buffer.from(url.split(',')[1],'base64');
     assert.equal(data.readUInt32BE(16),240);

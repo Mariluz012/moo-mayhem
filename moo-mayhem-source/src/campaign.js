@@ -145,6 +145,11 @@ export const fieldPerks={
  8:[8,'KOs restore 25 jet fuel'],
  9:[2,'KOs charge Power Moo by 2s'],
  10:[4,'KOs heal 12 HP'],
+ 12:[7,'KOs return 8 kernels'],
+ 13:[14,'KOs recharge ability by 3s'],
+ 14:[9,'KOs heal 6 HP'],
+ 15:[3,'KOs restore 20 fuel'],
+ 16:[11,'KOs reload one shell'],
  11:[5,'KOs recharge ability by 2s']
 };
 export function fieldBonus(progress,slot,hero){
@@ -156,6 +161,11 @@ export function fieldBonus(progress,slot,hero){
   case 7:hero.dash=0;break;
   case 8:hero.fuel=Math.min(100,(hero.fuel??100)+25);break;
   case 9:hero.moo=Math.max(0,hero.moo-2);break;
+  case 12:hero.ammo[12]=Math.min(42,hero.ammo[12]+8);break;
+  case 13:hero.cd=Math.max(0,hero.cd-3);break;
+  case 14:hero.hp=Math.min(100,hero.hp+6);break;
+  case 15:hero.fuel=Math.min(100,hero.fuel+20);break;
+  case 16:hero.ammo[16]=Math.min(3,hero.ammo[16]+1);break;
   case 11:hero.cd=Math.max(0,(hero.cd||0)-2);break;
   case 10:hero.hp=Math.min(100,hero.hp+12);break;
  }

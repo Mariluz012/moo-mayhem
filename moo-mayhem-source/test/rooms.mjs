@@ -67,3 +67,28 @@ for(let mode=0;mode<6;mode++){
   console.log('Mode',mode,sockets.length,'clients passed');
  }finally{sockets.forEach(s=>s.disconnect())}
 }
+// Both peers see the selected tactics and the same long-range hit.
+{
+ const a=io(url),b=io(url);
+ try{
+  await Promise.all([a,b].map(s=>wait(s,'connect')));
+  const room=wait(a,'room');
+  a.emit('join',{mode:2,stage:25,name:'Lookout',kit:[13,15],skill:'glide',create:true});
+  const {code}=await room,full=wait(a,'room',r=>r.players.length===2);
+  b.emit('join',{name:'Harvester',kit:[12,16],skill:'feed',code});
+  await full;
+  const ready=wait(a,'room',r=>r.players.every(p=>p.ready));
+  a.emit('ready');b.emit('ready');await ready;
+  const start=wait(a,'state',r=>r.time>2.1);
+  a.emit('start');
+  const [p,q]=(await start).players;
+  assert.deepEqual(p.kit,[13,15]);assert.deepEqual(q.kit,[12,16]);
+  const hit=wait(b,'state',r=>r.players[1].hp<100&&r.players[1].cd>0);
+  b.emit('move',{...q,skillPress:true});
+  a.emit('move',{...p,skillPress:true,yaw:0,pitch:Math.atan(-.46/36),fire:true});
+  const result=await hit;
+  assert.equal(result.players[1].hp,50);
+  assert.ok(result.players[0].active>0);
+  console.log('Harvest kits and 36 m Silo body shot passed');
+ }finally{a.disconnect();b.disconnect()}
+}

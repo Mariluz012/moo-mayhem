@@ -25,9 +25,14 @@ export function setupKit(progress){
   'Hold aim for 2× zoom and chain precise hits.',
   'Finish a wounded rival while your main gun is empty.',
   'Dash into reach and swing. No ammo required.',
-  'A double-barrel secondary. Shoot down to launch upward or behind you for speed.'
+  'A double-barrel secondary. Shoot down to launch upward or behind you for speed.',
+  'Hold fire to spin up from 7 to 15 shots per second. Keep firing to stay hot.',
+  'Hits harder at 20 m or more. Two distant body hits drop a rival.',
+  'Sweep doorways with five thorns per shell. Keep moving between shots.',
+  'Suppressed shots leave no firing ping on XL radar. Flank and finish.',
+  'Three heavy shots. Land a headshot and finish with a body hit.'
  ];
- const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee','Double barrel'];
+ const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee','Double barrel','Flywheel','Long range','Scattergun','Suppressed','Hand cannon'];
  const tint=i=>'#'+weapons[i].color.toString(16).padStart(6,'0');
  const picture=i=>'<i class="gunArt" data-art="'+i+'"></i>';
  let online=false;
@@ -113,6 +118,21 @@ export function setupKit(progress){
    $('tactics').append(b);
   }
   $('kit').scrollTop=0;
+  const presets=$('presets');
+  presets.replaceChildren();
+  for(const [title,main,back,skill] of [['Harvester',12,16,'feed'],['Lookout',13,15,'glide'],['Stampede',14,11,'rush']]){
+   const button=document.createElement('button');
+   button.textContent=title;
+   button.title=[weapons[main].name,weapons[back].name,tactic(skill).name].join(' + ');
+   button.onclick=()=>{
+    pair[0]=main;pair[1]=back;
+    if(online)data.net=pair;
+    else{data.special=main;data.back=back}
+    data[online?'netSkill':'skill']=skill;
+    save();paint();preview(main);
+   };
+   presets.append(button);
+  }
   paint();preview(pair[0]);
  }
  return {solo,net,summary,ability:n=>ability(n).id,online:()=>online,open:draw,equip(slot){data.special=slot;save();summary()}};

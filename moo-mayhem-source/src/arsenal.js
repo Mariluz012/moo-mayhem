@@ -13,7 +13,12 @@ export const weapons = [
   {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or four body hits in PvP.'},
   {name:'Trail pistol',max:9,interval:.235,reload:1.05,pellets:1,damage:34,color:0x68c5ff},
   {name:'Haymaker axe',max:1,interval:.36,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85},
-  {name:'Kickback',max:2,interval:.34,reload:1.64,pellets:9,damage:13,color:0xffbe56,range:10}
+  {name:'Kickback',max:2,interval:.34,reload:1.64,pellets:9,damage:13,color:0xffbe56,range:10},
+  {name:'Corn Crank',max:42,interval:.14,reload:2.35,pellets:1,damage:16,color:0xffdd47,range:36},
+  {name:'Silo Driver',max:5,interval:.5,reload:1.8,pellets:1,damage:84,color:0x77eeff},
+  {name:'Briar Broom',max:8,interval:.28,reload:1.95,pellets:5,damage:10,color:0xf77abc,range:19},
+  {name:'Pea Whisper',max:14,interval:.15,reload:1.2,pellets:1,damage:22,color:0x94fa67,range:22},
+  {name:'Bull Bell',max:3,interval:.48,reload:1.6,pellets:1,damage:72,color:0xff9856,range:33}
 ];
 
 // Assemble a colored voxel model in a single draw call.
@@ -350,6 +355,13 @@ function blaster(index) {
   return gun;
 }
 
+// Release the trigger for a moment and the flywheel winds down.
+export function cadence(p,now){
+  if(p.slot!==12){p.crank=0;return weapons[p.slot].interval}
+  p.crank=now-(p.lastKernel??-1)<.32?Math.min(6,(p.crank||0)+1):0;
+  p.lastKernel=now;
+  return weapons[12].interval-.012*p.crank;
+}
 function fieldGun(i){
  const c=weapons[i].color;
  return model(b=>{
@@ -372,6 +384,42 @@ function fieldGun(i){
    }
    b(0,8,-27,2,3,3,c);return;
   }
+  if(i>=12){
+   const wood=0x86442f, brass=0xffca62;
+   b(0,0,2,13,13,24,black);b(0,1,2,14,8,21,c);
+   b(0,-6,6,11,6,14,wood);b(0,7,0,9,2,16,barrel);
+   for(const s of [-1,1]){
+    b(s*4,9,6,2,4,3,black);b(s*4,11,6,2,1,3,c);
+    for(let j=0;j<3;j++)b(s*7.2,1,6-j*4,1,5,2,barrel);
+   }
+   if(i===12){
+    for(const x of [-4,4])for(const y of [-3,4])b(x,y,-25,6,6,39,barrel);
+    for(const z of [-37,-17])b(0,0,z,17,17,4,0x408957);
+    for(let j=0;j<6;j++)for(let k=-1;k<=1;k++)b(k*5,7,-12-j*4,4,3,3,k?c:brass);
+    b(-12,-3,0,10,19,18,0x397149);b(-17,-3,0,2,13,12,c);
+   }else if(i===13){
+    b(0,0,-31,7,8,51,grey);b(0,0,-53,10,10,8,black);
+    for(let j=0;j<6;j++)b(0,0,-17-j*5,10,11,2,c);
+    b(0,10,-3,4,6,15,black);b(0,14,-3,10,9,25,barrel);b(0,14,10,7,6,2,c);
+    b(0,-4,-14,13,6,25,wood);
+   }else if(i===14){
+    for(let k=-1;k<=1;k++){
+     b(k*6,1,-21,5,8,31,barrel);b(k*6,1,-34,6,9,3,c);
+     for(let j=0;j<3;j++)b(k*6,6,-16-j*6,3,4+j,3,0x68ba81);
+    }
+    b(0,-5,-19,19,5,17,wood);
+   }else if(i===15){
+    b(0,1,-16,5,6,20,silver);b(0,1,-24,8,9,15,0x234e40);
+    for(let j=0;j<4;j++)b(0,1,-18-j*4,9,10,1,c);
+    for(let j=0;j<3;j++)b(0,10,-1-j*6,5,5,5,c);
+   }else{
+    b(0,1,-15,8,9,15,grey);
+    for(let j=0;j<4;j++)b(0,1,-20-j*3,10+j*2,10+j*2,3,j===3?brass:wood);
+    b(0,11,-27,2,5,3,c);
+    for(const s of [-1,1])b(8*s,0,-2,4,12,12,brass);
+   }
+   return;
+  }
   const len=[60,34,44,50,23][i-5];
   b(0,0,0,12,11,23,black);b(0,3,0,13,6,21,c);
   b(0,7,6,4,3,6,grey);
@@ -391,7 +439,7 @@ export function makeHands() {
   const sun=new T.DirectionalLight(0xfff6da,2.16);
   sun.position.set(-2,4,1.4);
   scene.add(sun,new T.HemisphereLight(0xf8f9ff,0xffd0ac,2.18));
-  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10,11].map(fieldGun)];
+  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...weapons.slice(5).map((_,i)=>fieldGun(i+5))];
   for(const gun of guns)gun.scale.setScalar(.008);
   const pulse=new T.PointLight(0x86eaff,0,.74,1.2);
   pulse.position.set(-.17,.084,-.34);
@@ -400,7 +448,7 @@ export function makeHands() {
   const flash=new T.Mesh(new T.BoxGeometry(.084,.084,.12),new T.MeshBasicMaterial({color:0xeeffff}));
   pivot.add(flash);
   const whiteLight=new T.Color(0xffffff);
-  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16,-.285],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12,.18];
+  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16,-.285,-.37,-.48,-.31,-.27,-.26],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12,.18,.044,.108,.078,.042,.133];
 
   function draw(renderer,player,clock,aspect) {
     const f=Math.min(1,Math.max(.55,aspect/1.55));

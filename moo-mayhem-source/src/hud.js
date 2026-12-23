@@ -109,7 +109,7 @@ export class Hud {
     const countText=String(p.active?Math.ceil(p.active):p.cd?Math.ceil(p.cd):p.skill==='gate'?(p.nextGate?'B':'A'):'');
     if(button.dataset.time!==countText)button.dataset.time=countText;
     if(p.skill==='cloak'&&p.active)set('prompt','Invisible · '+p.active.toFixed(1)+'s');
-    set('gun',gun.name);
+    set('gun',gun.name+(p.slot===12&&performance.now()/1000-p.lastKernel<.32?'  '+Math.round(100*p.crank/6)+'%':''));
     $('gun').classList.toggle('mastered',!!game.progress?.mastered(p.slot));
     const gunColor='#'+gun.color.toString(16).padStart(6,'0');
     $('ammo').style.color=gunColor;

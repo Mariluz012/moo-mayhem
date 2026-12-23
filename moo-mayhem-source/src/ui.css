@@ -571,3 +571,37 @@ body.touch #kit footer span{display:none}
 body.touch #zoom{font-size:1em}
 body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid white;border-radius:50%}
 @media(orientation:portrait){#velocity{bottom:5.4em}body.touch #velocity{font-size:.9em;bottom:6em}}
+
+/* Test run route selection and the extra-large arena picker */
+#trialArena{font:inherit;font-size:1.37em;align-self:stretch;background:#101931;color:#a4ffec;border:.1em solid #50649a;border-radius:.32em;padding:.25em .52em;max-width:38%;min-width:0;touch-action:auto}
+#kit footer:has(#trialArena:not([hidden])) span{display:none}
+#online #xlPicker{gap:.36em}
+#online #xlPicker button{display:flex;flex-direction:column;align-items:center;gap:.16em;padding:.42em .16em;background:#14203b;border:2px solid #354767;box-shadow:none;line-height:1;font-size:.87em}
+#xlPicker canvas{width:3.75em;height:3.75em;border-radius:.17em}
+#xlPicker b{font-weight:400}
+#xlPicker small{color:var(--tint)}
+#online #xlPicker button:is([aria-pressed=true],:hover){border-color:var(--tint);background:#253857}
+#radar{position:absolute;top:7.5em;right:var(--pad);width:min(18vw,21vh,12em);aspect-ratio:1;border:2px solid #a7e5fa9c;border-radius:.5em;box-shadow:0 .16em .6em #08112970;opacity:.92}
+#velocity #combo{background:#102c36ed;color:#82ffcf}
+@media(max-aspect-ratio:1/1){
+ #trialArena{grid-column:1/-1;max-width:100%;font-size:1.3em}
+ #radar{width:23vw;right:1em}
+}
+@media(max-height:500px){
+ #online #xlPicker canvas{display:none}
+ #radar{width:min(14vw,18vh);top:7.2em}
+}
+@media(min-aspect-ratio:6/5){
+ #online:has(#browse:not([hidden]) #xlPicker:not([hidden])){width:42em;font-size:min(2.1vh,2.1vw,19px);gap:.45em}
+ #online #xlPicker button{display:grid;grid-template-columns:auto 1fr;gap:.1em .24em;padding:.3em}
+ #online #xlPicker canvas{grid-column:1;grid-row:1/3;width:2.9em;height:2.9em}
+ #online #xlPicker b{align-self:end}
+ #online #xlPicker small{align-self:start}
+}
+#hostRules{display:flex;flex-wrap:wrap;gap:.45em;min-width:0;margin:0;padding:.45em .55em .55em;border:1px solid #6083af;background:#162341;border-radius:.35em;text-align:left;font-size:.92em}
+#hostRules legend{padding:0 .3em;color:#82fbdc}
+#hostRules label{flex:1;min-width:0;color:#bbd7ff}
+#hostRules label:first-of-type{flex:2.35}
+#hostRules small{width:100%;color:#a3bcdd;font-size:.86em}
+#online #hostRules select{display:block;margin-top:.2em;padding:.28em}
+#online:has(#lobby:not([hidden])){width:min(95vw,38em);gap:.42em;font-size:min(2.14vh,2.72vw,19px)}

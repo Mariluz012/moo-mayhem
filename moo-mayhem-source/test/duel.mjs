@@ -17,11 +17,12 @@ assert.equal(duelHit(5,p,t,cover),undefined);
 assert.ok(duelHit(5,{...p,y:5,pitch:Math.atan(-5/12)},t,cover));
 const layouts=new Set();
 for(const i of maps.keys()){
- const nav=new Navigation(makePasture(new Scene(),arenaStage(i),i).obstacles);
+ const map=makePasture(new Scene(),arenaStage(i),i);
+ const nav=new Navigation(map.obstacles,map.field);
  layouts.add(JSON.stringify(nav.boxes));
- for(const [x,z] of [[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]])assert.equal(nav.floor({x,z},.4),0);
+ for(const [x,z] of map.field?.spawns??[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]])assert.equal(nav.floor({x,z},.4),0);
 }
-assert.equal(layouts.size,7);
+assert.equal(layouts.size,10);
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1080,height:680}});
@@ -65,5 +66,5 @@ try{
  await page.keyboard.press('q');await gun('Fencepost sniper');
  assert.equal(await page.isVisible('#reticle'),false);
  assert.deepEqual(errors,[]);
- console.log('Seven maps, headshots, aerial cover, loadout persistence, jet and swap passed');
+ console.log('Ten maps, headshots, aerial cover, loadout persistence, jet and swap passed');
 }finally{await browser.close()}

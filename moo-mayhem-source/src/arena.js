@@ -1,5 +1,5 @@
 import {Course} from './circuit.js';
-import {gateRay,fresh,activate,cool,steer,reveal,kick,wallJump,crossing,warp} from './motion.js';
+import {gateRay,fresh,activate,cool,steer,reveal,kick,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
 import {fieldBonus} from './campaign.js';
 import {capture,flagSite} from './siege.js';
@@ -63,11 +63,11 @@ export class Arena {
     this.soft=info && /swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
     renderer.autoClear=false;
     this.scale=this.soft?.67:1;
-    this.cam=new T.PerspectiveCamera(65,1,.055,195);
+    this.cam=new T.PerspectiveCamera(65,1,.055,540);
     this.scene=new T.Scene();
     const scene=this.scene;
     scene.fog=new T.Fog(0xc4ecff,29,95);
-    this.sky=sky(scene);
+    this.sky=sky(scene);this.sky.scale.setScalar(3.4);
     const sun=new T.DirectionalLight(0xfff1dc,2.05);
     sun.position.set(25,38,18);
     scene.add(sun,new T.HemisphereLight(0xfffaff,0xffd6c1,2));
@@ -85,7 +85,11 @@ export class Arena {
     sun.color.setHex([0xfff1dc,0xffc786,0xff9785,0xc6edff,0xb0a3ff,0xffb470][this.region]);
     scene.fog.color.setHex([0xc4ecff,0xffdeb7,0xffbac2,0xd8ffff,0x867ab0,0xc65938][this.region]);
     this.pasture=makePasture(scene,stage,arenaId);
-    this.nav=new Navigation(this.pasture.obstacles);
+    this.nav=new Navigation(this.pasture.obstacles,this.pasture.field);
+    if(this.nav.field){
+      scene.fog.near=58;scene.fog.far=this.nav.edge*2.28;
+      sun.castShadow=false;
+    }
     this.blocks=this.pasture.obstacles.map(({x,z,w,d,h})=>new T.Box3(new V(x-w/2,0,z-d/2),new V(x+w/2,h,z+d/2)));
     this.fx=new Effects(scene);
     this.hands=makeHands();this.motionView=new MotionView(scene);
@@ -149,9 +153,9 @@ export class Arena {
       dash:0,dashing:0,dashCooldown:5-this.ranks[8]*.5,
       ammo:weapons.map(w=>w.max),reload:0,loading:0,step:0,running:0,swap:0,recoil:0,moo:0,mooing:0,shoot:0};
     if(trial){
-      this.stashes.clear();this.pending=[];this.guardUnlocked=this.beaconEnabled=false;this.hero.z=18;
-      this.mutator='';this.course=new Course(this.scene,this.hero.skill,this.progress?.dev);
-      this.ui.announce('Rocket Ranch • Chase the rings',2);
+      this.stashes.clear();this.pending=[];this.guardUnlocked=this.beaconEnabled=false;this.hero.z=this.nav.field?.spawns[0][1]??18;
+      this.mutator='';this.course=new Course(this.scene,this.hero.skill,this.progress?.dev,this.nav.field);
+      this.ui.announce(this.course.name+' • Chase the rings',2);
     }else this.nextWave();
     this.view();
     this.draw(0);
@@ -254,6 +258,11 @@ export class Arena {
     cam.position.set(p.x,p.y+1.72+bob,p.z);
     cam.rotation.set(this.dueling||this.steady?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,this.steady?0:sin(this.time*43)*this.hurt*.014+(p.lean||0),'YXZ');
     this.sky.position.copy(cam.position);
+    if(this.scene.fog){
+      const lift=max(0,p.y-10);
+      this.scene.fog.near=(this.nav.field?58:29)+lift;
+      this.scene.fog.far=(this.nav.field?this.nav.edge*2.28:95)+lift*1.12;
+    }
     cam.updateMatrixWorld();
   }
   controls(dt,input){
@@ -265,12 +274,16 @@ export class Arena {
     const aim=input.aim||input.padAim||key('KeyC');
     const zoom=p.zoom=aim?optics[p.slot][1]:1;
     if(this.cam.isPerspectiveCamera&&this.aspect){
-      const fov=((options?.fov??65)+(this.aspect<1?13:0))/zoom;
+      // Ease the peripheral view open at speed. Keep ADS magnification
+      // and the reduced-motion setting independent of velocity.
+      const widen=clamp((hypot(p.vx,p.vz)-12)*.23,0,6);
+      p.speedFov=(p.speedFov||0)*Math.exp(-dt*7)+widen*(1-Math.exp(-dt*7));
+      const fov=((options?.fov??65)+(this.aspect<1?13:0)+(aim||this.steady?0:Math.round(p.speedFov*10)/10))/zoom;
       if(this.cam.fov!==fov){this.cam.fov=fov;this.cam.updateProjectionMatrix()}
     }
     const gain=aim?(options?.ads??100)/100:1;
     p.yaw+=gain*(input.dx/zoom+dt*2.43*(key('ArrowRight')-key('ArrowLeft')));
-    p.pitch=clamp(p.pitch+gain*(options?.invert?-1:1)*(-input.dy/zoom+dt*1.42*(key('ArrowUp')-key('ArrowDown'))),-1.2,1.12);
+    p.pitch=clamp(p.pitch+gain*(options?.invert?-1:1)*(-input.dy/zoom+dt*1.42*(key('ArrowUp')-key('ArrowDown'))),-1.52,1.52);
     input.dx=input.dy=0;
     let x=key('KeyD')-key('KeyA')+moveX+(input.padX||0), z=key('KeyW')-key('KeyS')-moveY-(input.padY||0);
     p.shield=max(0,p.shield-dt);p.chill=max(0,p.chill-dt);
@@ -293,17 +306,12 @@ export class Arena {
     input.skill=false;
     p.running+=(min(1,len)-p.running)*(1-Math.exp(-13*dt));
     p.step+=dt*p.running*9.8;
-    if(input.jump&&p.wall){
-      wallJump(p);this.sound.play('jump');
-    }else if(input.jump&&p.ground){
-      p.vy=9.18;p.ground=false;this.sound.play('jump');
-    }
+    if(jump(p,input.jump,dt))this.sound.play('jump');
     input.jump=false;
     p.dash=max(0,p.dash-dt);
     if(input.dash&&!p.dash){
       const heading=p.yaw+(len>.15?Math.atan2(x,z):0);
-      p.dashX=sin(heading);p.dashZ=-cos(heading);
-      p.dash=p.dashCooldown;p.dashing=.21;p.chill=0;
+      beginDash(p,heading,len>.15);
       this.grace=max(this.grace,.29);
       this.sound.play('dash');
       this.fx.burst(p.x,p.y+.45,p.z,0x6beaff,12,3);
@@ -325,12 +333,7 @@ export class Arena {
       input.guard=false;
     }
     if(p.dashing>0){
-      const travel=24*min(p.dashing,dt);
-      p.dashing=max(0,p.dashing-dt);
-      this.nav.slide(p,p.dashX*travel,p.dashZ*travel,radius);
-      if(!p.ground){
-        p.vx=p.dashX*19;p.vz=p.dashZ*19;p.carry=.7;
-      }
+      dashStep(p,this.nav,dt);
       if(this.ranks[9])for(const e of this.enemies){
         if(distance(e,p)>1.85||this.dashHits.has(e)||!this.nav.clear(p,e,.02))continue;
         this.dashHits.add(e);
@@ -340,17 +343,22 @@ export class Arena {
     const roll=p.wall?.085*(p.wall.nx*cos(p.yaw)+p.wall.nz*sin(p.yaw)):0;
     p.lean=(p.lean||0)+(roll-(p.lean||0))*(1-Math.exp(-11*dt));
     const floor=this.nav.floor(p,radius);
-    const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet;
+    const wasGround=p.ground;
+    const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet&&!(p.buffer&&p.vy<0&&p.y-floor<2);
     p.fuel??=100;
     if(thrust&&p.fuel>0){
       p.fuel=max(0,p.fuel-dt*54);
       if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
     p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
-    p.y+=dt*p.vy;if(p.y>8){p.y=8;p.vy=min(0,p.vy)}
+    p.y+=dt*p.vy;if(p.y>this.nav.ceiling){p.y=this.nav.ceiling;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
     if(p.ground){p.y=floor;p.vy=0}
-    if(prev){const w=crossing(prev,p,p.gates);if(w)this.travel(w)}
+    landing(p,wasGround,key('ShiftLeft')||input.slide||input.padSlide);
+    if(launch(p,this.nav.field)){
+      this.sound.play('dash');this.fx.burst(p.x,p.y+.24,p.z,0x66ffed,12,4);
+    }
+    if(prev){const w=crossing(prev,p,p.gates,this.nav.ceiling);if(w)this.travel(w)}
     p.recoil*=Math.exp(-dt*17);
     p.mooing=max(0,p.mooing-dt*2.9);
     p.swap=max(0,p.swap-dt*5.8);
@@ -535,8 +543,7 @@ export class Arena {
     this.sound.play('pop');
     this.score+=e.points;
     this.ui.points(e.x,e.z,e.points,this.cam);
-    this.fx.burst(e.x,1,e.z,0xffcb32,20,4.6);
-    this.fx.burst(e.x,.85,e.z,0x4795fb,10,3.4);
+    this.fx.knockout(e.x,1,e.z,e.type==='boss');
     if(this.kills%3===0||this.hero.hp<40&&Math.random()<.4){
       this.drop(true,e.x,.64,e.z);
     }

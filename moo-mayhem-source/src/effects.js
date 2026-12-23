@@ -46,6 +46,13 @@ export class Effects {
       scene.add(mesh);
       return mesh;
     });
+    this.rings=Array.from({length:5},()=>{
+      const ring=new T.Mesh(new T.RingGeometry(.90,1,12),new T.MeshBasicMaterial({
+        transparent:true,side:T.DoubleSide,depthWrite:false
+      }));
+      ring.rotation.x=-Math.PI/2;scene.add(ring);
+      return ring;
+    });
     this.reset();
   }
   reset(){
@@ -54,6 +61,7 @@ export class Effects {
     this.pool.count=0;
     this.ring.visible=false;
     this.ripple=0;
+    this.rings.forEach(m=>m.visible=false);
     this.splashes.forEach(mesh=>mesh.visible=false);
   }
   splash(center,radius,color){
@@ -80,6 +88,14 @@ export class Effects {
     this.ripple=.46;
     this.burst(p.x,p.y+.65,p.z,0xffd222,30,8);
   }
+  knockout(x,y,z,head=false){
+    const color=head?0xffdc42:0x60ffef;
+    const ring=this.rings.find(m=>!m.visible)||this.rings.reduce((a,b)=>a.userData.age>b.userData.age?a:b);
+    ring.visible=true;ring.position.set(x,y-.5,z);ring.userData.age=0;
+    ring.material.color.setHex(color);
+    this.burst(x,y,z,color,20,4.6);
+    this.burst(x,y,z,head?0xff793f:0x9678ff,12,3.4);
+  }
   burst(x,y,z,color,count=10,strength=3.8){
     for(let i=0;i<count;i++){
       const vx=(2*Math.random()-1)*strength, vy=Math.random()*strength*1.9, vz=(2*Math.random()-1)*strength;
@@ -93,6 +109,12 @@ export class Effects {
     this.traces.push({from,to,length,color,wide,life:.093});
   }
   update(dt){
+    for(const ring of this.rings)if(ring.visible){
+      const t=Math.min(1,(ring.userData.age+=dt)/.52);
+      ring.visible=t<1;ring.scale.setScalar(.32+2.4*(1-(1-t)**3));
+      ring.material.opacity=(1-t)**1.5;
+      ring.position.y+=dt*2.4;ring.rotation.z+=dt*3;
+    }
     for(const mesh of this.splashes)if(mesh.visible){
       const t=(mesh.userData.age+=dt)/.34;
       mesh.visible=t<1;
@@ -102,6 +124,7 @@ export class Effects {
     let count=0;
     const m=this.temp, pool=this.pool;
     const emit=color=>{
+      if(count>=pool.instanceMatrix.count)return;
       m.updateMatrix();
       pool.setMatrixAt(count,m.matrix);
       pool.setColorAt(count++,this.color.setHex(color));

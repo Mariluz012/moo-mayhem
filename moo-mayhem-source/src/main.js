@@ -9,6 +9,7 @@ import {renderShop} from './shop.js';
 import {exportSave,readSave,MAX_SAVE_BYTES} from './backups.js';
 import {Sound} from './sound.js';
 import {Arena} from './arena.js';
+import {maps,arenaStage} from './duel.js';
 import {Hud} from './hud.js';
 
 const $=id=>document.getElementById(id);
@@ -59,7 +60,7 @@ function updateSound(){
 function resetInput(){
   input.keys.clear();
   fingers.clear();
-  Object.assign(input,{skill:false,jet:false,aim:false,moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
+  Object.assign(input,{skill:false,jet:false,slide:false,aim:false,moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
   knob.style.transform='';
 }
 function setState(next,dialog=null){
@@ -105,7 +106,8 @@ function start(bossOnly=false,rush=false,trial=false){
     try{
       const renderer=arena?.renderer;
       if(arena&&(arena.stage!==stage||arena.course||trial)){arena.dispose(true);arena=null}
-      arena??=new Arena(canvas,sound,ui,trial?17:stage,progress,renderer,trial?6:-1);
+      const track=trial?+$('trialArena').value:-1;
+      arena??=new Arena(canvas,sound,ui,trial?arenaStage(track):stage,progress,renderer,track);
       if(DEV)arena.practice=practice;
       arena.skill=gear.ability(false);arena.kit=gear.solo();arena.start(bossOnly,rush,trial);
       resetInput();
@@ -127,7 +129,7 @@ function pause(){
   $('summary').textContent=regions[arena.region]+' • '+(arena.rush?'Boss Rush':'Stage '+stage)+' • Wave '+arena.wave+' of '+arena.waveCount;
   $('editRun').hidden=!arena.course;
   $('pauseHome').textContent=net.playing?'Leave match':'Main menu';
-  if(arena.course)$('summary').textContent='Rocket Ranch · Test run';
+  if(arena.course)$('summary').textContent=arena.course.name+' · Test run';
   if(net.playing)$('summary').textContent='Multiplayer • Match continues';
   setState('paused','pause');
 }
@@ -435,7 +437,7 @@ window.addEventListener('pointerdown',ev=>{
   const key=stick.contains(ev.target)?'stick':id;
   if(key==='zoom')input.aim=options.toggle?!input.aim:true;
   if(key==='jump')input.jet=input.jump=true;
-  if(key==='dash')input.dash=true;
+  if(key==='dash')input.dash=input.slide=true;
   if(key==='skill')input.skill=true;
   if(key==='beacon')input.beacon=true;
   if(key==='guard')input.guard=true;
@@ -460,6 +462,7 @@ function release(ev){
   const f=fingers.get(ev.pointerId);
   if((ev.pointerType==='mouse'&&ev.button===0)||f?.key==='shoot')input.fire=false;
   if(f?.key==='jump')input.jet=false;
+  if(f?.key==='dash')input.slide=false;
   if(!options.toggle&&(ev.button===2||f?.key==='zoom'))input.aim=false;
   if(f?.key==='stick'){knob.style.transform='';input.moveX=input.moveY=0}
   fingers.delete(ev.pointerId);
@@ -472,6 +475,7 @@ let netRenderer;
 const gear=setupKit(progress);
 bind('loadout',()=>{gear.open();setState('menu','kit')});
 bind('kitDone',back);
+for(let i=6;i<maps.length;i++)$('trialArena').add(new Option((i>6?'XL · ':'')+maps[i],i));
 bind('tryKit',()=>start(false,false,true));
 bind('editRun',()=>{gear.open();setState('menu','kit')});
 bind('soloKit',()=>{gear.open();setState('over','kit')});

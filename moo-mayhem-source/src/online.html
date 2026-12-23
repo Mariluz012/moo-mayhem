@@ -5,6 +5,7 @@
  <div id="browse">
   <div><input id="nick" maxlength="14" placeholder="Your name" aria-label="Name"><button id="styleNet">Skins</button></div>
   <div><select id="mode" aria-label="Mode"><option>Campaign</option><option>Boss Rush</option><option>Free for All</option><option>Team Battle</option><option>Hide and Seek</option><option>Flag Siege</option></select><select id="map" aria-label="Stage"></select></div>
+  <div id="xlPicker" aria-label="Extra large arenas" hidden></div>
   <div id="netKit"></div><p id="rules"></p>
   <div><select id="visibility" aria-label="Room visibility"><option>Private</option><option>Public</option></select><button id="create">Create room</button></div>
   <div><input id="code" maxlength="6" placeholder="Room code" aria-label="Room code"><button id="join">Join room</button></div>
@@ -12,7 +13,13 @@
  </div>
  <div id="lobby" hidden>
   <p id="details"></p><button id="invite">Copy invite link</button>
-  <div id="rosterNet"></div>
+   <fieldset id="hostRules" hidden><legend>Host settings</legend>
+    <label>Map<select id="hostMap"></select></label>
+    <label>Max score<select id="hostScore"></select></label>
+    <label>Time<select id="hostTime"></select></label>
+    <small>Changes apply now. Everyone must ready up again.</small>
+   </fieldset>
+   <div id="rosterNet"></div>
   <div><button id="ready">Ready</button><button id="begin">Start match</button></div>
   <section id="chat"><div id="messages"></div><form id="send"><input id="messageNet" placeholder="Say something…" maxlength="120"><button>Send</button></form></section>
   <button id="leaveRoom">Leave room</button>

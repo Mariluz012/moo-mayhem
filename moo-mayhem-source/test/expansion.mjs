@@ -479,7 +479,7 @@ test('Reel leaves lateral momentum, release coasts, shell impulse stacks and nev
   assert.equal(p.hook,null);assert.ok(Math.abs(entry-p.vz)<.3);
   p.yaw=Math.PI;p.slot=11;keys.pressed=true;
   a.controls(1/hz,keys);
-  assert.equal(p.ammo[11],1);assert.ok(p.vz<entry-4);close(Math.hypot(p.vx,p.vz),32);
+  assert.equal(p.ammo[11],1);assert.ok(p.vz<entry-4);assert.ok(Math.hypot(p.vx,p.vz)>37&&Math.hypot(p.vx,p.vz)<=42.001);
   for(let i=0;i<hz*2;i++)a.controls(1/hz,keys);
   assert.ok(p.z>=-22.62&&Number.isFinite(p.x));
  }
@@ -591,4 +591,86 @@ test('Portal views are exclusive to owners and allies, even when pooled meshes c
  a.hero.gates=gates;view.update(a);
  assert.ok(mat.live.value);assert.equal(view.rings[2].material.uniforms.sealed.value,1);
  view.dispose();
+});
+
+import {fieldPlan} from '../src/fields.js';
+test('Rebound takes a buffered input, a late slide jump keeps speed and a ledge forgives one late press',()=>{
+ for(const hz of [80,120,200]){
+  for(const buffered of [true,false]){
+   const a=arena(),p=a.hero,k=input();
+   Object.assign(p,{y:1,ground:false,vy:-9,vz:-16,flow:1,links:1});
+   k.jump=buffered;k.slide=!buffered;
+   const advance=n=>{for(let j=0;j<Math.round(n*hz);j++)a.controls(1/hz,k)};
+   advance(.14);
+   if(!buffered){
+    advance(.36);assert.ok(p.skid&&!p.hop);
+    k.jump=true;advance(.03);
+   }
+   assert.equal(p.links,2);assert.ok(p.vy>7);
+   assert.equal(p.lastLink,buffered?'Rebound':'Slide jump');
+   assert.ok(-p.vz>(buffered?18:16));
+  }
+  const a=arena(),p=a.hero;
+  Object.assign(p,{y:2,ground:true});a.controls(1/hz,input());
+  a.controls(1/hz,{...input(),jump:true});assert.ok(p.vy>8);
+  const v=p.vy;a.controls(1/hz,{...input(),jump:true});assert.ok(p.vy<v);
+ }
+});
+test('A fast bank, inline dash and recoil keep the chain and respect a 42 m/s cap',()=>{
+ const a=arena(),p=a.hero,k=input();
+ Object.assign(p,{y:6,ground:false,vz:-26,links:1,flow:1});
+ k.moveX=1;
+ step(30,dt=>a.controls(dt,k));
+ assert.ok(p.vx>14&&p.vz<-17&&Math.hypot(p.vx,p.vz)>25);
+ p.yaw=Math.atan2(p.vx,-p.vz);k.moveX=0;k.moveY=-1;k.dash=true;
+ step(21,dt=>a.controls(dt,k));
+ assert.ok(Math.hypot(p.vx,p.vz)>33);
+ p.yaw+=Math.PI;kick(p);
+ close(Math.hypot(p.vx,p.vz),42);
+ assert.equal(p.links,3);assert.equal(p.lastLink,'Kickback');
+ step(10,dt=>a.controls(dt,k));
+ assert.ok(Math.hypot(p.vx,p.vz)>41);
+});
+test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every new map',()=>{
+ for(const id of [7,8,9]){
+  const f=fieldPlan(id),a=arena(),p=a.hero;
+  a.nav=new Navigation(f.blocks,f);
+  assert.equal(f.pads.length,14);assert.equal(f.spawns.length,8);
+  assert.equal(a.nav.edge,[72,88,104][id-7]);assert.equal(a.nav.ceiling,250);
+  for(const pt of [...f.pads,...f.spawns.map(([x,z])=>({x,z}))])assert.equal(a.nav.floor({...pt,y:250},2.4),0);
+  Object.assign(p,{x:0,z:f.r-10});const k={...input(),moveY:-1};
+  step(112,dt=>a.controls(dt,k));
+  assert.ok(p.vz<-25&&p.vy>0);assert.equal(p.lastLink,'Launch');
+  step(152,dt=>a.controls(dt,k));
+  assert.ok(p.links>=1&&p.flow>0);
+  const high=f.pads.find(q=>q.high);
+  Object.assign(p,fresh('hook'),{x:high.x,z:high.z,y:0,ground:true,yaw:-Math.PI/2});
+  step(275,dt=>a.controls(dt,input()));
+  assert.ok(p.y>85&&p.y<90);assert.equal(p.lastLink,'Sky launch');
+  Object.assign(p,{y:249.9,vy:60});a.controls(.01,input());close(p.y,250);close(p.vy,0);
+  const course=new Course(a.scene,'hook',false,f);
+  assert.equal(course.best,0);
+  for(const [i,[x,z]] of f.checkpoints.entries()){
+   const y=i===4?course.roof:0;
+   assert.equal(a.nav.floor({x,z,y:250},.4),y);
+   a.time++;Object.assign(p,{x,y,z});course.update(a);
+  }
+  assert.equal(course.laps,1);assert.equal(new Course(a.scene,'hook',false,f).best,5);
+ }
+});
+test('XL precision range is specific to sniper and DMR and still respects cover',async()=>{
+ const {duelHit}=await import('../src/duel.js');
+ const p={x:0,y:60,z:60,yaw:0,pitch:0},q={x:0,y:60,z:-60};
+ assert.equal(duelHit(5,p,q,[]),undefined);
+ assert.equal(duelHit(5,p,q,[],0,true).amount,125);
+ assert.equal(duelHit(8,p,q,[],0,true),undefined);
+ q.z=-30;assert.equal(duelHit(8,p,q,[],0,true).amount,62);
+ assert.equal(duelHit(8,p,q,[{left:-3,right:3,near:0,far:4,h:70}],0,true),undefined);
+});
+test('KO rings are capped, visibly expand and expire without changing the arena',()=>{
+ const a=arena();for(let i=0;i<9;i++)a.fx.knockout(1,4,3,!!(i%2));
+ a.fx.update(.1);
+ assert.equal(a.fx.rings.length,5);
+ assert.ok(a.fx.rings.every(r=>r.visible&&r.scale.x>1));
+ a.fx.update(.6);assert.ok(a.fx.rings.every(r=>!r.visible));
 });

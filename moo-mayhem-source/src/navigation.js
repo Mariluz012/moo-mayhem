@@ -1,6 +1,6 @@
 // Actors have a circular footprint and stand on the highest box beneath them.
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
-const bound = (x,r) => clamp(x, r-23, 23-r)
+const bound = (x,r,edge) => clamp(x, r-edge, edge-r)
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z)
 const side = [-1,1]
 
@@ -24,8 +24,12 @@ function outside(x,z,b,r,from) {
   return {x,z:b.z+(dz<0?-1:1)*(b.hz+r)}
 }
 
+export const flightCeiling=250;
 export class Navigation {
-  constructor(obstacles) {
+  constructor(obstacles,field) {
+    this.field=field
+    this.edge=field?.r??23
+    this.ceiling=flightCeiling
     this.boxes = obstacles.map(({x,z,w,d,h}) => ({
       x,z,h,hx:w/2,hz:d/2,left:x-w/2,right:x+w/2,near:z-d/2,far:z+d/2
     }))
@@ -33,8 +37,8 @@ export class Navigation {
   }
 
   slide(p,dx,dz,radius) {
-    p.x = bound(p.x+dx,radius)
-    p.z = bound(p.z+dz,radius)
+    p.x = bound(p.x+dx,radius,this.edge)
+    p.z = bound(p.z+dz,radius,this.edge)
     for (const b of this.boxes) {
       if (p.y >= b.h || !overlaps(p.x,p.z,b,radius)) continue
       const edge = outside(p.x,p.z,b,radius,p)
@@ -91,7 +95,7 @@ export class Navigation {
   }
 
   steer(p,target,radius) {
-    let goal = {x:bound(target.x,radius),z:bound(target.z,radius)}
+    let goal = {x:bound(target.x,radius,this.edge),z:bound(target.z,radius,this.edge)}
     for (const o of this.boxes) {
       if (overlaps(goal.x,goal.z,o,radius)) goal = outside(goal.x,goal.z,o,radius,p)
     }

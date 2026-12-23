@@ -1,3 +1,4 @@
+import {drawRadar} from './radar.js';
 import {tactic} from './motion.js';
 import {badge} from './insignia.js';
 import {sight} from './sights.js';
@@ -85,7 +86,10 @@ export class Hud {
     }
     set('jetMeter',game.noJet?'':'JET '+Math.round(p.fuel??100)+'%');
     const speed=Math.hypot(p.vx,p.vz);
+    set('height',p.y>=10?'↑ '+Math.round(p.y)+' M':'');
     set('speed',!game.noJet&&speed>7?Math.round(speed)+' M/S':'');
+    set('combo',game.noJet?'':p.hop&&speed>8?'Jump!':p.skid?'Slide':p.links>1&&p.flow?'×'+p.links+' '+p.lastLink:'');
+    drawRadar($('radar'),game);
     const meter=$('skillMeter'),button=$('skill'),t=tactic(p.skill);
     meter.hidden=button.hidden=game.noJet===true;
     if(meter.dataset.skill!==p.skill){
@@ -125,7 +129,7 @@ export class Hud {
     if(earl)$('boss').querySelector('.bar div').style.width=(100*earl.hp/earl.maxHp)+'%';
     if(game.course){
       const run=game.course;
-      set('wave','Rocket Ranch · '+(run.index+1)+'/6');
+      set('wave',run.name+' · '+(run.index+1)+'/6');
       set('left',run.hint||'Chase the rings');
       set('score',run.laps+' laps');
       set('bells',run.best?'Best '+run.best.toFixed(2)+'s':'Test run');

@@ -33,7 +33,7 @@ export function controller(input,active,pause,resume,back,modal,restore){
  for(const evt of ['pointerdown','keydown'])window.addEventListener(evt,()=>mode(false),true);
  function clear(){
   input.padX=input.padY=input.lookX=input.lookY=0;
-  input.padJet=input.padAim=input.padFire=false;
+  input.padSlide=input.padJet=input.padAim=input.padFire=false;
  }
  function poll(now){
   requestAnimationFrame(poll);
@@ -61,7 +61,7 @@ export function controller(input,active,pause,resume,back,modal,restore){
    if(press[9])return pause();
    if(input.options.toggle&&press[6])input.aim=!input.aim;
    const rate=((input.options.toggle?input.aim:down[6])?.95:3.35)*Math.hypot(u,v);
-   Object.assign(input,{padJet:down[0],padAim:!input.options.toggle&&down[6],padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
+   Object.assign(input,{padJet:down[0],padSlide:down[1],padAim:!input.options.toggle&&down[6],padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
    for(const [i,key] of [[0,'jump'],[1,'dash'],[2,'reload'],[4,'guard'],[5,'moo'],[7,'pressed'],[12,'beacon'],[10,'skill']])
     if(press[i])input[key]=true;
    if(press[3]||press[15])input.swap=-1;

@@ -1,16 +1,22 @@
-# Moo Mayhem 1.7
+# Moo Mayhem 1.8
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
 
+## XL arenas and host settings
+
+In Multiplayer, choose Free for All or Team Battle to play Windmill Valley (144 × 144 m), Copper Divide (176 × 176 m) or Midnight Metro (208 × 208 m). The host can change the map and timer in the lobby. Set a winning score from 1 to 100 in either combat PvP mode. Everyone must ready up again after a change.
+
+Cyan pads carry speed and gold pads launch you high. Steer through the air, dash along your route, then tap jump just before or on landing to rebound. Hold dash through landing for a longer slide and jump out of it. Flight tops out at 250 m. The radar shows teammates, friendly portals, launch pads, your next practice ring and enemy gunfire for 1.6 seconds. On XL maps the grapple reaches 80 m, the sniper reaches 145 m and the DMR reaches 94 m.
+
 ## Movement lab
 
-Open **Loadout** and pick one main, one secondary and one ability. Start a **Test run** to practice on Rocket Ranch. Chase the six green markers, including the rooftop fifth checkpoint. Hold jump to fly up to it. Timing starts when you move. Your best lap for each ability is saved separately for normal and dev play. Use Pause → Edit loadout to try another setup. This course awards no campaign coins or online XP. Rocket Ranch is also available in Free for All and Team Battle.
+Open **Loadout** and pick one main, one secondary and one ability. Start a **Test run** to practice on Rocket Ranch or any XL map. Chase the six green markers, including the rooftop fifth checkpoint. Hold jump to fly up to it. Timing starts when you move. Your best lap for each ability is saved separately for normal and dev play. Use Pause → Edit loadout to try another setup. This course awards no campaign coins or online XP. Rocket Ranch is also available in Free for All and Team Battle.
 
 Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldowns start when you activate an ability. Jetpack, dash and existing powers keep their own controls. Hide and Seek disables the mobility slot and shotgun boost.
 
 | Ability | Cooldown | How to use it |
 | --- | --- | --- |
-| Grapple | 4 s | Aim at cover, ground or the high rail above the fence. Tap to reel, strafe to swing and tap again to detach early. The tether releases automatically after 2.3 s or near the anchor. |
+| Grapple | 4 s | Aim at cover, ground or the high rail above the fence. Tap to reel, strafe to swing and tap again to detach early. The tether releases automatically after 2.3 s (3.1 s on XL maps) or near the anchor. |
 | Wall run | 5 s | Get within a metre of a wall, face along it and activate. Jump off during the 2.6 s run to kick away. |
 | Cloak | 13 s | Hide from rivals and enemy targeting for 4 s. Firing or Power Moo breaks the cloak. Hazards and incoming attacks still hurt. |
 | Super jump | 6 s | Jump higher, even in midair. Keep moving to carry your horizontal velocity. |
@@ -19,7 +25,7 @@ Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldow
 
 Enter a portal from the glowing front. Only the owner and their teammates can see the live exit. In Free for All only the owner gets the view. Rivals see an opaque, striped surface and can still travel or shoot through. Travel rotates your aim and momentum into the new direction. Firearms can shoot through one linked pair per shot. The distance on both sides counts toward weapon range. The two nearest visible front-facing openings show live views to limit rendering cost. No recursive views. Online traversal waits for the server.
 
-**Kickback** is a two-shell double-barrel secondary. Look down and fire to launch upward. Turn away from your route and fire to accelerate, or fire forward to brake. The impulse stacks with swings and jumps up to a horizontal speed of 32 m/s. A short landing slide lets you chain moves. At close range it hits for up to 53 body or 85 head damage in PvP, with a 10 m limit.
+**Kickback** is a two-shell double-barrel secondary. Look down and fire to launch upward. Turn away from your route and fire to accelerate, or fire forward to brake. The impulse stacks with swings and jumps up to a horizontal speed of 42 m/s. A short landing slide lets you chain moves. At close range it hits for up to 53 body or 85 head damage in PvP, with a 10 m limit.
 
 ## Returning after a KO
 
@@ -43,7 +49,7 @@ Open **Loadout** on the home screen before solo play. In Multiplayer, choose **E
 
 Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
 
-In Free for All and Team Battle, choose any of seven starred maps or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper hides its hip-fire reticle and deals 125 damage to the head and 54 to the body. Shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
+In Free for All and Team Battle, choose any of ten arenas or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper hides its hip-fire reticle and deals 125 damage to the head and 54 to the body. Shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
 
 ## Optics, outfits and fair play
 

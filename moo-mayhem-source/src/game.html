@@ -26,7 +26,8 @@
    </div>
  </section>
  <section id="hud" aria-label="Game stats">
-   <div id="scope" hidden></div><div id="velocity"><span id="jetMeter"></span><span id="speed"></span></div>
+   <div id="scope" hidden></div><div id="velocity"><span id="jetMeter"></span><span id="height"></span><span id="speed"></span><span id="combo"></span></div>
+   <canvas id="radar" width="300" height="300" aria-label="Arena map" hidden></canvas>
    <div id="skillMeter" class="panel"><i></i><div><span></span><small></small></div><kbd>V</kbd></div><div id="hurt"></div>
    <div id="rush"></div>
    <div class="panel vital"><svg><use href="#i-heart"/></svg><div class="bar"><div id="life"></div></div><span id="hp">100</span></div>
@@ -85,7 +86,7 @@
    <section class="dialog" id="kit" hidden role="dialog" aria-label="Loadout">
   <header><h2>Loadout</h2><button id="outfit">Skins</button><span id="kitMode"></span></header>
   <div class="armory"><div id="kitList"></div><div id="abilities"><h4>03 &nbsp; Ability</h4><div id="tactics"></div></div><article id="kitInfo" aria-live="polite"></article></div>
-  <footer><div id="equipped"></div><span>Q to swap · Hold jump to fly · Hold aim to zoom</span><button class="btn" id="tryKit">Test run</button><button id="kitDone" class="btn green">Done</button></footer>
+  <footer><div id="equipped"></div><span>Q to swap · Hold jump to fly · Hold aim to zoom</span><select id="trialArena" aria-label="Test run map"></select><button class="btn" id="tryKit">Test run</button><button id="kitDone" class="btn green">Done</button></footer>
  </section>
 <!--ONLINE-->
   <section class="dialog" id="backups" role="dialog" aria-labelledby="saveTitle" hidden>
@@ -140,7 +141,7 @@
      <div><svg><use href="#i-cow"/></svg>Power moo</div>
     </div>
     <p class="mobile tip">Drag to aim. The colored icon beside zoom triggers your loadout ability. Tap the double arrow to dash.</p>
-    <p>Pick one ability in Loadout. <span class="desktop"><kbd id="abilityKey">V</kbd> to use it. </span>Try a Test run to practice. Shoot down with Kickback to launch.</p>
+    <p>Pick one ability in Loadout. <span class="desktop"><kbd id="abilityKey">V</kbd> to use it. </span>Use Kickback or a cyan pad to launch. Tap jump on landing to rebound, or hold dash to slide.</p>
     <button id="gotit" class="btn green">Got it</button>
   </section>
   <section class="dialog compact" id="pause" role="dialog" aria-label="Paused" hidden>

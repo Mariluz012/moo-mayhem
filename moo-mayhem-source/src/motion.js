@@ -1,5 +1,6 @@
 // All distances are metres. The server uses the same placement and crossing
 // routines as solo. A client never supplies a grapple target or exit position.
+import {flightCeiling} from './navigation.js';
 const {hypot,sin,cos,abs,max,min,exp}=Math;
 export const tactics=[
  {id:'hook',name:'Grapple',color:'#5be8ff',delay:4,tip:'Aim at cover or the perimeter. Tap to reel in, strafe to swing, tap again to let go.',trick:'Release before the anchor to carry speed over cover.'},
@@ -10,26 +11,29 @@ export const tactics=[
  {id:'gate',name:'Portals',color:'#79afff',delay:3,tip:'Aim at ground, cover or fence. Tap once for blue, again for orange. Run into either opening.',trick:'Only your team sees through. Anyone can travel or shoot through for 20s. Fire again to move the oldest.'}
 ];
 export const tactic=id=>tactics.find(t=>t.id===id)||tactics[0];
-export const fresh=id=>({skill:tactic(id).id,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,gates:[],nextGate:0,gateTime:0,lockout:0});
+export const fresh=id=>({skill:tactic(id).id,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,hop:0,skid:0,buffer:0,coyote:0,plate:0,kickGrace:0,links:0,flow:0,gates:[],nextGate:0,gateTime:0,lockout:0});
 export function cool(p,dt){
- for(const key of ['active','cd','carry','lockout','gateTime'])p[key]=max(0,p[key]-dt);
+ for(const key of ['active','cd','carry','lockout','gateTime','buffer','hop','skid','coyote','plate','kickGrace','flow'])p[key]=max(0,p[key]-dt);
+ if(!p.ground&&p.links&&hypot(p.vx,p.vz)>8)p.flow=max(p.flow,.4);
+ if(!p.flow)p.links=0;
  if(!p.active){p.wall=null;p.hook=null}
  if(!p.gateTime&&p.gates.length){p.gates=[];p.nextGate=0}
 }
 // First surface along the view ray. Perimeter posts support high swings.
 export function cast(p,nav){
  const x=p.x,y=p.y+1.72,z=p.z,dx=sin(p.yaw)*cos(p.pitch),dz=-cos(p.yaw)*cos(p.pitch),dy=sin(p.pitch);
- let best=46,hit;
+ const edge=nav.edge;
+ let best=nav.field?80:46,hit;
  function face(d,nx,nz,b,top=false){
   if(!(d>.001&&d<best))return;
   const X=x+dx*d,Y=y+dy*d,Z=z+dz*d;
-  if(abs(X)>23.001||abs(Z)>23.001||Y<-.001||Y>(b?.h??6)+.001)return;
+  if(abs(X)>edge+.001||abs(Z)>edge+.001||Y<-.001||Y>(b?.h??(nav.field?12:6))+.001)return;
   if(b&&(X<b.left-.001||X>b.right+.001||Z<b.near-.001||Z>b.far+.001))return;
   best=d;hit={x:X,y:Y,z:Z,nx,nz,top,d};
  }
  if(dy<0)face(-y/dy,-sin(p.yaw),cos(p.yaw),null,true);
- if(dx)face((Math.sign(dx)*23-x)/dx,-Math.sign(dx),0);
- if(dz)face((Math.sign(dz)*23-z)/dz,0,-Math.sign(dz));
+ if(dx)face((Math.sign(dx)*edge-x)/dx,-Math.sign(dx),0);
+ if(dz)face((Math.sign(dz)*edge-z)/dz,0,-Math.sign(dz));
  for(const b of nav.boxes){
   if(dx)face(((dx>0?b.left:b.right)-x)/dx,-Math.sign(dx),0,b);
   if(dz)face(((dz>0?b.near:b.far)-z)/dz,0,-Math.sign(dz),b);
@@ -53,7 +57,7 @@ function place(p,nav,h){
  return true;
 }
 // Sweep the opening so even a fast dash between network ticks is caught.
-export function crossing(prev,p,gates){
+export function crossing(prev,p,gates,ceiling=flightCeiling){
  if(p.lockout>0||gates.length!==2)return;
  for(const [i,g] of gates.entries()){
   const a=(prev.x-g.x)*g.nx+(prev.z-g.z)*g.nz;
@@ -65,20 +69,21 @@ export function crossing(prev,p,gates){
   if(abs(lateral)>.94||height<-.6||height>1.8)continue;
   const out=gates[1-i];
   const turn=Math.atan2(out.nx,-out.nz)-Math.atan2(-g.nx,g.nz);
-  return {x:out.x+.82*out.nx,z:out.z+.82*out.nz,y:min(8,out.y+max(0,height)),turn};
+  return {x:out.x+.82*out.nx,z:out.z+.82*out.nz,y:min(ceiling,out.y+max(0,height)),turn};
  }
 }
 export function warp(p,w){
  const c=cos(w.turn),s=sin(w.turn);
  [p.vx,p.vz]=[c*p.vx-s*p.vz,s*p.vx+c*p.vz];
  if(p.dashing)[p.dashX,p.dashZ]=[c*p.dashX-s*p.dashZ,s*p.dashX+c*p.dashZ];
+ linkMove(p,'Portal');
  p.yaw+=w.turn;p.x=w.x;p.z=w.z;p.y=w.y;p.lockout=.45;
  if(p.hook||p.wall){p.active=0;p.wall=p.hook=null}
 }
 function adjacent(p,nav){
  let wall,near=.98;
  const check=(nx,nz,d)=>{if(d>=0&&d<near){near=d;wall={nx,nz}}};
- check(-1,0,23-p.x);check(1,0,23+p.x);check(0,-1,23-p.z);check(0,1,23+p.z);
+ check(-1,0,nav.edge-p.x);check(1,0,nav.edge+p.x);check(0,-1,nav.edge-p.z);check(0,1,nav.edge+p.z);
  for(const b of nav.boxes){
   if(p.y>=b.h)continue;
   if(abs(p.x-b.x)<b.hx+.22){check(0,-1,b.near-p.z);check(0,1,p.z-b.far)}
@@ -99,8 +104,8 @@ export function activate(p,nav){
    return;
   }
   if(h.d<2)return 'Anchor too close';
-  p.hook={x:h.x,y:h.y,z:h.z,length:h.d};
-  p.active=2.3;p.carry=1.25;
+  p.hook={x:h.x,y:h.y,z:h.z,length:h.d,rate:nav.field?26:17};
+  p.active=nav.field?3.1:2.3;p.carry=1.25;
   if(p.ground||p.y===0){p.vy=max(5.9,p.vy);p.ground=false}
  }else if(p.skill==='wall'){
   const n=adjacent(p,nav);
@@ -114,6 +119,11 @@ export function activate(p,nav){
   p.active=4;
   if(p.skill==='stim')p.chill=0;
  }
+ if(p.skill!=='cloak'){
+  if(p.skill!=='stim')p.dashing=0;
+  linkMove(p,t.name);
+ }
+ if(p.skill==='leap'||p.skill==='hook'||p.skill==='wall')p.coyote=p.hop=p.skid=0;
  p.cd=t.delay;
 }
 export function reveal(p){if(p.skill==='cloak')p.active=0}
@@ -121,18 +131,19 @@ export function kick(p){
  const force=14*cos(p.pitch);
  p.vx-=force*sin(p.yaw);p.vz+=force*cos(p.yaw);
  p.vy=min(20,max(0,p.vy*.72)+3.6-13*sin(p.pitch));
- p.ground=false;p.carry=1.15;
+ p.hop=p.skid=p.coyote=p.dashing=0;p.ground=false;p.carry=1.15;p.kickGrace=.16;linkMove(p,"Kickback");
  if(p.wall){p.active=0;p.wall=null}
  limit(p);
 }
 function limit(p){
- const k=min(1,32/(hypot(p.vx,p.vz)||1));
+ const k=min(1,42/(hypot(p.vx,p.vz)||1));
  p.vx*=k;p.vz*=k;
 }
 export function wallJump(p){
  const {nx,nz}=p.wall;
  p.vx+=nx*10;p.vz+=nz*10;p.vy=10.4;
- p.wall=null;p.active=0;p.carry=1;
+ p.wall=null;p.active=0;p.carry=1;p.dashing=0;limit(p);
+ linkMove(p,'Wall kick');
 }
 function reel(p,dt){
  const h=p.hook;
@@ -140,7 +151,7 @@ function reel(p,dt){
  if(d<1.45){p.hook=null;p.active=0;return}
  // Shorten the line without replacing sideways velocity. Damp only radial
  // error, leaving tangential speed available to swing or slingshot.
- h.length=max(1.3,h.length-17*dt);
+ h.length=max(1.3,h.length-h.rate*dt);
  const radial=(x*p.vx+y*p.vy+z*p.vz)/d;
  const pull=min(84,max(0,39+27*(d-h.length)-2.3*radial))*dt/d;
  p.vx+=pull*x;p.vz+=pull*z;p.vy+=pull*y;
@@ -168,17 +179,30 @@ export function steer(p,nav,dt,x,z){
    // speed in mid-air, and counter-steering can bleed the extra momentum.
    const len=hypot(x,z);
    if(len>.01){
+    // Bank toward a strafe at speed without replacing the velocity with
+    // walk input. A reverse input still brakes after a brief recoil grace.
+    const v=hypot(p.vx,p.vz);
+    const dot=(p.vx*x+p.vz*z)/len;
+    if(v>8&&dot>-.25*v&&!p.kickGrace){
+     const a=Math.atan2(p.vx*z-p.vz*x,dot*len);
+     const maxTurn=dt*(p.hook?1.45:p.ground?2.4:2.05)*len;
+     const turn=max(-maxTurn,min(maxTurn,a)),c=cos(turn),s=sin(turn);
+     [p.vx,p.vz]=[p.vx*c-p.vz*s,p.vz*c+p.vx*s];
+    }
     const along=(p.vx*x+p.vz*z)/len;
-    const dv=min(max(0,speed*len-along),dt*(p.ground?40:along<0?26:19))/len;
+    const dv=p.kickGrace&&along<0?0:min(max(0,speed*len-along),dt*(p.ground?40:along<0?30:19))/len;
     p.vx+=dv*x;p.vz+=dv*z;
    }
    const brake=min(1,max(0,(.95-p.carry)*3));
-   const drag=exp(-dt*(p.ground&&!p.hook ? .5+brake*5 : .18));
+   const drag=exp(-dt*(p.skid ? .06 : p.hop ? .12 : p.ground&&!p.hook ? .5+brake*5 : .075));
    p.vx*=drag;p.vz*=drag;
    if(p.hook)reel(p,dt);
   }
  }
  limit(p);
+ sweep(p,nav,dt);
+}
+function sweep(p,nav,dt){
  const tx=p.x+dt*p.vx,tz=p.z+dt*p.vz;
  nav.slide(p,dt*p.vx,dt*p.vz,.38);
  // Remove the blocked normal component, keep the slide along the surface.
@@ -188,6 +212,79 @@ export function steer(p,nav,dt,x,z){
   p.vx-=loss*dx;p.vz-=loss*dz;
   if(p.hook&&hypot(p.hook.x-p.x,p.hook.z-p.z)<.8){p.hook=null;p.active=0}
  }
+}
+
+// A chain is earned by linking actions, never by holding a button. The
+// counter is feedback only. Bonuses come from timing and direction.
+function linkMove(p,label){
+ p.links=p.flow>0?p.links+1:1;
+ p.lastLink=label;p.flow=1.6;
+}
+export function jump(p,pressed,dt){
+ if(pressed)p.buffer=.16;
+ if(!p.buffer)return false;
+ if(p.wall)wallJump(p);
+ else if(p.ground||p.coyote){
+  const speed=hypot(p.vx,p.vz);
+  if((p.hop||p.skid)&&speed>8){
+   // A quick rebound beats a long slide, but holding dash buys time
+   // to line up the exit while carrying almost all of the approach.
+   const gain=min(42,speed+(p.hop?2.8:1))/speed;
+   p.vx*=gain;p.vz*=gain;
+   p.carry=1;linkMove(p,p.hop?'Rebound':'Slide jump');
+  }
+  p.vy=9.18;p.ground=false;
+ }else return false;
+ p.coyote=p.buffer=p.hop=p.skid=0;
+ return true;
+}
+export function landing(p,wasGround,holdDash){
+ if(!p.ground&&wasGround&&p.vy<=0)p.coyote=.1;
+ if(p.ground&&!wasGround&&hypot(p.vx,p.vz)>8){
+  p.hop=.26;p.carry=max(p.carry,1.05);p.flow=max(p.flow,.32);
+ }
+ if(p.ground&&holdDash&&p.hop&&!p.skid){
+  p.skid=.72;p.flow=max(p.flow,.82);
+ }
+ if(!holdDash||!p.ground||hypot(p.vx,p.vz)<8)p.skid=0;
+ if(!p.ground)p.hop=0;
+}
+export function beginDash(p,heading,moving){
+ const x=sin(heading),z=-cos(heading);
+ const along=p.vx*x+p.vz*z,across=(p.vx*z-p.vz*x)*.65;
+ // Spend a dash to turn a line or add speed to it, never to reset a fast
+ // swing back to 19 m/s. A standing dash still stops after five metres.
+ const boost=max(24,along+8);
+ const vx=x*boost+z*across,vz=z*boost-x*across;
+ const v=hypot(vx,vz);
+ p.dashX=vx/v;p.dashZ=vz/v;p.dashSpeed=min(42,v);
+ p.keepDash=moving||!p.ground||hypot(p.vx,p.vz)>8;
+ p.dash=p.dashCooldown;p.dashing=.21;p.chill=0;
+ linkMove(p,'Dash');
+}
+export function dashStep(p,nav,dt){
+ const step=min(p.dashing,dt);
+ p.dashing=max(0,p.dashing-dt);
+ p.vx=p.dashSpeed*p.dashX;p.vz=p.dashSpeed*p.dashZ;
+ sweep(p,nav,step);
+ const v=hypot(p.vx,p.vz);
+ if(v<p.dashSpeed-.1)p.dashing=0;
+ if(!p.dashing){
+  if(p.keepDash||!p.ground)p.carry=1.08;
+  else p.vx=p.vz=0;
+ }
+}
+export function launch(p,field){
+ if(!field||p.plate||p.y>.65||p.vy>0)return false;
+ const plate=field.pads.find(q=>abs(p.x-q.x)<2.4&&abs(p.z-q.z)<2.4);
+ if(!plate)return false;
+ const v=hypot(p.vx,p.vz),speed=min(42,max(27,v+5));
+ const dx=v>1?p.vx/v:sin(p.yaw),dz=v>1?p.vz/v:-cos(p.yaw);
+ p.vx=dx*speed;p.vz=dz*speed;
+ p.vy=plate.high?62:19;p.plate=.9;p.carry=1.3;p.ground=false;p.dashing=0;
+ p.hop=p.skid=p.coyote=p.buffer=0;
+ linkMove(p,plate.high?'Sky launch':'Launch');
+ return true;
 }
 
 // Rotate a point into the exit frame, preserving its offset from the aperture.

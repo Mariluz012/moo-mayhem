@@ -33,8 +33,12 @@ export function circuit({obstacles,box,at,flush,shade}){
 }
 export const checks=[[0,4],[0,-15],[10,-11],[10,6],[5,10],[0,18]];
 export class Course{
- constructor(scene,skill,dev){
-  this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill;
+ constructor(scene,skill,dev,field){
+  this.name=field?.name??'Rocket Ranch';
+  this.route=field?.checkpoints??checks;
+  this.roof=field?.blocks.find(b=>b.x===this.route[4][0]&&b.z===this.route[4][1])?.h??5.4;
+  this.wide=!!field;
+  this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill+(field?'.'+field.id:'');
   this.best=0;this.index=0;this.start=null;this.laps=0;
   try{this.best=Number(localStorage.getItem(this.key))||0}catch{}
   const m=new T.MeshBasicMaterial({color:0x5effc1,side:T.DoubleSide});
@@ -45,12 +49,13 @@ export class Course{
   this.arrow.rotation.x=Math.PI;
   this.beam=new T.Mesh(new T.CylinderGeometry(1.85,1.85,4,24,1,true),new T.MeshBasicMaterial({color:0x3dffc5,transparent:true,opacity:.17,depthWrite:false}));
   this.beam.position.y=2;
+  if(this.wide)this.root.scale.set(1.55,2.4,1.55);
   this.root.add(this.pad,this.arrow,this.beam);scene.add(this.root);
  }
  update(a){
   const p=a.hero;
-  const [x,z]=checks[this.index],y=this.index===4?5.4:0;
-  if(this.start===null&&(Math.hypot(p.x,p.z-18)>.1||p.y>.1))this.start=a.time;
+  const [x,z]=this.route[this.index],y=this.index===4?this.roof:0;
+  if(this.start===null&&(Math.hypot(p.x,p.z-this.route.at(-1)[1])>.1||p.y>.1))this.start=a.time;
   this.root.position.set(x,y+.06,z);this.arrow.position.y=2.8+.21*Math.sin(a.time*5);
   this.arrow.rotation.y=a.time*2;
   const d=Math.hypot(p.x-x,p.z-z);
@@ -58,7 +63,7 @@ export class Course{
   const bearing=['Ahead','Ahead right','Right','Behind right','Behind','Behind left','Left','Ahead left'][(Math.round(angle*4/Math.PI)%8+8)%8];
   this.elapsed=this.start===null?0:a.time-this.start;
   this.hint=bearing+' · '+Math.ceil(d)+' m'+(y?' · Rooftop':'');
-  if(d>1.95||p.y<y-.2||p.y>y+5)return;
+  if(d>(this.wide?3:1.95)||p.y<y-.2||p.y>y+(this.wide?16:5))return;
   a.fx.burst(x,y+1,z,0x72ffcb,18,4);
   if(++this.index===checks.length){
    this.laps++;this.index=0;this.start=a.time;

@@ -2,7 +2,7 @@ import {tactic,tactics} from './motion.js';
 import {badge} from './insignia.js';
 import {optics} from './sights.js';
 import {weapons} from './arsenal.js';
-import {mainSlots,backups,validKit,peak,headDamage,reach,coopHit} from './duel.js';
+import {mainSlots,backups,validKit,peak,headDamage,maxRange,coopHit} from './duel.js';
 import {weaponUnlocks,fieldPerks} from './campaign.js';
 export function setupKit(progress){
  const $=id=>document.getElementById(id);
@@ -47,9 +47,10 @@ export function setupKit(progress){
   const root=$('kitList'),info=$('kitInfo');
   const mode=matchMode??$('mode').selectedIndex;
   $('outfit').hidden=matchMode!==undefined;
-  $('tryKit').hidden=online||document.body.dataset.state==='over';
+  $('trialArena').hidden=$('tryKit').hidden=online||document.body.dataset.state==='over';
   const coop=online&&[0,1,5].includes(mode);
   const pvp=online&&!coop;
+  const wide=pvp&&+(matchMode===undefined?$('map').value:$('map').dataset.match)>=32;
   $('kitMode').textContent=online?(coop?'Co-op · Base gear':'PvP · No upgrades'):'Campaign';
   root.replaceChildren();
   $('tactics').replaceChildren();
@@ -64,7 +65,7 @@ export function setupKit(progress){
    const perk=fieldPerks[i];
    const bonus=perk?((progress.dev?progress.data.masterAll:progress.data.cleared>=perk[0])?"Active":"Stage "+perk[0])+" · "+perk[1]:"Base damage before upgrades";
    const head=pvp&&!melee;
-   const bars=[[head?'Body':'Damage',damage,online?190:200],['Rate',+(1/g.interval).toFixed(1),13],['Reach',pvp?reach[i]:(g.range||80),80]];
+   const bars=[[head?'Body':'Damage',damage,online?190:200],['Rate',+(1/g.interval).toFixed(1),13],['Reach',pvp?maxRange(i,wide):(g.range||80),wide?145:80]];
    info.innerHTML='<div class="gunStage"><small>'+optics[i].join(' ')+'×</small><strong>'+roles[i]+'</strong>'+picture(i)+'</div><h3>'+g.name+'</h3><p>'+tips[i]+'</p>'+
     bars.map(([label,value,max],j)=>'<div class="gunStat">'+label+'<em style="--fill:'+Math.min(100,value/max*100)+'%"></em><span>'+value+['','/s',' m'][j]+'</span></div>').join('')+
     '<div class="gunMeta">'+(melee?'Unlimited swings':g.max+' rounds · '+g.reload+'s reload')+'</div><small>'+

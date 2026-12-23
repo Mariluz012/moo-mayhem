@@ -9,7 +9,9 @@ import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
 import {remember,atShot} from './src/hitscan.js';
-import {maps as duelMaps,arenaStage,reach,validKit,duelHit,coopHit,blocked} from './src/duel.js';
+import {fieldPlan} from './src/fields.js';
+import {canSet,defaultTimes} from './src/roomRules.js';
+import {arenaStage,maxRange,validKit,duelHit,coopHit,blocked} from './src/duel.js';
 import {weapons} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
@@ -22,10 +24,20 @@ const rooms=new Map(),maps=new Map(),modes=['Campaign','Boss Rush','Free for All
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clean=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x1f]/g,' ').trim().slice(0,n):'';
 const emit=(r,k,v)=>io.to(r.code).emit(k,v);
-const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players});
-function spawn(p,i,coop){
- const [x,z]=coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
- Object.assign(p,fresh(p.skill),{queued:false,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players,goal:r.goal,seconds:r.seconds});
+function spawn(p,i,coop,field){
+ const [x,z]=field?field.spawns[i]:coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
+ Object.assign(p,fresh(p.skill),{queued:false,ping:null,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+}
+// Avoid sending a runner back into a crowded spawn. Keep the same home
+// lane whenever it is clear, even if someone disconnected mid-match.
+function returnPoint(r,p,i){
+ const field=r.nav.field;
+ if(!field)return i;
+ const others=r.players.filter(q=>q!==p&&q.hp);
+ const space=field.spawns.map(([x,z])=>Math.min(...others.map(q=>dist(q,{x,z})*(q.team===p.team?4:1))));
+ if(space[p.home]>=24)return p.home;
+ return space.indexOf(Math.max(...space));
 }
 function revive(p){
  const {x,y,z,yaw}=p;
@@ -45,17 +57,20 @@ function wave(r){
  }
 }
 function start(r){
- r.history=[];r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
+ r.history=[];r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=r.seconds;
  const arenaId=r.stage>24?r.stage-25:-1;
  const stage=arenaId<0?r.stage:arenaStage(arenaId);
- if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),stage,arenaId).obstacles));
+ if(!maps.has(r.stage)){
+  const plan=fieldPlan(arenaId);
+  maps.set(r.stage,new Navigation(plan?.blocks??makePasture(new Scene(),stage,arenaId).obstacles,plan));
+ }
  r.nav=maps.get(r.stage);
  r.players.forEach((p,i)=>{
   Object.assign(p,{energy:100,bonus:0,score:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
-  spawn(p,i,r.coop);
+  p.home=i;spawn(p,i,r.coop,r.nav.field);
  });
  if(r.coop)wave(r);
- emit(r,'begin',{mode:r.mode,stage,arenaId});
+ emit(r,'begin',{mode:r.mode,stage,arenaId,goal:r.goal,seconds:r.seconds});
 }
 function end(r,label,winners=[]){
  r.play=false;
@@ -67,7 +82,7 @@ function end(r,label,winners=[]){
 function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp||t.shield>0)return;
  t.hp=Math.max(0,t.hp-d);
- if(p)emit(r,'impact',{id:p.id,head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
@@ -84,7 +99,8 @@ function shoot(r,p,time){
  const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+gun.interval;
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
  const slope=Math.tan(p.pitch);
- const limit=r.coop?(gun.range||80):reach[p.slot]/Math.hypot(1,slope);
+ if(r.nav.field&&p.slot!==10)p.ping={time:r.time,x:p.x,z:p.z};
+ const limit=r.coop?(gun.range||80):maxRange(p.slot,r.nav.field)/Math.hypot(1,slope);
  const struck=new Set();
  function segment(origin,travel,allowGate){
   const dx=Math.sin(origin.yaw),dz=-Math.cos(origin.yaw);
@@ -100,7 +116,7 @@ function shoot(r,p,time){
   for(const {t,q,d,off} of list){
    if(d<0||d>range||struck.has(t)||!t.hp)continue;
    if(!r.coop){
-    const result=duelHit(p.slot,origin,q,r.nav.boxes,travel);
+    const result=duelHit(p.slot,origin,q,r.nav.boxes,travel,r.nav.field);
     if(!result)continue;
     if(t.shield<=0){
      if(p.slot===2)for(const other of targets){
@@ -139,13 +155,14 @@ function tick(r){
   p.energy=Math.min(100,p.energy+3*dt);
   p.shield=Math.max(0,p.shield-dt);
   cool(p,dt);
+  if(p.ping&&r.time-p.ping.time>=1.6)p.ping=null;
   if(p.hp||r.mode===4)continue;
   p.respawn=Math.max(0,p.respawn-dt);
   if(r.coop){
    p.revive=live.some(a=>dist(a,p)<3&&r.nav.clear(a,p,.01))?p.revive+dt:0;
    if(p.revive>=2){revive(p);continue}
   }
-  if(p.queued&&!p.respawn)spawn(p,i,r.coop);
+  if(p.queued&&!p.respawn)spawn(p,returnPoint(r,p,i),r.coop,r.nav.field);
  }
  if(r.coop){
   for(const f of r.fields){
@@ -198,7 +215,7 @@ function tick(r){
  }else if(!r.coop){
   const scores=r.players.map(p=>r.players.filter(q=>q.team===p.team).reduce((n,q)=>n+q.score,0));
   const best=Math.max(...scores);
-  if(timeout||best>=(r.mode===3?15:10)){
+  if(timeout||best>=r.goal){
    const w=r.players.filter((p,i)=>scores[i]===best);
    return end(r,new Set(w.map(p=>p.team)).size>1?'Draw':(r.mode===3?(w[0].team?'Farmers':'Cows'):w[0].name)+' win!',w.map(p=>p.id));
   }
@@ -219,7 +236,7 @@ io.on('connection',s=>{
    let code;
    do{code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')}while(rooms.has(code));
    const mode=Number.isInteger(o.mode)&&modes[o.mode]?o.mode:0;
-   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=((mode===2||mode===3)?24+duelMaps.length:24)?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
+   r={code,mode,stage:canSet(mode,'stage',o.stage)?o.stage:1,goal:mode===3?15:10,seconds:defaultTimes[mode],players:[],public:o.public===true,max:mode<2||mode===5?4:8};
    rooms.set(code,r);
   }else{
    const a=rooms.get(clean(o.code,6).toUpperCase());
@@ -228,6 +245,12 @@ io.on('connection',s=>{
   }
   p={hat:Number.isInteger(o.hat)&&o.hat>=0&&o.hat<=3?o.hat:0,kit:validKit(o.kit),skill:tactic(o.skill).id,name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
   r.players.push(p);s.join(r.code);lobby(r);
+ });
+ s.on('configure',o=>{
+  if(!r||r.play||r.players[0]!==p||!o||!canSet(r.mode,o.key,o.value)||r[o.key]===o.value)return;
+  r[o.key]=o.value;
+  for(const q of r.players)q.ready=false;
+  lobby(r);
  });
  s.on('ready',()=>{if(r&&!r.play){p.ready=!p.ready;lobby(r)}});
  s.on('start',()=>{if(r&&!r.play&&r.players[0]===p&&r.players.length>=2&&r.players.every(q=>q.ready))start(r)});
@@ -245,10 +268,12 @@ io.on('connection',s=>{
   if(![o.x,o.y,o.z,o.yaw,o.pitch].every(Number.isFinite))return;
   const prev={x:p.x,y:p.y,z:p.z};
   if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<10){
-   p.y=Math.max(0,Math.min(8,o.y));
-   r.nav.slide(p,o.x-p.x,o.z-p.z,.38);
+   // Subdivide packets so a fast runner cannot skip narrow cover.
+   const n=Math.max(1,Math.ceil(dist(p,o)/.42)),dx=(o.x-p.x)/n,dz=(o.z-p.z)/n;
+   p.y=Math.max(0,Math.min(r.nav.ceiling,o.y));
+   for(let j=0;j<n;j++)r.nav.slide(p,dx,dz,.38);
   }
-  p.yaw=o.yaw;p.pitch=Math.max(-1.2,Math.min(1.2,o.pitch));
+  p.yaw=o.yaw;p.pitch=Math.max(-1.52,Math.min(1.52,o.pitch));
   if(p.kit.includes(o.slot))p.slot=o.slot;
   if(r.mode!==4){
    if(o.release&&p.hook){p.hook=null;p.active=0}
@@ -258,7 +283,7 @@ io.on('connection',s=>{
     if(error)s.emit('skillError',{life:p.life,error,cd:p.cd,active:p.active,gates:p.gates,nextGate:p.nextGate,gateTime:p.gateTime,hook:p.hook,wall:p.wall});
    }
    for(const owner of r.players){
-    const w=crossing(prev,p,owner.gates);
+    const w=crossing(prev,p,owner.gates,r.nav.ceiling);
     if(!w)continue;
     warp(p,w);p.serial++;
     s.emit('warp',{...w,life:p.life,serial:p.serial});break;

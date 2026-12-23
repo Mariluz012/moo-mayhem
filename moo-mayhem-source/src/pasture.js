@@ -160,9 +160,11 @@ function makeGround(scene,region,open) {
   return {shade, lane}
 }
 
+import {makeField} from './fieldArt.js';
 import {circuit} from './circuit.js';
 import {layout} from './duel.js';
 export function makePasture(scene,stage=1,arenaId=-1) {
+  if(arenaId>=7)return makeField(arenaId,builder(scene),randomSource(652+arenaId))
   const {box,at,beam,flush} = builder(scene)
   const region=Math.floor((stage-1)/4), route=(stage-1)%4
   const open=stage%5===1, heavy=stage%5===2

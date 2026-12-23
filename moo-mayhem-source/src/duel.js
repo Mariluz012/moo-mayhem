@@ -1,5 +1,6 @@
-export const maps=['Longshot Acres','Cider Spiral','Split Quarry','Glacier Grid','Moon Ring','Furnace Cross','Rocket Ranch'];
-export const arenaStage=id=>id===6?17:id*4+1;
+import {fields,fieldFor} from './fields.js';
+export const maps=['Longshot Acres','Cider Spiral','Split Quarry','Glacier Grid','Moon Ring','Furnace Cross','Rocket Ranch',...fields.map(f=>f.name)];
+export const arenaStage=id=>fieldFor(id)?.stage??(id===6?17:id*4+1);
 // Each half is mirrored around the arena center. Last two columns set rotation and height.
 export function layout(id){
  const half=[
@@ -42,13 +43,14 @@ export function coopHit(slot,d){
  if(slot===6&&d>12)damage=10;
  return Math.round(damage*1.65);
 }
-export function duelHit(slot,p,t,boxes,travel=0){
+export const maxRange=(slot,wide)=>wide&&slot===5?145:wide&&slot===8?94:reach[slot];
+export function duelHit(slot,p,t,boxes,travel=0,wide=false){
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw),x=t.x-p.x,z=t.z-p.z;
  const d=x*dx+z*dz,off=Math.abs(x*dz-z*dx),s=Math.tan(p.pitch),y=p.y+1.72+d*s-t.y;
  const scatter=slot===7||slot===1||slot===11,melee=slot===10;
  const total=d+travel;
  const width=melee?1.1:scatter?.56+total*.098:.58;
- if(d<=0||total*Math.hypot(1,s)>reach[slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
+ if(d<=0||total*Math.hypot(1,s)>maxRange(slot,wide)||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
  // Use the same central face area for every gun, even inside a wide pellet cone.
  const head=!melee&&off<=.32&&y>=1.65&&y<=2.06;
  let damage=head?headDamage[slot]:peak[slot];

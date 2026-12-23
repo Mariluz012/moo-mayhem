@@ -1,3 +1,11 @@
+## 1.8.0 • Sky launches
+
+- Race through Windmill Valley, Copper Divide and Midnight Metro in Free for All, Team Battle and solo Test Run. Each XL map has six checkpoints, 14 launch pads and a minimap.
+- Chain grapples, dashes, Kickback and jumps up to 42 m/s. Tap jump around touchdown to rebound or hold dash to slide. Watch speed, chain and altitude on the HUD.
+- Raised the flight ceiling to 250 m. Gold pads launch you above rooftops. Extended grapple, sniper and DMR reach on XL maps.
+- Hosts can change the lobby map and time. Free for All and Team Battle also support 1–100 KOs to win. Settings reset readiness and lock when the match starts.
+- Added expanding KO rings, voxel bursts and personal elimination messages. Gold marks online headshot KOs and solo bosses.
+
 ## 1.7.0 • Rocket Ranch
 
 - Equip one ability alongside a main and a secondary. Grapple, Wall Run, Cloak, Super Jump, Stim and Portals work in campaign, Boss Rush, co-op and combat PvP. Activate with V, L3 or touch.

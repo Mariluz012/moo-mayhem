@@ -50,6 +50,9 @@ function cow(skin,hay,hat){
  return {root,dispose(){root.geometry.dispose();root.material.dispose()}};
 }
 import {maps} from './duel.js';
+import {fields,fieldPlan} from './fields.js';
+import {mapImage} from './radar.js';
+import {scored,roundTimes,scores,timeLabel} from './roomRules.js';
 export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
  let wasDown=false,serial=0;
  let flag;const beacons=[];
@@ -61,14 +64,34 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
  };
  const notice=m=>$('netNotice').textContent=m;
  for(let i=0;i<24;i++)$('map').add(new Option((i+1)+' · '+regions[Math.floor(i/4)],i+1));
+ for(const s of scores)$('hostScore').add(new Option(String(s),s));
+ for(const t of roundTimes)$('hostTime').add(new Option(timeLabel(t),t));
+ for(const [id,key] of [['hostMap','stage'],['hostScore','goal'],['hostTime','seconds']]){
+  $(id).onchange=()=>socket.emit('configure',{key,value:+$(id).value});
+ }
+ for(const [i,f] of fields.entries()){
+  const button=document.createElement('button');
+  button.style.setProperty('--tint',f.accent);
+  button.innerHTML='<b>'+f.name+'</b><small>XL · '+(f.r*2)+' × '+(f.r*2)+' m</small>';
+  button.prepend(mapImage(fieldPlan(i+7),160));
+  button.onclick=()=>{$('map').value=32+i;$('map').onchange()};
+  $('xlPicker').append(button);
+ }
+ $('map').onchange=()=>{
+  const m=$('mode').selectedIndex,selected=+$('map').value-32;
+  const field=fields[selected];
+  for(const [i,b] of Array.from($('xlPicker').children).entries())b.setAttribute('aria-pressed',i===selected);
+  $('rules').textContent=rules[m]+(field?' '+field.note+'. Cyan pads boost speed. Gold pads launch high. Red dots mark shots.':'');
+ };
  $('mode').onchange=()=>{
   const m=$('mode').selectedIndex;
-  $('rules').textContent=rules[m];
+  $('xlPicker').hidden=m!==2&&m!==3;
   while($('map').options.length>24)$('map').remove(24);
   if(m===2||m===3){
-   maps.forEach((name,i)=>$('map').add(new Option('★ '+name,25+i)));
+   maps.forEach((name,i)=>$('map').add(new Option((i>=7?'XL · ':'★ ')+name,25+i)));
    $('map').value=25;
   }else $('map').value=1;
+  $('map').onchange();
  };
  $('mode').onchange();
  const browse=()=>{
@@ -103,7 +126,22 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('room',r=>{
    room=r;$('browse').hidden=true;$('lobby').hidden=false;
    $('netTitle').textContent=r.code;
-   $('details').textContent=modes[r.mode]+' • '+(maps[r.stage-25]||'Stage '+r.stage)+' • '+(r.public?'Public':'Private')+'\n'+rules[r.mode];
+   const versus=scored(r.mode);
+   const mapName=maps[r.stage-25]||'Stage '+r.stage;
+   $('details').textContent=modes[r.mode]+' • '+mapName+' • '+(r.public?'Public':'Private')+
+    ' • '+timeLabel(r.seconds)+(versus?' • First to '+r.goal+' KOs':'');
+   $('hostRules').hidden=r.players[0].id!==socket.id;
+   if(!$('hostRules').hidden){
+    const picker=$('hostMap');
+    if(picker.dataset.mode!==String(r.mode)){
+     picker.dataset.mode=r.mode;picker.replaceChildren();
+     for(let i=0;i<24;i++)picker.add(new Option((i+1)+' · '+regions[Math.floor(i/4)],i+1));
+     if(versus)maps.forEach((name,i)=>picker.add(new Option((i>=7?'XL · ':'★ ')+name,i+25)));
+    }
+    picker.value=r.stage;
+    $('hostScore').parentElement.hidden=!versus;
+    $('hostScore').value=r.goal;$('hostTime').value=r.seconds;
+   }
    const mine=r.players.find(p=>p.id===socket.id);
    $('ready').setAttribute('aria-pressed',String(mine.ready));
    $('ready').textContent=mine.ready?'Ready ✓':'Ready up';
@@ -120,6 +158,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    if(match){$('say').textContent=line;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('say').textContent='',4500)}
   });
   socket.on('begin',m=>{
+   $('map').dataset.match=m.arenaId+25;
    match=m;wasDown=false;life=serial=sendAt=0;notice('');
    document.body.classList.add('network');$('scores').hidden=false;
    $('pause').append($('chat'));
@@ -152,9 +191,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   });
   socket.on('impact',v=>{
    if(!a)return;
-   a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
+   if(v.kill)a.fx.knockout(v.x,v.y,v.z,v.head);
+   else a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
    if(v.id===socket.id){
-    if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
+    if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
+    else if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
     else if(v.direct&&a.dueling)a.ui.announce((v.melee?'Melee':'Body')+' · '+v.damage,.34);
     a.hit=.15;a.hitKill=v.kill;a.hitHead=v.head;
     sound.play(v.kill?'pop':'hit');
@@ -214,7 +255,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    Object.assign(p,fresh(me.skill),{slot:a.kit[0],fuel:100,loading:0,x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:0,
     ground:!me.y,moo:Math.max(0,me.moo-state.time),shoot:0,swap:0,zoom:1,chill:0,dash:0,dashing:0,recoil:0,ammo:weapons.map(w=>w.max)});
    a.guard.cooldown=Math.max(0,me.guard-state.time);
-  }else if(serial===me.serial&&Math.hypot(me.x-p.x,me.z-p.z)>10){
+  }else if(serial===me.serial&&Math.hypot(me.x-p.x,me.z-p.z)>Math.max(10,Math.hypot(p.vx,p.vz)*.36)){
    Object.assign(p,{x:me.x,y:me.y,z:me.z,vx:0,vy:0,vz:0});
   }
   const coop=m<2||m===5;
@@ -290,11 +331,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    $('weapon').hidden=!me.team;$('shoot').hidden=!me.team;
   }
   $('wave').textContent=modes[m]+' • '+state.left+'s';
-  $('left').textContent=coop?'Wave '+state.wave+'/'+(m===1?6:5)+' • '+state.bots.length+' left':m===3?(me.team?'Farmers':'Cows'):m===4?(me.team?'Seeker':'Disguised as hay'):'First to 10';
+  $('left').textContent=coop?'Wave '+state.wave+'/'+(m===1?6:5)+' • '+state.bots.length+' left':m===3?(me.team?'Farmers':'Cows'):m===4?(me.team?'Seeker':'Disguised as hay'):'First to '+match.goal;
   $('bells').textContent=room.code;
   if(m===3){
    const score=[0,0];for(const q of state.players)score[q.team]+=q.score;
-   $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • You '+(me.team?'farm':'moo');
+   $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • Goal '+match.goal+' • You '+(me.team?'farm':'moo');
   }
   $('scores').textContent=state.players.map(q=>(q===me?'› ':'')+(m===3?(q.team?'F ':'C '):'')+q.name+'  '+q.score+(coop?' • '+(q.hp?q.hp+' HP':'DOWN'):'')).join('\n');
   $('netHint').textContent=blind?'Seek in '+Math.ceil(15-state.time):!p.hp?m===4?'Caught!':'Respawning in '+Math.ceil(me.respawn):coop&&state.players.some(q=>!q.hp)?'Stand close to revive':'';

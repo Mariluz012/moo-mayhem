@@ -465,3 +465,130 @@ test('A hit is immediate for every weapon and solid cover stops the center ray',
   assert.ok(target.hp<5000,weapons[slot].name);
  }
 });
+
+import {activate,cast,crossing,kick,warp,fresh} from '../src/motion.js';
+test('Reel leaves lateral momentum, release coasts, shell impulse stacks and never tunnels',()=>{
+ for(const hz of [80,120,200]){
+  const a=arena(),p=a.hero,keys=input();
+  p.vx=6;p.y=1;p.ground=false;
+  keys.skill=true;
+  for(let i=0;i<hz*.5;i++)a.controls(1/hz,keys);
+  assert.ok(p.hook&&p.vx>3&&p.vz<-14);
+  const entry=p.vz;
+  keys.skill=true;a.controls(1/hz,keys);
+  assert.equal(p.hook,null);assert.ok(Math.abs(entry-p.vz)<.3);
+  p.yaw=Math.PI;p.slot=11;keys.pressed=true;
+  a.controls(1/hz,keys);
+  assert.equal(p.ammo[11],1);assert.ok(p.vz<entry-4);close(Math.hypot(p.vx,p.vz),32);
+  for(let i=0;i<hz*2;i++)a.controls(1/hz,keys);
+  assert.ok(p.z>=-22.62&&Number.isFinite(p.x));
+ }
+ const q=arena(1,campaign(),[{x:0,z:12,w:7,d:.1,h:5}]);
+ q.hero.vx=3;kick(q.hero);
+ step(22,dt=>q.controls(dt,input()));
+ assert.ok(q.hero.z<11.58&&q.hero.x>0);
+});
+test('Super jump, downward Kickback, wall jump and stim have distinct movement effects',()=>{
+ const a=arena(),p=a.hero;
+ p.slot=11;p.pitch=-1.1;a.controls(.01,{...input(),pressed:true});
+ step(44,dt=>a.controls(dt,input()));
+ assert.ok(p.y>4);
+ Object.assign(p,fresh('leap'),{y:0,ground:true});
+ a.controls(.01,{...input(),skill:true});
+ step(60,dt=>a.controls(dt,input()));assert.ok(p.y>5.8);
+ Object.assign(p,fresh('wall'),{x:22.6,z:8,y:0,ground:true});
+ a.controls(.01,{...input(),skill:true});
+ step(50,dt=>a.controls(dt,input()));assert.ok(p.z<2.1&&p.wall);
+ a.controls(.01,{...input(),jump:true});assert.ok(!p.wall&&p.vx<-9&&p.vy>9);
+ Object.assign(p,fresh('stim'),{x:0,z:0,y:0,ground:true,chill:1});
+ const k={...input(),skill:true,moveY:-1};
+ step(100,dt=>a.controls(dt,k));assert.ok(p.z<-12&&p.cd>8);
+});
+test('Cloak stops targeting until the player fires, rescue preserves the live wave once',()=>{
+ const a=arena(),p=a.hero,enemy=spawn(a,1,5);
+ Object.assign(p,fresh('cloak'));
+ a.controls(.01,{...input(),skill:true});
+ step(100,dt=>a.updateEnemies(dt));
+ assert.equal(enemy.z,5);assert.ok(p.active>2);
+ a.controls(.01,{...input(),pressed:true});assert.equal(p.active,0);
+ a.updateEnemies(.01);assert.ok(enemy.z>5);
+ p.hp=0;const time=a.time,wave=a.wave;
+ assert.ok(a.rescue([5,11],'stim'));assert.equal(a.hero.skill,'stim');
+ assert.deepEqual(a.kit,[5,11]);assert.equal(a.hero.slot,5);
+ assert.equal(a.time,time);assert.equal(a.wave,wave);assert.equal(a.enemies[0],enemy);
+ p.hp=0;assert.equal(a.rescue([5,11],'leap'),false);
+});
+test('Portal rays stop at cover, transfer direction and block immediate feedback',()=>{
+ const a=arena(1,campaign(),[{x:0,z:0,w:3,d:2,h:3}]),p=a.hero;
+ Object.assign(p,fresh('gate'));
+ close(cast(p,a.nav).z,1);
+ assert.equal(activate(p,a.nav),undefined);close(p.gates[0].z,1.44);
+ assert.equal(activate(p,a.nav),'Recharging');
+ step(40,dt=>a.controls(dt,input()));
+ p.yaw=Math.PI/2;p.pitch=-.38;
+ assert.equal(activate(p,a.nav),undefined);assert.equal(p.gates.length,2);
+ p.z=.98;p.yaw=0;p.vx=4;p.vz=-16;p.vy=3;
+ const w=crossing({x:0,y:0,z:2.3},p,p.gates);assert.ok(w);
+ warp(p,w);close(p.vx,-16);close(p.vz,-4);close(p.vy,3);
+ assert.ok(p.x>3&&p.z===10);
+ assert.equal(crossing({x:0,y:0,z:2.3},{...p,x:0,z:1},p.gates),undefined);
+});
+
+test('Linked hitscan respects total range, near actors and cover without moving the camera',()=>{
+ const gates=[{x:0,y:0,z:5,nx:0,nz:1},{x:12,y:0,z:0,nx:-1,nz:0}];
+ const a=arena(),e=spawn(a,5,0);
+ a.hero.gates=gates;e.hp=400;
+ a.hero.slot=11;a.fire(weapons[11],false);
+ assert.equal(e.hp,400);
+ a.hero.slot=0;a.fire(weapons[0],false);assert.equal(e.hp,373);
+ assert.equal(a.cam.position.z,10);
+ const other=spawn(a,0,7);other.hp=400;
+ a.fire(weapons[0],false);assert.equal(other.hp,373);assert.equal(e.hp,373);
+ for(const obstacle of [{x:0,z:7},{x:9,z:0}]){
+  const b=arena(1,campaign(),[{...obstacle,w:1,d:1,h:3}]);
+  b.hero.gates=gates;const t=spawn(b,5,0);t.hp=400;
+  b.fire(weapons[0],false);assert.equal(t.hp,400);
+ }
+});
+
+import {checks,Course} from '../src/circuit.js';
+test('The circuit requires the rooftop and records the fastest lap per ability and profile',()=>{
+ const a=arena(),run=new Course(a.scene,'leap',false);
+ for(let lap=0;lap<2;lap++){
+  const dt=lap?2:1;
+  for(const [i,[x,z]] of checks.entries()){
+   a.time+=dt;Object.assign(a.hero,{x,y:0,z});run.update(a);
+   if(i===4){
+    assert.equal(run.index,4);
+    a.hero.y=5.4;run.update(a);
+   }
+  }
+ }
+ assert.equal(run.laps,2);assert.equal(run.best,5);
+ assert.equal(new Course(a.scene,'leap',false).best,5);
+ assert.equal(new Course(a.scene,'leap',true).best,0);
+ assert.equal(new Course(a.scene,'hook',false).best,0);
+});
+
+import {MotionView} from '../src/motionView.js';
+test('Portal views are exclusive to owners and allies, even when pooled meshes change teams',()=>{
+ const a=arena(),view=new MotionView(a.scene);
+ const gates=[{x:0,y:0,z:5,nx:0,nz:1},{x:12,y:0,z:0,nx:-1,nz:0}];
+ let calls=0;
+ a.renderer={shadowMap:{},setRenderTarget(){},clear(){},render(){calls++},getDrawingBufferSize(){}};
+ a.hero.gates=gates;view.update(a);
+ const mat=view.rings[0].material.uniforms;
+ assert.ok(mat.live.value&&mat.viewMap.value);
+ a.hero.gates=[];a.team=0;a.sharedVision=true;
+ const maker={team:0,hp:100,gates};
+ a.others=[maker];view.update(a);
+ assert.equal(mat.sealed.value,0);assert.ok(mat.live.value&&mat.viewMap.value);
+ maker.team=1;calls=0;view.update(a);
+ assert.equal(calls,0);assert.equal(mat.live.value,0);assert.equal(mat.viewMap.value,null);
+ assert.equal(mat.sealed.value,1);
+ a.sharedVision=false;maker.team=0;view.update(a);
+ assert.equal(calls,0);assert.equal(mat.sealed.value,1);
+ a.hero.gates=gates;view.update(a);
+ assert.ok(mat.live.value);assert.equal(view.rings[2].material.uniforms.sealed.value,1);
+ view.dispose();
+});

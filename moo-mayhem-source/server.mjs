@@ -1,3 +1,4 @@
+import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture} from './src/siege.js';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
 import {remember,atShot} from './src/hitscan.js';
-import {validKit,duelHit,coopHit,blocked} from './src/duel.js';
+import {maps as duelMaps,arenaStage,reach,validKit,duelHit,coopHit,blocked} from './src/duel.js';
 import {weapons} from './src/arsenal.js';
 const http=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/health')return res.end('ok');
@@ -24,7 +25,12 @@ const emit=(r,k,v)=>io.to(r.code).emit(k,v);
 const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players});
 function spawn(p,i,coop){
  const [x,z]=coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
- Object.assign(p,{x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+ Object.assign(p,fresh(p.skill),{queued:false,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+}
+function revive(p){
+ const {x,y,z,yaw}=p;
+ spawn(p,0,true);
+ Object.assign(p,{x,y,z,yaw,hp:65,shield:3});
 }
 function wave(r){
  r.wave++;
@@ -41,7 +47,7 @@ function wave(r){
 function start(r){
  r.history=[];r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=[480,420,180,180,100,180][r.mode];
  const arenaId=r.stage>24?r.stage-25:-1;
- const stage=arenaId<0?r.stage:arenaId*4+1;
+ const stage=arenaId<0?r.stage:arenaStage(arenaId);
  if(!maps.has(r.stage))maps.set(r.stage,new Navigation(makePasture(new Scene(),stage,arenaId).obstacles));
  r.nav=maps.get(r.stage);
  r.players.forEach((p,i)=>{
@@ -65,46 +71,63 @@ function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
-  if(!t.type&&!r.coop)t.respawn=3;
+  if(!t.type){
+   t.respawn=r.coop?9:3;t.queued=false;
+   t.active=0;t.gates=[];t.hook=null;
+  }
  }
 }
 function shoot(r,p,time){
  const now=performance.now()/1000;
  if(p.shot>now+.025||!p.hp||r.mode===4&&(p.team===0||r.time<15))return;
+ reveal(p);
  const gun=weapons[p.slot];p.shot=Math.max(now,p.shot)+gun.interval;
  const targets=(r.coop?r.bots:r.players).filter(t=>t.hp&&t.team!==p.team);
- let range=gun.range||60;
- const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw);
- const list=targets.map(t=>{const q=atShot(r,t,time);return {t,q,d:dist(q,p)}}).sort((a,b)=>a.d-b.d);
- for(const {t,q,d} of list){
-  if(!r.coop){
-   const result=duelHit(p.slot,p,q,r.nav.boxes);
-   if(!result)continue;
-   range=d;
-   if(t.shield<=0){
-    if(p.slot===2){
-     for(const other of targets){
+ const slope=Math.tan(p.pitch);
+ const limit=r.coop?(gun.range||80):reach[p.slot]/Math.hypot(1,slope);
+ const struck=new Set();
+ function segment(origin,travel,allowGate){
+  const dx=Math.sin(origin.yaw),dz=-Math.cos(origin.yaw);
+  const eye={x:origin.x,y:origin.y+1.72,z:origin.z};
+  const gate=allowGate?gateRay(r.players,eye,{x:dx,y:slope,z:dz},limit-travel):null;
+  const linked=gate&&!blocked(r.nav.boxes,origin,dx,dz,slope,gate.d);
+  let range=linked?gate.d:limit-travel;
+  const list=targets.map(t=>{
+   const q=atShot(r,t,time),x=q.x-origin.x,z=q.z-origin.z;
+   return {t,q,d:x*dx+z*dz,off:Math.abs(x*dz-z*dx)};
+  }).sort((a,b)=>a.d-b.d);
+  let stopped=false;
+  for(const {t,q,d,off} of list){
+   if(d<0||d>range||struck.has(t)||!t.hp)continue;
+   if(!r.coop){
+    const result=duelHit(p.slot,origin,q,r.nav.boxes,travel);
+    if(!result)continue;
+    if(t.shield<=0){
+     if(p.slot===2)for(const other of targets){
       if(other!==t&&Math.hypot(dist(other,t),other.y-t.y)<3.4&&r.nav.clear(t,other,.01))hit(r,other,22,p);
      }
+     if(p.slot===4)t.slow=r.time+1.1;
     }
-    if(p.slot===4)t.slow=r.time+1.1;
+    hit(r,t,result.amount,p,result.head,true);
+   }else{
+    const boss=t.type==='boss';
+    if(off>(boss?1.1:.72)+(d+travel)*(gun.pellets>1?.09:.014)||Math.abs(eye.y+d*slope-q.y-1.12)>(boss?2:1.24)||blocked(r.nav.boxes,origin,dx,dz,slope,d))continue;
+    const amount=coopHit(p.slot,d+travel);
+    hit(r,t,amount,p);
+    if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
+     e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
+    }
    }
-   hit(r,t,result.amount,p,result.head,true);
-   if(p.slot===3)continue;
-   break;
+   struck.add(t);
+   if(p.slot!==3){range=d;stopped=true;break}
   }
-  if(gun.range&&d>gun.range)continue;
-  const x=q.x-p.x,z=q.z-p.z;
-  if(x*dx+z*dz<0||Math.abs(x*dz-z*dx)>(t.type==='boss'?1.1:.72)+d*(p.slot===1?.09:.014)||Math.abs(p.y+1.72+d*Math.tan(p.pitch)-q.y-1.12)>(t.type==='boss'?2:1.24)||blocked(r.nav.boxes,p,dx,dz,Math.tan(p.pitch),x*dx+z*dz))continue;
-  range=d;
-  const amount=coopHit(p.slot,d);
-  hit(r,t,amount,p);
-  if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
-   e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);
+  emit(r,'trace',{id:p.id,x:eye.x,y:eye.y-(travel?0:.22),z:eye.z,dx:dx*range,dz:dz*range,dy:range*slope,color:gun.color});
+  if(linked&&!stopped){
+   const e=gate.exit;
+   segment({x:e.x,y:e.y-1.72,z:e.z,yaw:p.yaw+e.turn,pitch:p.pitch},gate.d,false);
   }
-  if(p.slot!==3)break;
  }
- emit(r,'trace',{id:p.id,x:p.x,y:p.y+1.5,z:p.z,dx:dx*range,dz:dz*range,dy:range*Math.tan(p.pitch),color:gun.color});
+ segment(p,0,p.slot!==10);
 }
 function tick(r){
  const dt=.05;
@@ -115,11 +138,14 @@ function tick(r){
  for(const [i,p] of r.players.entries()){
   p.energy=Math.min(100,p.energy+3*dt);
   p.shield=Math.max(0,p.shield-dt);
-  if(p.hp)continue;
+  cool(p,dt);
+  if(p.hp||r.mode===4)continue;
+  p.respawn=Math.max(0,p.respawn-dt);
   if(r.coop){
    p.revive=live.some(a=>dist(a,p)<3&&r.nav.clear(a,p,.01))?p.revive+dt:0;
-   if(p.revive>=2){p.hp=65;p.shield=3;p.revive=0}
-  }else if(r.mode!==4&&(p.respawn-=dt)<=0)spawn(p,i,false);
+   if(p.revive>=2){revive(p);continue}
+  }
+  if(p.queued&&!p.respawn)spawn(p,i,r.coop);
  }
  if(r.coop){
   for(const f of r.fields){
@@ -134,18 +160,20 @@ function tick(r){
   }
   if(!r.bots.length&&(!r.flag||r.flag.value===1)){
    if(r.wave===(r.mode===1?6:r.mode===5?3:5))return end(r,'Herd victory!',r.players.map(p=>p.id));
-   for(const p of r.players){p.hp=Math.min(100,p.hp+30);p.shield=2}
+   for(const p of r.players){if(!p.hp)revive(p);else p.hp=Math.min(100,p.hp+30);p.shield=2}
    wave(r);
   }
+  const visible=live.filter(q=>q.skill!=='cloak'||!q.active);
   for(const b of r.bots){
-   const t=live.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);
+   if(!visible.length)continue;
+   const t=visible.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);
    const d=dist(t,b),big=b.type==='boss';
    b.yaw=Math.atan2(t.x-b.x,t.z-b.z);b.cd-=dt;
    if(d>(b.type==='tomato'?11:1.75)||!r.nav.clear(b,t,.01)){
     const v=r.nav.steer(b,t,.45),s=dt*(b.slow>r.time?1:2.7);
     r.nav.slide(b,v.x*s,v.z*s,.45);
    }
-   if(b.cd<=0&&d<16&&r.nav.clear(b,t,.01)){
+   if(b.cd<=0&&(big||t.y<1.8||b.type!=='fork')&&d<16&&r.nav.clear(b,t,.01)){
     if(d<2)hit(r,t,big?22:11);
     else if(b.type!=='fork'){
      const fan=big?1+b.region%3:0;
@@ -191,36 +219,58 @@ io.on('connection',s=>{
    let code;
    do{code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')}while(rooms.has(code));
    const mode=Number.isInteger(o.mode)&&modes[o.mode]?o.mode:0;
-   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=((mode===2||mode===3)?30:24)?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
+   r={code,mode,stage:Number.isInteger(o.stage)&&o.stage>0&&o.stage<=((mode===2||mode===3)?24+duelMaps.length:24)?o.stage:1,players:[],public:o.public===true,max:mode<2||mode===5?4:8};
    rooms.set(code,r);
   }else{
    const a=rooms.get(clean(o.code,6).toUpperCase());
    if(!a||a.play||a.players.length>=a.max)return error('Room missing, full or playing');
    r=a;
   }
-  p={hat:Number.isInteger(o.hat)&&o.hat>=0&&o.hat<=3?o.hat:0,kit:validKit(o.kit),name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
+  p={hat:Number.isInteger(o.hat)&&o.hat>=0&&o.hat<=3?o.hat:0,kit:validKit(o.kit),skill:tactic(o.skill).id,name,id:s.id,skin:Number.isInteger(o.skin)&&o.skin>=0&&o.skin<5?o.skin:0,ready:false};
   r.players.push(p);s.join(r.code);lobby(r);
  });
  s.on('ready',()=>{if(r&&!r.play){p.ready=!p.ready;lobby(r)}});
  s.on('start',()=>{if(r&&!r.play&&r.players[0]===p&&r.players.length>=2&&r.players.every(q=>q.ready))start(r)});
  s.on('chat',v=>{if(r&&Date.now()-lastChat>600&&clean(v,120)){lastChat=Date.now();emit(r,'chat',p.name+' • '+clean(v,120))}});
+ // Only a downed player can replace equipment mid-match. Queueing early
+ // still waits for the timer, and an ally revive always takes precedence.
+ s.on('respawn',o=>{
+  if(!r?.play||p.hp||r.mode===4||!o||o.life!==p.life)return;
+  p.kit=validKit(o.kit);p.skill=tactic(o.skill).id;
+  if(o.queue===true)p.queued=true;
+ });
  s.on('move',o=>{
-  if(!r?.play||!p.hp||!o||o.life!==p.life||(!o.beacon&&!o.fire&&!o.moo&&!o.guard&&Date.now()-lastMove<12))return;
+  if(!r?.play||!p.hp||!o||o.life!==p.life||(o.serial??0)!==p.serial||(!o.skillPress&&!o.release&&!o.beacon&&!o.fire&&!o.moo&&!o.guard&&Date.now()-lastMove<12))return;
   lastMove=Date.now();
   if(![o.x,o.y,o.z,o.yaw,o.pitch].every(Number.isFinite))return;
+  const prev={x:p.x,y:p.y,z:p.z};
   if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<10){
-   p.y=Math.max(0,Math.min(5,o.y));
+   p.y=Math.max(0,Math.min(8,o.y));
    r.nav.slide(p,o.x-p.x,o.z-p.z,.38);
   }
   p.yaw=o.yaw;p.pitch=Math.max(-1.2,Math.min(1.2,o.pitch));
   if(p.kit.includes(o.slot))p.slot=o.slot;
+  if(r.mode!==4){
+   if(o.release&&p.hook){p.hook=null;p.active=0}
+   if(o.skillPress){
+    const error=activate(p,r.nav);
+    if(!error&&p.skill==='stim')p.slow=0;
+    if(error)s.emit('skillError',{life:p.life,error,cd:p.cd,active:p.active,gates:p.gates,nextGate:p.nextGate,gateTime:p.gateTime,hook:p.hook,wall:p.wall});
+   }
+   for(const owner of r.players){
+    const w=crossing(prev,p,owner.gates);
+    if(!w)continue;
+    warp(p,w);p.serial++;
+    s.emit('warp',{...w,life:p.life,serial:p.serial});break;
+   }
+  }
   if(o.beacon&&r.coop&&p.energy>=100&&p.y<.1&&!r.fields.some(f=>f.owner===p.id)){
    r.fields.push({...plant(p),owner:p.id});p.energy=0;
   }
   if(o.fire)shoot(r,p,o.viewTime);
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
-   p.moo=r.time+9;
+   reveal(p);p.moo=r.time+9;
    for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&dist(p,t)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
   }
  });

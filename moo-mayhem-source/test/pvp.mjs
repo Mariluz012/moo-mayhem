@@ -22,5 +22,22 @@ try{
  assert.equal(await a.textContent('#ammo'),'4');await a.mouse.down({button:'left'});await a.waitForFunction(()=>document.querySelector('#scores').textContent.includes('Player5  1'));
  await a.mouse.up({button:'left'});await a.mouse.up({button:'right'});await a.keyboard.press('q');
  await a.waitForFunction(()=>document.querySelector('#gun').textContent==='Haymaker axe');
- assert.deepEqual(errors,[]);console.log('PvP browser duel passed');
+ await c.waitForSelector('#down');
+ await c.screenshot({path:'scratch/airDown.png'});
+ await c.click('#changeKit');
+ await c.click('#kitList [data-slot="8"]');
+ await c.click('#kitList [data-slot="11"]');
+ await c.click('[data-skill="cloak"]');
+ await c.click('#kitDone');
+ await c.keyboard.press('r');
+ await c.waitForFunction(()=>document.querySelector('#gun').textContent==='Orchard DMR'&&document.querySelector('#hp').textContent==='100');
+ await c.keyboard.press('v');
+ await a.waitForFunction(()=>document.querySelector('.nameTag')?.hidden);
+ await c.keyboard.press('2');
+ await c.waitForFunction(()=>document.querySelector('#gun').textContent==='Kickback');
+ await c.waitForTimeout(520);
+ await c.keyboard.press('f');
+ await a.waitForFunction(()=>!document.querySelector('.nameTag')?.hidden);
+ await c.waitForFunction(()=>document.querySelector('#ammo').textContent==='1');
+ assert.deepEqual(errors,[]);console.log('PvP browser duel, rekit, respawn, cloak and reveal passed');
 }finally{await b.close()}

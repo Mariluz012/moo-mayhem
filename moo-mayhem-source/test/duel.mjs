@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {Scene} from 'three';
 import {makePasture} from '../src/pasture.js';
 import {Navigation} from '../src/navigation.js';
-import {duelHit,validKit,maps} from '../src/duel.js';
+import {duelHit,validKit,maps,arenaStage} from '../src/duel.js';
 import {chromium} from 'playwright-core';
 assert.deepEqual(validKit([5,7]),[5,9]);
 assert.deepEqual(validKit([10,10]),[0,10]);
@@ -17,11 +17,11 @@ assert.equal(duelHit(5,p,t,cover),undefined);
 assert.ok(duelHit(5,{...p,y:5,pitch:Math.atan(-5/12)},t,cover));
 const layouts=new Set();
 for(const i of maps.keys()){
- const nav=new Navigation(makePasture(new Scene(),1+i*4,i).obstacles);
+ const nav=new Navigation(makePasture(new Scene(),arenaStage(i),i).obstacles);
  layouts.add(JSON.stringify(nav.boxes));
  for(const [x,z] of [[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]])assert.equal(nav.floor({x,z},.4),0);
 }
-assert.equal(layouts.size,6);
+assert.equal(layouts.size,7);
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1080,height:680}});
@@ -29,7 +29,7 @@ try{
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.goto('http://127.0.0.1:'+(process.env.PORT||3000));
  await page.click('#loadout');
- assert.equal(await page.locator('#kitList .gunArt').count(),11);
+ assert.equal(await page.locator('#kitList .gunArt').count(),12);
  await page.click('#outfit');
  await page.click('#coats button:nth-child(2)');
  await page.click('#hats button:nth-child(3)');
@@ -40,6 +40,7 @@ try{
  await page.click('#kitDone');await page.reload();await page.click('#start');
  const gun=name=>page.waitForFunction(n=>document.querySelector('#gun').textContent===n,name);
  await gun('Fencepost sniper');
+ assert.equal(await page.isVisible('#reticle'),false);
  assert.match(await page.textContent('#portrait'),/Strawberry.*Crown/);
  await page.mouse.down({button:'right'});
  await page.waitForSelector('#scope[data-slot="5"] svg');
@@ -62,6 +63,7 @@ try{
  await page.keyboard.press('q');await gun('Haymaker axe');
  await page.keyboard.press('3');await page.waitForTimeout(400);await gun('Haymaker axe');
  await page.keyboard.press('q');await gun('Fencepost sniper');
+ assert.equal(await page.isVisible('#reticle'),false);
  assert.deepEqual(errors,[]);
- console.log('Six maps, headshots, aerial cover, loadout persistence, jet and swap passed');
+ console.log('Seven maps, headshots, aerial cover, loadout persistence, jet and swap passed');
 }finally{await browser.close()}

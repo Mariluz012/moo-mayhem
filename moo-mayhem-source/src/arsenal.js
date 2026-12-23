@@ -12,7 +12,8 @@ export const weapons = [
   {name:'Barnstorm shotgun',max:2,interval:.39,reload:1.78,pellets:12,damage:16,color:0xff704e,range:13,tip:'Two barrels. Center a close hit for maximum damage.'},
   {name:'Orchard DMR',max:10,interval:.29,reload:1.55,pellets:1,damage:57,color:0xb99aff,tip:'2× zoom. Two headshots or four body hits in PvP.'},
   {name:'Trail pistol',max:9,interval:.235,reload:1.05,pellets:1,damage:34,color:0x68c5ff},
-  {name:'Haymaker axe',max:1,interval:.36,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85}
+  {name:'Haymaker axe',max:1,interval:.36,reload:0,pellets:1,damage:145,color:0xff9955,range:2.85},
+  {name:'Kickback',max:2,interval:.34,reload:1.64,pellets:9,damage:13,color:0xffbe56,range:10}
 ];
 
 // Assemble a colored voxel model in a single draw call.
@@ -357,6 +358,20 @@ function fieldGun(i){
    b(0,4,1,5,44,5,0x985534);b(0,18,-3,7,10,15,barrel);
    b(0,17,-14,5,16,10,c);b(0,17,-20,3,19,3,silver);return;
   }
+  if(i===11){
+   // Brass break-action, twin bores, ribbed walnut grip and flip sight.
+   b(0,-2,5,13,10,18,0x823a29);b(0,-2,10,14,11,4,0xc56e39);
+   b(0,1,-3,19,11,14,black);b(0,1,-3,20,8,10,c);
+   b(0,-5,-17,16,6,13,0xa45426);
+   for(let z=-12;z>-24;z-=3)b(0,-6,z,17,5,1,0x6c3525);
+   for(const s of [-1,1]){
+    b(s*4.6,3,-19,8,8,27,barrel);b(s*4.6,7,-19,5,.65,26,grey);
+    b(s*4.6,3,-30,9,9,4,c);b(s*4.6,3,-33,7,7,3,black);
+    b(s*5,8,0,2,4,3,silver);b(s*5,10,0,2,1,3,0xff5537);
+    b(s*10,1,-3,1,4,4,black);
+   }
+   b(0,8,-27,2,3,3,c);return;
+  }
   const len=[60,34,44,50,23][i-5];
   b(0,0,0,12,11,23,black);b(0,3,0,13,6,21,c);
   b(0,7,6,4,3,6,grey);
@@ -376,7 +391,7 @@ export function makeHands() {
   const sun=new T.DirectionalLight(0xfff6da,2.16);
   sun.position.set(-2,4,1.4);
   scene.add(sun,new T.HemisphereLight(0xf8f9ff,0xffd0ac,2.18));
-  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10].map(fieldGun)];
+  const pivot=new T.Group(), guns=[blaster(0),blaster(1),honeycomb(),stormCoil(),frostbite(),...[5,6,7,8,9,10,11].map(fieldGun)];
   for(const gun of guns)gun.scale.setScalar(.008);
   const pulse=new T.PointLight(0x86eaff,0,.74,1.2);
   pulse.position.set(-.17,.084,-.34);
@@ -385,7 +400,7 @@ export function makeHands() {
   const flash=new T.Mesh(new T.BoxGeometry(.084,.084,.12),new T.MeshBasicMaterial({color:0xeeffff}));
   pivot.add(flash);
   const whiteLight=new T.Color(0xffffff);
-  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12];
+  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16,-.285],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12,.18];
 
   function draw(renderer,player,clock,aspect) {
     const f=Math.min(1,Math.max(.55,aspect/1.55));

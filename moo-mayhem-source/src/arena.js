@@ -1,3 +1,6 @@
+import {Course} from './circuit.js';
+import {gateRay,fresh,activate,cool,steer,reveal,kick,wallJump,crossing,warp} from './motion.js';
+import {MotionView} from './motionView.js';
 import {fieldBonus} from './campaign.js';
 import {capture,flagSite} from './siege.js';
 import {Flag} from './flag.js';
@@ -85,7 +88,7 @@ export class Arena {
     this.nav=new Navigation(this.pasture.obstacles);
     this.blocks=this.pasture.obstacles.map(({x,z,w,d,h})=>new T.Box3(new V(x-w/2,0,z-d/2),new V(x+w/2,h,z+d/2)));
     this.fx=new Effects(scene);
-    this.hands=makeHands();
+    this.hands=makeHands();this.motionView=new MotionView(scene);
     this.enemies=[];this.items=[];
     this.resize();
   }
@@ -112,6 +115,7 @@ export class Arena {
     this.clear();
     this.stashes?.dispose();
     this.guard?.dispose();this.beaconView?.dispose();
+    this.motionView.dispose();
     this.fx.pool.dispose();
     for(const group of [this.scene,this.hands.scene])group.traverse(m=>{
       m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();m.shadow?.dispose();
@@ -119,7 +123,7 @@ export class Arena {
     if(keepRenderer)this.renderer.renderLists.dispose();
     else this.renderer.dispose();
   }
-  start(bossOnly=false,rush=false){
+  start(bossOnly=false,rush=false,trial=false){
     this.stage??=1;this.region??=0;
     this.rush=rush&&this.progress?.canRush;
     this.waveCount=this.rush?bosses.length:waves.length;
@@ -141,12 +145,30 @@ export class Arena {
     if(!this.rush)this.stashes.reset();
     this.time=this.wave=this.score=this.kills=this.breakTime=this.hurt=this.hit=this.streak=0;
     if(bossOnly&&this.progress?.dev&&!this.rush)this.wave=4;
-    this.grace=0;this.hero={x:0,y:0,z:10,vy:0,yaw:0,pitch:0,hp:100,ground:true,slot:this.progress?.data.preferred||0,
+    this.rescued=false;this.grace=0;this.hero={...fresh(this.skill),x:0,y:0,z:10,vy:0,yaw:0,pitch:0,hp:100,shield:0,chill:0,ground:true,slot:this.kit?.[0]??this.progress?.data.preferred??0,
       dash:0,dashing:0,dashCooldown:5-this.ranks[8]*.5,
       ammo:weapons.map(w=>w.max),reload:0,loading:0,step:0,running:0,swap:0,recoil:0,moo:0,mooing:0,shoot:0};
-    this.nextWave();
+    if(trial){
+      this.stashes.clear();this.pending=[];this.guardUnlocked=this.beaconEnabled=false;this.hero.z=18;
+      this.mutator='';this.course=new Course(this.scene,this.hero.skill,this.progress?.dev);
+      this.ui.announce('Rocket Ranch • Chase the rings',2);
+    }else this.nextWave();
     this.view();
     this.draw(0);
+  }
+  rescue(kit,skill){
+    if(this.rush||this.rescued||this.hero.hp)return false;
+    this.rescued=true;this.kit=kit;
+    // Preserve wave, pickups, score, elapsed time and earned coins.
+    Object.assign(this.hero,fresh(skill),{x:0,z:10,y:0,yaw:0,pitch:0,ground:true,hp:100,shield:3,
+      chill:0,fuel:100,dash:0,dashing:0,slot:kit[0],ammo:weapons.map(g=>g.max),loading:0,shoot:0,swap:0,recoil:0,zoom:1});
+    this.nav.slide(this.hero,0,0,radius);
+    this.hurt=0;this.guard.reset();this.ui.announce('Back in the fight!',1);
+    this.sound.play('heal');return true;
+  }
+  travel(w){
+    const p=this.hero;
+    warp(p,w);this.fx.burst(p.x,p.y+1,p.z,0xffaa34,14,4);this.sound.play('warp');
   }
   nextWave(){
     this.wave++;this.chain=0;
@@ -230,7 +252,7 @@ export class Arena {
     // PvP server rays start at eye height and use the unmodified look angles.
     const bob=this.dueling||this.steady?0:.031*p.running*cos(2*p.step);
     cam.position.set(p.x,p.y+1.72+bob,p.z);
-    cam.rotation.set(this.dueling||this.steady?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,this.steady?0:sin(this.time*43)*this.hurt*.014,'YXZ');
+    cam.rotation.set(this.dueling||this.steady?p.pitch:p.pitch+p.recoil*(p.slot?.029:.011)+this.hurt*.033,-p.yaw,this.steady?0:sin(this.time*43)*this.hurt*.014+(p.lean||0),'YXZ');
     this.sky.position.copy(cam.position);
     cam.updateMatrixWorld();
   }
@@ -252,10 +274,28 @@ export class Arena {
     input.dx=input.dy=0;
     let x=key('KeyD')-key('KeyA')+moveX+(input.padX||0), z=key('KeyW')-key('KeyS')-moveY-(input.padY||0);
     p.shield=max(0,p.shield-dt);p.chill=max(0,p.chill-dt);
-    const len=hypot(x,z), speed=dt*6.85*(p.chill?.58:1)/max(1,len);
+    const len=hypot(x,z),norm=max(1,len);
+    const prev=!this.online&&p.gates.length===2?{x:p.x,y:p.y,z:p.z}:null;
+    cool(p,dt);
+    if(input.skill&&!this.noJet){
+      const wasHook=!!p.hook,error=activate(p,this.nav);
+      if(error)this.ui.announce(error,.65);
+      else{
+        this.sendSkill?.(wasHook);
+        this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump'})[p.skill]);
+        if(p.skill==='gate'){
+          const g=p.gates[1-p.nextGate];
+          this.fx.trail(new V(p.x,p.y+1.47,p.z),new V(g.x,g.y+1.25,g.z),p.nextGate?0x35cfff:0xff9432,true);
+          this.ui.announce(p.gates.length===1?'Blue set • Place orange':'Portals linked',.9);
+        }
+      }
+    }
+    input.skill=false;
     p.running+=(min(1,len)-p.running)*(1-Math.exp(-13*dt));
     p.step+=dt*p.running*9.8;
-    if(input.jump&&p.ground){
+    if(input.jump&&p.wall){
+      wallJump(p);this.sound.play('jump');
+    }else if(input.jump&&p.ground){
       p.vy=9.18;p.ground=false;this.sound.play('jump');
     }
     input.jump=false;
@@ -270,6 +310,7 @@ export class Arena {
       this.dashHits=new Set();
     }
     input.dash=false;
+    if(this.course)input.beacon=input.guard=false;
     if(input.beacon){
       input.beacon=false;
       if(this.beaconEnabled&&this.energy>=100&&!this.field?.left&&p.ground&&p.y<.1){
@@ -287,22 +328,29 @@ export class Arena {
       const travel=24*min(p.dashing,dt);
       p.dashing=max(0,p.dashing-dt);
       this.nav.slide(p,p.dashX*travel,p.dashZ*travel,radius);
+      if(!p.ground){
+        p.vx=p.dashX*19;p.vz=p.dashZ*19;p.carry=.7;
+      }
       if(this.ranks[9])for(const e of this.enemies){
         if(distance(e,p)>1.85||this.dashHits.has(e)||!this.nav.clear(p,e,.02))continue;
         this.dashHits.add(e);
         this.damage(e,55);
       }
-    }else this.nav.slide(p,speed*(x*cos(p.yaw)+z*sin(p.yaw)),speed*(x*sin(p.yaw)-z*cos(p.yaw)),radius);
+    }else steer(p,this.nav,dt,(x*cos(p.yaw)+z*sin(p.yaw))/norm,(x*sin(p.yaw)-z*cos(p.yaw))/norm);
+    const roll=p.wall?.085*(p.wall.nx*cos(p.yaw)+p.wall.nz*sin(p.yaw)):0;
+    p.lean=(p.lean||0)+(roll-(p.lean||0))*(1-Math.exp(-11*dt));
     const floor=this.nav.floor(p,radius);
     const thrust=(key('Space')||input.padJet||input.jet)&&!p.ground&&!this.noJet;
     p.fuel??=100;
     if(thrust&&p.fuel>0){
       p.fuel=max(0,p.fuel-dt*54);
-      p.vy=min(8,p.vy+dt*42);
+      if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
-    p.vy-=(this.mutator==='Moonlight surge'?16:22)*dt;p.y+=dt*p.vy;if(p.y>5){p.y=5;p.vy=min(0,p.vy)}
+    p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
+    p.y+=dt*p.vy;if(p.y>8){p.y=8;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
     if(p.ground){p.y=floor;p.vy=0}
+    if(prev){const w=crossing(prev,p,p.gates);if(w)this.travel(w)}
     p.recoil*=Math.exp(-dt*17);
     p.mooing=max(0,p.mooing-dt*2.9);
     p.swap=max(0,p.swap-dt*5.8);
@@ -321,7 +369,7 @@ export class Arena {
       }
       input.swap=undefined;
     }
-    if(input.moo&&!p.moo)this.moo();
+    if(input.moo&&!p.moo){reveal(p);this.moo()}
     input.moo=false;
     const gun=weapons[p.slot];
     if(this.progress?.dev&&this.practice?.ammo){
@@ -338,8 +386,10 @@ export class Arena {
       if(p.slot!==10&&!(this.progress?.dev&&this.practice?.ammo))p.ammo[p.slot]--;
       p.shoot=gun.interval;
       p.recoil=1;
+      reveal(p);
       this.fire(gun,input.touch||key('KeyF'));
-      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash'][p.slot]);
+      if(p.slot===11&&!this.noJet)kick(p);
+      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash','kickback'][p.slot]);
     }
     input.pressed=input.reload=false;
   }
@@ -359,31 +409,44 @@ export class Arena {
     const count=gun.pellets+(mastered&&slot===1?2:0);
     let direct=false;
     for(let i=0;i<count;i++){
-      const pierced=mastered&&slot===3?[]:null;
+      const pierced=slot===3&&(mastered||this.hero.gates.length===2)?[]:null;
       const dir=direction.clone();
       if(i){
         const theta=i*2.39996323, r=.032+i*.009;
         dir.add(new V(sin(theta)*r,cos(theta)*r,0).applyQuaternion(cam.quaternion)).normalize();
       }
-      const ray=new T.Ray(origin,dir);
-      let dist=this.wall(ray,gun.range||80), target;
-      for(const e of this.enemies){
-        if(e.hp<=0)continue;
-        const scale=e.type==='boss'?1.57:1;
-        const assist=min(aid?.76:.21,distance(this.hero,e)*(aid?.045:.008));
-        const w=.49*scale+assist;
-        const bounds=new T.Box3(new V(e.x-w,0,e.z-w),new V(e.x+w,2.17*scale+assist,e.z+w));
-        if(ray.intersectBox(bounds,vec)){
-          const d=vec.distanceTo(origin);
-          if(d<dist){
-            if(!i)direct=true;
-            if(slot===3){
-              pierced?.push(e);
-              this.damage(e,power,slot);
-              this.fx.burst(vec.x,vec.y,vec.z,gun.color,8,3);
-            }else{dist=d;target=e}
+      const ray=new T.Ray(origin.clone(),dir);
+      let dist=this.wall(ray,gun.range||80), target,source=from;
+      const portal=slot!==10&&this.hero.gates.length===2?gateRay([this.hero],origin,dir,dist):null;
+      // One linked hop per ray. Test actors before the entrance first.
+      if(portal)dist=portal.d;
+      const trace=()=>{
+        for(const e of this.enemies){
+          if(e.hp<=0||pierced?.includes(e))continue;
+          const scale=e.type==='boss'?1.57:1;
+          const assist=min(aid?.76:.21,distance(this.hero,e)*(aid?.045:.008));
+          const w=.49*scale+assist;
+          const bounds=new T.Box3(new V(e.x-w,0,e.z-w),new V(e.x+w,2.17*scale+assist,e.z+w));
+          if(ray.intersectBox(bounds,vec)){
+            const d=vec.distanceTo(ray.origin);
+            if(d<dist){
+              if(!i)direct=true;
+              if(slot===3){
+                pierced?.push(e);
+                this.damage(e,power,slot);
+                this.fx.burst(vec.x,vec.y,vec.z,gun.color,8,3);
+              }else{dist=d;target=e}
+            }
           }
         }
+      };
+      trace();
+      if(portal&&!target){
+        if(i<4)this.fx.trail(from,ray.at(dist,new V()),gun.color,!i);
+        source=new V().copy(portal.exit);
+        dir.copy(portal.dir);ray.set(source,dir);
+        dist=this.wall(ray,(gun.range||80)-portal.d);
+        trace();
       }
       const end=ray.at(dist,new V());
       if(target)this.damage(target,boosted(target,power),slot);
@@ -407,8 +470,8 @@ export class Arena {
           if(enemy!==target)this.damage(enemy,splash,slot);
         }
       }
-      if(slot===3)this.fx.lightning(from,end);
-      if(pierced?.length){
+      if(slot===3)this.fx.lightning(source,end);
+      if(mastered&&pierced?.length){
         const first=pierced.sort((a,b)=>distance(a,this.hero)-distance(b,this.hero))[0];
         const start=new V(first.x,1.3,first.z);
         let next, reach=5.2;
@@ -426,7 +489,7 @@ export class Arena {
         }
       }
       if(dist<78)this.fx.burst(end.x,end.y,end.z,gun.color,i?2:6,2.15);
-      if(i<4)this.fx.trail(from,end,gun.color,!i);
+      if(i<4)this.fx.trail(source,end,gun.color,!i);
     }
     // One center hit per trigger, regardless of pellet count or splash.
     if(this.progress&&!this.rush&&this.chain<6&&!this.breakTime){
@@ -573,6 +636,10 @@ export class Arena {
       e.flash=max(0,e.flash-dt);
       e.sticky=max(0,e.sticky-dt);
       e.frozen=max(0,e.frozen-dt);
+      if(p.skill==='cloak'&&p.active){
+        e.attack=0;e.animate(this.time,0,0,e.flash/.14);
+        continue;
+      }
       if(boss&&!e.stun){
         e.cast-=dt;
         if(e.cast<=0){
@@ -640,6 +707,7 @@ export class Arena {
     this.hit=max(0,this.hit-dt);
     this.energy=min(100,this.energy+dt*3);
     this.controls(dt,input);
+    if(this.course){this.course.update(this);this.guard.update(this,dt);return}
     if(this.field?.left)pulse(this.field,dt,[this.hero],this.enemies,this.nav,(e,n)=>this.damage(e,n));
     if(this.stashes.update(dt,this.hero)){
       const p=this.hero;
@@ -698,6 +766,7 @@ export class Arena {
     this.pasture.update(this.time);
     this.fx.update(dt);
     this.view();
+    this.motionView.update(this);
     renderer.clear();
     renderer.render(this.scene,this.cam);
     if(!(this.hero.zoom>1))this.hands.draw(renderer,this.hero,this.time,this.aspect);

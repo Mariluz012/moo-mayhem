@@ -160,6 +160,7 @@ function makeGround(scene,region,open) {
   return {shade, lane}
 }
 
+import {circuit} from './circuit.js';
 import {layout} from './duel.js';
 export function makePasture(scene,stage=1,arenaId=-1) {
   const {box,at,beam,flush} = builder(scene)
@@ -579,6 +580,12 @@ export function makePasture(scene,stage=1,arenaId=-1) {
     at(0,0,0,side*quarter,()=>{
       for (let i=0;i<16;i++) {
         const x = -23.6+i*2.95
+        // Mark the upper grapple rail without obstructing sight lines.
+        if(i%4===0){
+          box(x,3,-23.55,.16,6,.16,0x41405a)
+          box(x,6,-23.55,.44,.28,.44,0x74faff)
+          box(x+5.9,6,-23.55,11.8,.055,.055,0x385672)
+        }
         const h = range(1.44,1.6)
         box(x,h/2,-23.6,.34,h,.36,region===5?basalt:pick([0x9c5437,0xaa5b34,0x98502b]))
         box(x,h,-23.6,.36,.1,.38,region===5?brass:region===4?0x75faff:region===3?0xeef9ff:0xdb9451)
@@ -750,7 +757,8 @@ export function makePasture(scene,stage=1,arenaId=-1) {
   ][region]
   const positions=flanks.slice()
   if(!open)for(let i=0;i<(heavy?10:4+route);i++)positions.push(central[(i+3*route)%central.length])
-  if(arenaId>=0)layout(arenaId).forEach(([x,z,t,h],i)=>stack(x,z,i%4<2?'crate':'hay',!!h,!!t))
+  if(arenaId===6)circuit({obstacles,box,at,flush,shade})
+  else if(arenaId>=0)layout(arenaId).forEach(([x,z,t,h],i)=>stack(x,z,i%4<2?'crate':'hay',!!h,!!t))
   else positions.forEach(([x,z],i)=>{
     const straw=heavy?i%4!==0:region===0?[1,3,5,6,7,8,9].includes(i):(i+route)%4===0
     const high=heavy?i%3!==2:region===0?[0,1,4,5,7,9].includes(i):(i+route)%3===1

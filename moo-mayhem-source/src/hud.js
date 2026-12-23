@@ -1,3 +1,5 @@
+import {tactic} from './motion.js';
+import {badge} from './insignia.js';
 import {sight} from './sights.js';
 import {flagHint} from './flag.js';
 import {bosses} from './campaign.js';
@@ -75,12 +77,34 @@ export class Hud {
     set('ammo',p.slot===10?'∞':ammo);
     const scope=$('scope');
     scope.hidden=!(p.zoom>1);
-    $('reticle').hidden=!scope.hidden;
+    $('reticle').hidden=!scope.hidden||p.slot===5;
+    $('world').classList.toggle('noSight',p.slot===5);
     if(!scope.hidden&&scope.dataset.slot!==String(p.slot)){
       scope.dataset.slot=p.slot;
       scope.innerHTML=sight(p.slot,gun.color);
     }
     set('jetMeter',game.noJet?'':'JET '+Math.round(p.fuel??100)+'%');
+    const speed=Math.hypot(p.vx,p.vz);
+    set('speed',!game.noJet&&speed>7?Math.round(speed)+' M/S':'');
+    const meter=$('skillMeter'),button=$('skill'),t=tactic(p.skill);
+    meter.hidden=button.hidden=game.noJet===true;
+    if(meter.dataset.skill!==p.skill){
+      meter.dataset.skill=p.skill;meter.style.setProperty('--accent',t.color);
+      meter.querySelector('i').innerHTML=button.innerHTML=badge(t);
+      meter.querySelector('span').textContent=t.name;
+      button.setAttribute('aria-label',t.name);
+    }
+    const status=p.hook?'Release':p.wall?'Jump off':p.active?'Active '+p.active.toFixed(1)+'s':
+      p.cd?Math.ceil(p.cd)+'s':p.skill==='gate'?(p.nextGate?'Fire orange':'Fire blue'):'Ready';
+    const detail=p.skill==='gate'&&p.gates.length===2?status+' · '+Math.ceil(p.gateTime)+'s left':status;
+    const caption=meter.querySelector('small');
+    if(caption.textContent!==detail)caption.textContent=detail;
+    meter.style.setProperty('--fill',Math.min(100,100*(1-p.cd/t.delay))+'%');
+    meter.classList.toggle('live',!!p.active);
+    button.style.opacity=p.cd&&!p.active?.58:1;
+    const countText=String(p.active?Math.ceil(p.active):p.cd?Math.ceil(p.cd):p.skill==='gate'?(p.nextGate?'B':'A'):'');
+    if(button.dataset.time!==countText)button.dataset.time=countText;
+    if(p.skill==='cloak'&&p.active)set('prompt','Invisible · '+p.active.toFixed(1)+'s');
     set('gun',gun.name);
     $('gun').classList.toggle('mastered',!!game.progress?.mastered(p.slot));
     const gunColor='#'+gun.color.toString(16).padStart(6,'0');
@@ -99,6 +123,14 @@ export class Hud {
     $('boss').hidden=!earl;
     if(earl)$('boss').firstChild.nodeValue=bosses[game.bossRegion];
     if(earl)$('boss').querySelector('.bar div').style.width=(100*earl.hp/earl.maxHp)+'%';
+    if(game.course){
+      const run=game.course;
+      set('wave','Rocket Ranch · '+(run.index+1)+'/6');
+      set('left',run.hint||'Chase the rings');
+      set('score',run.laps+' laps');
+      set('bells',run.best?'Best '+run.best.toFixed(2)+'s':'Test run');
+      set('runStats',(run.elapsed||0).toFixed(2)+'s');
+    }
     let count=0;
     for(const e of enemies){
       pos.set(e.x,1.3,e.z).project(cam);

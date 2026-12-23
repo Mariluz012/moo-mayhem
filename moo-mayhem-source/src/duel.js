@@ -1,4 +1,5 @@
-export const maps=['Longshot Acres','Cider Spiral','Split Quarry','Glacier Grid','Moon Ring','Furnace Cross'];
+export const maps=['Longshot Acres','Cider Spiral','Split Quarry','Glacier Grid','Moon Ring','Furnace Cross','Rocket Ranch'];
+export const arenaStage=id=>id===6?17:id*4+1;
 // Each half is mirrored around the arena center. Last two columns set rotation and height.
 export function layout(id){
  const half=[
@@ -11,7 +12,7 @@ export function layout(id){
  ][id];
  return half.flatMap(([x,z,t,h])=>[[x,z,t,h],[-x,-z,t,h]]);
 }
-export const mainSlots=[0,1,2,3,4,5,6,7,8], backups=[9,10];
+export const mainSlots=[0,1,2,3,4,5,6,7,8], backups=[9,10,11];
 export function validKit(k){
  return [mainSlots.includes(k?.[0])?k[0]:0,backups.includes(k?.[1])?k[1]:9];
 }
@@ -28,29 +29,31 @@ export function blocked(boxes,p,dx,dz,slope,d){
  }
  return false;
 }
-export const reach=[46,17,32,48,34,68,28,12,52,26,2.85];
+export const reach=[46,17,32,48,34,68,28,12,52,26,2.85,10];
 // Base hits on an unshielded target. The axe has no precision bonus.
-export const peak=[17,57,50,37,51,54,11,72,28,20,68];
-export const headDamage=[38,88,80,76,92,125,26,115,62,44,68];
-export const coopPower=[26,86,58,51,78,117,15,112,49,28,101];
+export const peak=[17,57,50,37,51,54,11,72,28,20,68,53];
+export const headDamage=[38,88,80,76,92,125,26,115,62,44,68,85];
+export const coopPower=[26,86,58,51,78,117,15,112,49,28,101,72];
 export function coopHit(slot,d){
  let damage=coopPower[slot];
  if(slot===1&&d>=7)damage=39;
+ if(slot===11)damage*=Math.max(.25,1-Math.max(0,d-3)*.115);
  if(slot===7&&d>=6)damage=55;
  if(slot===6&&d>12)damage=10;
  return Math.round(damage*1.65);
 }
-export function duelHit(slot,p,t,boxes){
+export function duelHit(slot,p,t,boxes,travel=0){
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw),x=t.x-p.x,z=t.z-p.z;
  const d=x*dx+z*dz,off=Math.abs(x*dz-z*dx),s=Math.tan(p.pitch),y=p.y+1.72+d*s-t.y;
- const scatter=slot===7||slot===1,melee=slot===10;
- const width=melee?1.1:scatter?.56+d*.098:.58;
- if(d<=0||d*Math.hypot(1,s)>reach[slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
+ const scatter=slot===7||slot===1||slot===11,melee=slot===10;
+ const total=d+travel;
+ const width=melee?1.1:scatter?.56+total*.098:.58;
+ if(d<=0||total*Math.hypot(1,s)>reach[slot]||off>width||y<0||y>2.25||blocked(boxes,p,dx,dz,s,d))return;
  // Use the same central face area for every gun, even inside a wide pellet cone.
  const head=!melee&&off<=.32&&y>=1.65&&y<=2.06;
  let damage=head?headDamage[slot]:peak[slot];
- if(scatter)damage*=Math.max(.18,1-Math.max(0,d-3)*(slot===1?.043:.095)-off/width*.6-(head?0:Math.abs(y-1.26)*.16));
- if(slot===6)damage*=Math.max(.46,1-Math.max(0,d-9)*.046);
- if(slot===9)damage*=Math.max(.68,1-Math.max(0,d-10)*.03);
+ if(scatter)damage*=Math.max(.18,1-Math.max(0,total-3)*(slot===1?.043:slot===11?.115:.095)-off/width*.6-(head?0:Math.abs(y-1.26)*.16));
+ if(slot===6)damage*=Math.max(.46,1-Math.max(0,total-9)*.046);
+ if(slot===9)damage*=Math.max(.68,1-Math.max(0,total-10)*.03);
  return {head,amount:Math.round(damage)};
 }

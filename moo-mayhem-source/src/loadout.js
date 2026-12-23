@@ -1,3 +1,5 @@
+import {tactic,tactics} from './motion.js';
+import {badge} from './insignia.js';
 import {optics} from './sights.js';
 import {weapons} from './arsenal.js';
 import {mainSlots,backups,validKit,peak,headDamage,reach,coopHit} from './duel.js';
@@ -10,6 +12,7 @@ export function setupKit(progress){
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}};
  const solo=()=>validKit([mainSlots.includes(data.special)&&data.special>=5?data.special:progress.data.preferred,data.back]);
  const net=()=>validKit(data.net);
+ const ability=net=>tactic(data[net?'netSkill':'skill']);
  const tips=[
   'Track moving targets with steady automatic fire.',
   'A wider spread and six shells give you room to miss.',
@@ -21,9 +24,10 @@ export function setupKit(progress){
   'Aim center mass up close. Swap after the second shot.',
   'Hold aim for 2× zoom and chain precise hits.',
   'Finish a wounded rival while your main gun is empty.',
-  'Dash into reach and swing. No ammo required.'
+  'Dash into reach and swing. No ammo required.',
+  'A double-barrel secondary. Shoot down to launch upward or behind you for speed.'
  ];
- const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee'];
+ const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee','Double barrel'];
  const tint=i=>'#'+weapons[i].color.toString(16).padStart(6,'0');
  const picture=i=>'<i class="gunArt" data-art="'+i+'"></i>';
  let online=false;
@@ -31,18 +35,28 @@ export function setupKit(progress){
  lobby.id='netLoadout';
  $('netKit').append(lobby);
  function summary(){
-  lobby.innerHTML=net().map(i=>'<span>'+picture(i)+weapons[i].name+'</span>').join('')+'<b>Edit ›</b>';
+  $('loadout').querySelector('i').dataset.art=solo()[0];
+  $('loadout').querySelector('b').innerHTML=badge(ability(false))+ability(false).name;
+  $('returnKit').innerHTML=net().map(i=>'<span>'+picture(i)+weapons[i].name+'</span>').join('')+'<span>'+badge(ability(true))+ability(true).name+'</span>';
+  lobby.innerHTML=net().map(i=>'<span>'+picture(i)+weapons[i].name+'</span>').join('')+'<span>'+badge(ability(true))+ability(true).name+'</span><b>Edit ›</b>';
  }
  summary();
- function draw(isOnline=false){
+ function draw(isOnline=false,matchMode){
   online=isOnline;
   const pair=online?net():solo();
   const root=$('kitList'),info=$('kitInfo');
-  const mode=$('mode').selectedIndex;
+  const mode=matchMode??$('mode').selectedIndex;
+  $('outfit').hidden=matchMode!==undefined;
+  $('tryKit').hidden=online||document.body.dataset.state==='over';
   const coop=online&&[0,1,5].includes(mode);
   const pvp=online&&!coop;
   $('kitMode').textContent=online?(coop?'Co-op · Base gear':'PvP · No upgrades'):'Campaign';
   root.replaceChildren();
+  $('tactics').replaceChildren();
+  const abilityPreview=t=>{
+   info.style.setProperty('--accent',t.color);
+   info.innerHTML='<div class="gunStage skillStage"><strong>Ability</strong>'+badge(t)+'<small>'+t.delay+'s cooldown</small></div><h3>'+t.name+'</h3><p>'+t.tip+'</p><div class="gunMeta">'+t.trick+'</div><small>'+(mode===4&&online?'Disabled in Hide and Seek':'One ability per loadout')+'</small>';
+  };
   function preview(i){
    const g=weapons[i],melee=i===10,locked=!online&&!progress.dev&&weaponUnlocks[i]>progress.data.cleared;
    info.style.setProperty('--accent',tint(i));
@@ -57,12 +71,16 @@ export function setupKit(progress){
     (locked?'Unlock after stage '+weaponUnlocks[i]:head?'Headshot · '+headDamage[i]+' damage':pvp?'Peak damage · No headshot bonus':coop?'Close-range damage':bonus)+'</small>';
   }
   function paint(){
+   const t=ability(online);
+   for(const el of $('tactics').children)el.setAttribute('aria-pressed',String(t.id===el.dataset.skill));
+   $('equipped').textContent=pair.map(i=>weapons[i].name).join('  +  ')+'  /  '+t.name;
+   summary();
    for(const el of root.querySelectorAll('button'))el.setAttribute('aria-pressed',String(pair.includes(+el.dataset.slot)));
   }
   for(const [n,slots] of [mainSlots,backups].entries()){
    const row=document.createElement('div');
    row.className=n?'backupGrid':'mainGrid';
-   root.insertAdjacentHTML('beforeend','<h4>'+(n?'02 &nbsp; Backup':'01 &nbsp; Main weapon')+'</h4>');
+   root.insertAdjacentHTML('beforeend','<h4>'+(n?'02 &nbsp; Secondary':'01 &nbsp; Main weapon')+'</h4>');
    root.append(row);
    for(const i of slots){
     const locked=!online&&!progress.dev&&weaponUnlocks[i]>progress.data.cleared;
@@ -75,7 +93,7 @@ export function setupKit(progress){
      preview(i);
      if(locked)return;
      pair[n]=i;
-     if(online){data.net=pair;summary()}
+     if(online)data.net=pair;
      else if(n)data.back=i;
      else{data.special=i;if(i<5)progress.equip(i)}
      save();paint();
@@ -83,8 +101,18 @@ export function setupKit(progress){
     row.append(b);
    }
   }
-  root.onpointerleave=()=>preview(pair[0]);
+  for(const t of tactics){
+   const b=document.createElement('button');
+   b.dataset.skill=t.id;b.style.setProperty('--accent',t.color);
+   b.innerHTML=badge(t)+'<span>'+t.name+'</span>';
+   b.onfocus=b.onpointerenter=()=>abilityPreview(t);
+   b.onclick=()=>{
+    data[online?'netSkill':'skill']=t.id;save();paint();abilityPreview(t);
+   };
+   $('tactics').append(b);
+  }
+  $('kit').scrollTop=0;
   paint();preview(pair[0]);
  }
- return {solo,net,online:()=>online,open:draw,equip(slot){data.special=slot;save()}};
+ return {solo,net,summary,ability:n=>ability(n).id,online:()=>online,open:draw,equip(slot){data.special=slot;save();summary()}};
 }

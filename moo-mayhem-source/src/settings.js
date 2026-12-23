@@ -1,7 +1,7 @@
 const actions={
  KeyW:'Forward',KeyS:'Back',KeyA:'Left',KeyD:'Right',Space:'Jump / jet',ShiftLeft:'Dash',
  KeyF:'Fire',KeyC:'Aim',KeyR:'Reload',KeyQ:'Swap',Digit1:'Main',Digit2:'Backup',
- KeyE:'Power Moo',KeyG:'Guard',KeyB:'Beacon',KeyT:'Chat',KeyP:'Pause',KeyM:'Mute',
+ KeyV:'Ability',KeyE:'Power Moo',KeyG:'Guard',KeyB:'Beacon',KeyT:'Chat',KeyP:'Pause',KeyM:'Mute',
  ArrowUp:'Look up',ArrowDown:'Look down',ArrowLeft:'Look left',ArrowRight:'Look right'
 };
 const sliders=[
@@ -24,21 +24,26 @@ export function preferences(input,sound){
  function load(data){
   for(const [id,,lo,hi,value] of sliders)opts[id]=Number.isFinite(data?.[id])?Math.min(hi,Math.max(lo,data[id])):value;
   for(const id in flags)opts[id]=typeof data?.[id]==='boolean'?data[id]:id==='wheel';
-  const codes=Object.keys(actions).map(k=>data?.keys?.[k]);
-  Object.assign(keys,codes.every(valid)&&new Set(codes).size===codes.length?data.keys:defaults);
+  const next={};
+  for(const k in actions)next[k]=data?.keys?.[k];
+  // Preserve older remaps, including players who had already used V.
+  if(!next.KeyV)next.KeyV=['KeyV','KeyX','KeyZ',...Object.keys(defaults)].find(v=>!Object.values(next).includes(v));
+  const codes=Object.values(next);
+  Object.assign(keys,codes.every(valid)&&new Set(codes).size===codes.length?next:defaults);
  }
  function apply(){
   sound.levels(opts);
-  for(const [id,code] of Object.entries({dashMeter:'ShiftLeft',beaconMeter:'KeyB',guardMeter:'KeyG',power:'KeyE'}))
+  for(const [id,code] of Object.entries({skillMeter:'KeyV',dashMeter:'ShiftLeft',beaconMeter:'KeyB',guardMeter:'KeyG',power:'KeyE'}))
    $(id).querySelector('kbd').textContent=short(keys[code]);
+  $('abilityKey').textContent=short(keys.KeyV);
   if(!input.pad){
    const names=['KeyW','KeyA','KeyS','KeyD'].map(k=>short(keys[k])).join(' ');
    $('controlsHint').textContent=names+' move • Mouse aim • Click fire • '+short(keys.KeyQ)+' swap • '+short(keys.ShiftLeft)+' dash';
    const guide=[names,'Mouse','Click',short(keys.Space),short(keys.KeyQ),short(keys.KeyR),short(keys.KeyE),'Esc',short(keys.ShiftLeft),short(keys.Digit1)+' / '+short(keys.Digit2)];
    document.querySelectorAll('#how .desktop.guide kbd').forEach((el,i)=>el.textContent=guide[i]);
-   document.querySelector('#how .desktop.tip').textContent='Play locks the mouse. '+short(keys.KeyF)+' fires. Clear stage 8 to reflect shots with '+short(keys.KeyG)+'.';
+   document.querySelector('#how .desktop.tip').textContent=short(keys.KeyV)+' ability · '+short(keys.KeyB)+' beacon · '+short(keys.KeyG)+' guard · Hold jump to fly.';
   }
-  $('kit').querySelector('footer span').textContent=short(keys.KeyQ)+' to swap · Hold jump to fly · Aim to zoom';
+  $('kit').querySelector('footer span').textContent=short(keys.KeyQ)+' swap · '+short(keys.KeyV)+' ability';
  }
  function save(){
   apply();

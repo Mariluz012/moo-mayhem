@@ -25,7 +25,8 @@ writeFileSync(dir+'/START HERE.txt',`MOO MAYHEM • Friends edition
 5. Select Multiplayer, enter a name and create a private room. Give friends
    the six-character code. Each player clicks Ready up, then the host starts.
    If the host uses localhost, share the LAN address and code, not a localhost link.
-6. Click the game to capture your mouse. WASD move, click/F shoot, 1-5 weapons,
+6. Click the game to capture your mouse. WASD move, click/F shoot, 1/2 select weapons,
+   V uses your chosen ability. R reloads or queues a respawn.
    E Power Moo, Shift dash, G shield. T opens chat. The match continues while paused.
    Revive teammates by standing close for 2 seconds.
 7. Close the server window to stop all rooms. No port forwarding is needed.

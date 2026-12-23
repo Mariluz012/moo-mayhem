@@ -1,6 +1,6 @@
 export const optics=[
  ['Halo',1.5],['Twin arc',1.3],['Honeycomb',1.6],['Split rail',1.85],['Glacier',1.6],
- ['Longview',3],['Reflex',1.35],['Buck ring',1.25],['Ranger',2],['Pinpoint',1.5],['Cleaver',1.15]
+ ['Longview',3],['Reflex',1.35],['Buck ring',1.25],['Ranger',2],['Pinpoint',1.5],['Cleaver',1.15],['Twin flare',1.25]
 ];
 const marks=[
  'M-12 0h6M6 0h6M0 6v6',
@@ -13,7 +13,8 @@ const marks=[
  'M-9 0A9 9 0 1 0 9 0A9 9 0 1 0 -9 0M-13 0H-8M8 0H13',
  'M-44 0H-6M6 0H44M-4 4L0 1L4 4M0 6V44M-3 10H3M-2 16H2',
  'M-5 0H-2M2 0H5M0 2V6',
- 'M-6 -6L-3 -3M6 -6L3 -3M-6 6L-3 3M6 6L3 3'
+ 'M-6 -6L-3 -3M6 -6L3 -3M-6 6L-3 3M6 6L3 3',
+ 'M-4 -6H-10V6H-4M4 -6H10V6H4M-2 4L0 2L2 4'
 ];
 export function sight(i,color){
  const precision=i===5||i===8,c='#'+color.toString(16).padStart(6,'0');

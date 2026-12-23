@@ -1,6 +1,33 @@
-# Moo Mayhem 1.6
+# Moo Mayhem 1.7
 
 Play as Bessie, a pregnant cow fighting to defend her pasture. Survive five waves per stage, dodge the regional boss, and clear all 24 stages. Finish stage 12 to unlock a six-fight Boss Rush.
+
+## Movement lab
+
+Open **Loadout** and pick one main, one secondary and one ability. Start a **Test run** to practice on Rocket Ranch. Chase the six green markers, including the rooftop fifth checkpoint. Hold jump to fly up to it. Timing starts when you move. Your best lap for each ability is saved separately for normal and dev play. Use Pause → Edit loadout to try another setup. This course awards no campaign coins or online XP. Rocket Ranch is also available in Free for All and Team Battle.
+
+Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldowns start when you activate an ability. Jetpack, dash and existing powers keep their own controls. Hide and Seek disables the mobility slot and shotgun boost.
+
+| Ability | Cooldown | How to use it |
+| --- | --- | --- |
+| Grapple | 4 s | Aim at cover, ground or the high rail above the fence. Tap to reel, strafe to swing and tap again to detach early. The tether releases automatically after 2.3 s or near the anchor. |
+| Wall run | 5 s | Get within a metre of a wall, face along it and activate. Jump off during the 2.6 s run to kick away. |
+| Cloak | 13 s | Hide from rivals and enemy targeting for 4 s. Firing or Power Moo breaks the cloak. Hazards and incoming attacks still hurt. |
+| Super jump | 6 s | Jump higher, even in midair. Keep moving to carry your horizontal velocity. |
+| Stim | 10 s | Clear chill and sprint at 1.8× speed for 4 s. |
+| Portals | 3 s | Aim at a surface to fire blue. After 0.32 s fire orange. Both stay linked for 20 s. Fire again to replace the older opening. |
+
+Enter a portal from the glowing front. Only the owner and their teammates can see the live exit. In Free for All only the owner gets the view. Rivals see an opaque, striped surface and can still travel or shoot through. Travel rotates your aim and momentum into the new direction. Firearms can shoot through one linked pair per shot. The distance on both sides counts toward weapon range. The two nearest visible front-facing openings show live views to limit rendering cost. No recursive views. Online traversal waits for the server.
+
+**Kickback** is a two-shell double-barrel secondary. Look down and fire to launch upward. Turn away from your route and fire to accelerate, or fire forward to brake. The impulse stacks with swings and jumps up to a horizontal speed of 32 m/s. A short landing slide lets you chain moves. At close range it hits for up to 53 body or 85 head damage in PvP, with a 10 m limit.
+
+## Returning after a KO
+
+Choose **Edit loadout** on the defeat screen, then **Done**. Press **R**, X on Xbox, Square on PlayStation or the Respawn button. The keyboard respawn shortcut stays R if you rebind reload.
+
+- In Free for All and Team Battle, queue early or take your time choosing. You return after the three-second minimum. The match clock keeps running.
+- In co-op, queue for a nine-second return while a teammate is alive. A teammate can still revive you sooner. A full wipe ends the run.
+- In solo campaign, one rescue per stage attempt restores you in the current wave with three seconds of protection. The next death allows a stage retry. Boss Rush keeps its one-life rule and Hide and Seek keeps caught players out.
 
 ## Settings and hitscan
 
@@ -12,11 +39,11 @@ In campaign waves, land six consecutive center hits for **Deadeye**. A miss brea
 
 ## Loadouts and aerial duels
 
-Open **Loadout** on the home screen before solo play. In Multiplayer, choose **Edit** beside the weapon pictures before creating or joining a room. Hover or focus a card to inspect its sight and stats. Select one main and one backup. Damage is the maximum for a centered body hit before campaign bonuses. Both choices are saved in this browser separately from campaign backups. Choose a primary and either a Trail pistol or a Haymaker axe. Swap with Q, the wheel, Y or Triangle.
+Open **Loadout** on the home screen before solo play. In Multiplayer, choose **Edit** beside the weapon pictures before creating or joining a room. Hover or focus a card to inspect its sight and stats. Select one main and one backup. Damage is the maximum for a centered body hit before campaign bonuses. Selections are saved in this browser separately from campaign backups. Secondary choices include the Trail pistol, Haymaker axe and Kickback. Swap with Q, the wheel, Y or Triangle.
 
 Try the Fencepost sniper (3× zoom), Hornet SMG, Barnstorm shotgun or Orchard DMR (2× zoom). The new gear is available immediately. The original five primaries retain their campaign upgrades and mastery. Multiplayer gives everyone equal access.
 
-In Free for All and Team Battle, choose any of six starred maps or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper deals 125 damage to the head and 54 to the body. Both shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
+In Free for All and Team Battle, choose any of seven starred maps or the original 24 stages. Every firearm rewards precise hits to the center of the face. Horns and hats give no bonus. The sniper hides its hip-fire reticle and deals 125 damage to the head and 54 to the body. Shotguns need a centered shot for bonus damage. The axe and splash damage never score headshots. Keep the SMG close or line up both barrels of the shotgun. Fly over low cover to open a firing angle. Hold jump for thrust and land to recharge. Hide and Seek disables flight. On touch, hold ◎ for zoom.
 
 ## Optics, outfits and fair play
 
@@ -24,7 +51,7 @@ Hold right click and left click together to aim and fire. Release either indepen
 
 Open **Skins** in Loadout or Multiplayer. Pick a coat and headwear. The portrait appears on the HUD and other players see the outfit on your cow. Farmers and disguised hay bales retain their mode-specific models. Lavender and Caramel unlock at 100 and 200 multiplayer XP. Outfits are cosmetic.
 
-Campaign shop ranks, mastery, ability upgrades, practice settings and field perks stay out of PvP. The new solo KO perks unlock at stages 2 (pistol reduces Moo cooldown), 4 (axe heals), 6 (SMG ammo), 8 (DMR jet fuel), 10 (sniper round) and 12 (shotgun refreshes dash). PvP always uses base gear.
+Campaign shop ranks, mastery, ability upgrades, practice settings and field perks stay out of PvP. The new solo KO perks unlock at stages 2 (pistol reduces Moo cooldown), 4 (axe heals), 5 (Kickback reduces ability cooldown by 2 s), 6 (SMG ammo), 8 (DMR jet fuel), 10 (sniper round) and 12 (shotgun refreshes dash). PvP always uses base gear.
 
 In PvP the SMG beats the blaster up close but loses damage beyond 9 m. The pistol is most effective within 10 m. Berry Burst keeps its spread effective farther than the two-shot Barnstorm. Honeycomb splashes nearby rivals, Storm Coil pierces lined-up targets and Frostbite slows on hit. Run `node test/balance.mjs` for ideal time to defeat a 100 HP opponent with body hits at 2, 8, 18 and 35 m. Infinity means out of range.
 
@@ -37,6 +64,7 @@ Connect via USB or Bluetooth, open the HTTPS game in Chrome or Edge, click the p
 | Move / aim | Left / right stick | Left / right stick |
 | Fire / fine aim | RT / LT | R2 / L2 |
 | Jump / dash | A / B | Cross / Circle |
+| Ability / respawn | Left stick click / X | L3 / Square |
 | Reload / next gun | X / Y | Square / Triangle |
 | Guard / Power Moo | LB / RB | L1 / R1 |
 | Beacon / cycle guns | D-pad up / left or right | D-pad up / left or right |
@@ -78,7 +106,7 @@ The workspace preview is personal. To share a public game link, deploy the sourc
 
 In **Flag Siege**, stand inside the ring for eight seconds. Each additional teammate inside adds 50% capture speed. Farmers turn the ring red and halt progress until you clear them. Each flag gives everyone 10 bonus XP and 25 beacon charge.
 
-In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All five weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
+In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All twelve weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
 
 Earn 5 XP per KO, 15 shared XP per defeated boss and 50 XP for winning. Every 100 XP gives a level. Lavender and Caramel unlock at 100 and 200 XP. Online XP is local to the browser and server address and separate from solo coins, dev saves and backup files.
 
@@ -99,6 +127,8 @@ Open **Moo Mayhem.html** with a modern WebGL 2 browser. Click **Play** or press 
 | Dash | Shift with movement, or just Shift to go forward |
 | Swap weapon | Q or mouse wheel |
 | Choose a weapon | 1 main, 2 backup |
+| Loadout ability | V |
+| Respawn after KO | R |
 | Reload | R or empty the magazine |
 | Power Moo | E |
 | Milk Guard | G, after clearing stage 8 |

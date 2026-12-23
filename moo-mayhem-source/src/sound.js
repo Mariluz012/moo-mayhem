@@ -57,6 +57,21 @@ const effects = {
     rustle(out, .002, .086, .27, .55)
     glide(out, .022, .086, .17, 385, 840, .052)
   },
+  hook(out) {
+    rustle(out,0,.14,.3,.54)
+    glide(out,0,.18,.25,1300,230,.048)
+    for(let i=0;i<6;i++)glide(out,.1+i*.039,.04,.14,270+i*53,180)
+  },
+  warp(out) {
+    glide(out,0,.34,.23,145,950,.17)
+    glide(out,.06,.43,.17,325,96,.13)
+    rustle(out,.04,.31,.13,.16)
+  },
+  kickback(out) {
+    effects.blast(out)
+    glide(out,.02,.25,.29,141,42,.044)
+    rustle(out,.12,.24,.21,.1)
+  },
   blast(out) {
     glide(out, 0, .33, .54, 234, 56)
     rustle(out, 0, .23, .55, .34)

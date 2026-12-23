@@ -1,3 +1,4 @@
+import {fresh} from './motion.js';
 import {Flag,flagHint} from './flag.js';
 import {BeaconView} from './beacon.js';
 import {io} from 'socket.io-client';
@@ -9,7 +10,7 @@ import {regions} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
-const rules=['2–4 • Clear five waves together. Stand near friends to revive. B or + plants a healing beacon.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly and aim for headshots.','2–8 • Cows vs farmers. 15 team KOs. Hold jump to fly.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
+const rules=['2–4 • Clear five waves together. Stand near friends to revive. B or + plants a healing beacon.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
 import {coats as colors} from './skins.js';
 function cow(skin,hay,hat){
  const root=model(b=>{
@@ -49,7 +50,8 @@ function cow(skin,hay,hat){
  return {root,dispose(){root.geometry.dispose();root.material.dispose()}};
 }
 import {maps} from './duel.js';
-export function network({style,gear,openMenu,enter,exit,pause,sound}){
+export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
+ let wasDown=false,serial=0;
  let flag;const beacons=[];
  let socket,room,match,a,state,life,sendAt,noticeTimer,actors=new Map(),shots=[],xp=0;
  const key='bessie-online-xp';
@@ -118,15 +120,36 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    if(match){$('say').textContent=line;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('say').textContent='',4500)}
   });
   socket.on('begin',m=>{
-   match=m;life=sendAt=0;notice('');
+   match=m;wasDown=false;life=serial=sendAt=0;notice('');
    document.body.classList.add('network');$('scores').hidden=false;
    $('pause').append($('chat'));
    a=enter(m);
-   a.clear();a.dueling=m.mode===2||m.mode===3;a.pending=[];a.kit=gear.net();a.hero.slot=a.kit[0];a.noJet=m.mode===4;a.guardUnlocked=m.mode!==4;
+   a.clear();a.mutator='';a.dueling=m.mode===2||m.mode===3;a.pending=[];a.kit=gear.net();a.hero.slot=a.kit[0];a.noJet=m.mode===4;a.guardUnlocked=m.mode!==4;
+   a.online=true;
+   a.sendSkill=release=>send(release?{release:true}:{skillPress:true});
    a.fire=()=>send({fire:true,viewTime:a.viewTime});
    a.moo=()=>{if(m.mode===4)return;a.hero.moo=9;a.fx.wave(a.hero);sound.play('moo');send({moo:true})};
   });
-  socket.on('state',v=>{if(match)state=v});
+  socket.on('state',v=>{
+   if(!match)return;
+   state=v;
+   const me=v.players.find(p=>p.id===socket.id);
+   if(!me||match.mode===4)return;
+   if(!me.hp){
+    const coop=!a.dueling;
+    $('downMode').textContent=modes[match.mode]+' · '+v.left+'s left';
+    $('downTitle').textContent=coop?'Downed':'Knocked out';
+    $('returnTime').textContent=(coop?'Ally revive '+Math.round(me.revive*50)+'% · ':'')+(me.respawn?'Ready in '+Math.ceil(me.respawn)+'s':'Ready to return');
+    if(!wasDown){wasDown=true;down()}
+   }else if(wasDown){wasDown=false;revived()}
+  });
+  socket.on('warp',w=>{
+   if(a&&w.life===life&&w.serial>serial){serial=w.serial;a.travel(w)}
+  });
+  socket.on('skillError',({life:l,error,...data})=>{
+   if(!a||l!==life)return;
+   Object.assign(a.hero,data);a.ui.announce(error,.65);
+  });
   socket.on('impact',v=>{
    if(!a)return;
    a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
@@ -155,7 +178,7 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
   if(!socket?.connected)return notice('Waiting for the game server');
   notice('');
   try{localStorage.setItem('bessie-nick',$('nick').value)}catch{}
-  socket.emit('join',{kit:gear.net(),create,code,name:$('nick').value,mode:$('mode').selectedIndex,stage:+$('map').value,...style.get(),public:$('visibility').selectedIndex===1});
+  socket.emit('join',{skill:gear.ability(true),kit:gear.net(),create,code,name:$('nick').value,mode:$('mode').selectedIndex,stage:+$('map').value,...style.get(),public:$('visibility').selectedIndex===1});
  }
  $('multi').onclick=()=>{
   sound.unlock();openMenu();browse();
@@ -179,20 +202,27 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
  function send(extra={}){
   if(!a||!life)return;
   const {x,y,z,yaw,pitch,slot}=a.hero;
-  socket.emit('move',{x,y,z,yaw,pitch,slot,life,...extra});
+  socket.emit('move',{x,y,z,yaw,pitch,slot,life,serial,...extra});
  }
  function frame(dt,input){
   if(!state)return;
   const me=state.players.find(p=>p.id===socket.id),p=a.hero,m=match.mode;
   if(!me)return;
   const blind=m===4&&me.team&&state.time<15;
-  if(life!==me.life||Math.hypot(me.x-p.x,me.z-p.z)>10){
-   life=me.life;Object.assign(p,{fuel:100,loading:0,x:me.x,y:0,z:me.z,yaw:me.yaw,pitch:0,vy:0,dashing:0,ammo:weapons.map(w=>w.max)});
+  if(life!==me.life){
+   life=me.life;serial=me.serial;a.kit=me.kit;a.guard.reset();
+   Object.assign(p,fresh(me.skill),{slot:a.kit[0],fuel:100,loading:0,x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:0,
+    ground:!me.y,moo:Math.max(0,me.moo-state.time),shoot:0,swap:0,zoom:1,chill:0,dash:0,dashing:0,recoil:0,ammo:weapons.map(w=>w.max)});
+   a.guard.cooldown=Math.max(0,me.guard-state.time);
+  }else if(serial===me.serial&&Math.hypot(me.x-p.x,me.z-p.z)>10){
+   Object.assign(p,{x:me.x,y:me.y,z:me.z,vx:0,vy:0,vz:0});
   }
+  const coop=m<2||m===5;
+  a.team=me.team;a.sharedVision=coop||m===3;
+  a.others=state.players.filter(q=>q!==me);
   if(me.hp<p.hp){a.hurt=.4;sound.play('ouch')}
   p.hp=me.hp;p.shield=me.shield;a.score=me.score;a.time=state.time;
   a.hurt=Math.max(0,a.hurt-dt);a.hit=Math.max(0,a.hit-dt);
-  const coop=m<2||m===5;
   if(state.flag){
    flag??=new Flag(a.scene);
    flag.update(state.flag,state.time,p);
@@ -209,7 +239,9 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    if(m===4)input.guard=false;
    if(input.guard&&!a.guard.cooldown)send({guard:true});
    if(me.slow>state.time)p.chill=.15;
+   const tether=p.hook;
    for(let n=Math.ceil(dt*80);n>0;n--)a.controls(dt/Math.ceil(dt*80),input);
+   if(tether&&!p.hook)send({release:true});
    a.guard.update(a,dt);
    if(performance.now()>sendAt){send();sendAt=performance.now()+42}
   }
@@ -232,9 +264,10 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
     }
     actors.set(q.id,obj);a.scene.add(obj.root);obj.root.position.set(q.x,q.y,q.z);
    }
-   obj.root.visible=!blind&&(!!q.hp||coop);
-   if(obj.life!==q.life)obj.root.position.set(q.x,q.y,q.z);
-   obj.life=q.life;
+   const cloaked=q.skill==='cloak'&&q.active>0;
+   obj.root.visible=!blind&&(!!q.hp||coop)&&(!cloaked||q.team===me.team);
+   if(obj.life!==q.life||obj.serial!==q.serial)obj.root.position.set(q.x,q.y,q.z);
+   obj.life=q.life;obj.serial=q.serial;
    obj.root.position.lerp(new Vector3(q.x,q.y,q.z),blend);
    obj.root.rotation.y=q.type?q.yaw:Math.PI-q.yaw;
    obj.root.scale.y=q.hp?1:.32;
@@ -264,11 +297,14 @@ export function network({style,gear,openMenu,enter,exit,pause,sound}){
    $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • You '+(me.team?'farm':'moo');
   }
   $('scores').textContent=state.players.map(q=>(q===me?'› ':'')+(m===3?(q.team?'F ':'C '):'')+q.name+'  '+q.score+(coop?' • '+(q.hp?q.hp+' HP':'DOWN'):'')).join('\n');
-  $('netHint').textContent=blind?'Seek in '+Math.ceil(15-state.time):!p.hp?coop?'Down • '+Math.round(me.revive*50)+'% revived':m===4?'Caught!':'Respawn '+Math.ceil(me.respawn):coop&&state.players.some(q=>!q.hp)?'Stand close to revive':'';
+  $('netHint').textContent=blind?'Seek in '+Math.ceil(15-state.time):!p.hp?m===4?'Caught!':'Respawning in '+Math.ceil(me.respawn):coop&&state.players.some(q=>!q.hp)?'Stand close to revive':'';
   if(state.flag){
    $('left').textContent='Flag '+state.wave+'/3 • '+Math.floor(state.flag.value*100)+'% • '+state.bots.length+' left';
    if(!$('netHint').textContent)$('netHint').textContent=flagHint(state.flag,p);
   }
  }
- return {frame,get playing(){return !!match},leave(){socket.emit('leave');cleanup();browse()}};
+ function respawn(queue){
+  if(match&&wasDown)socket.emit('respawn',{life:state.players.find(p=>p.id===socket.id).life,kit:gear.net(),skill:gear.ability(true),queue});
+ }
+ return {frame,respawn,get matchMode(){return match?.mode},get playing(){return !!match},leave(){socket.emit('leave');cleanup();browse()}};
 }

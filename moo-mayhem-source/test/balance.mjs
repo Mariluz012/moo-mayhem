@@ -13,8 +13,8 @@ for(const [i,g] of weapons.entries()){
  assert.equal(shot(i,2),peak[i]);
  assert.equal(shot(i,2,true),headDamage[i]);
  if(i!==10){
-  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26][i]);
-  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39][i]);
+  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26,0,58][i]);
+  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39,0,78][i]);
   for(const d of [2,8,18,35].filter(d=>d<reach[i])){
    assert.ok(shot(i,d,true)>shot(i,d));
   }
@@ -30,7 +30,7 @@ assert.ok(ttk(7,2)<ttk(1,2)&&ttk(1,12)<ttk(7,12));
 assert.ok(ttk(9,18)>ttk(8,18));
 assert.ok(ttk(10,2)<ttk(9,2));
 import {fieldBonus} from '../src/campaign.js';
-const hero={ammo:Array(11).fill(0),fuel:5,hp:50,dash:4,moo:6};
+const hero={ammo:Array(12).fill(0),fuel:5,hp:50,dash:4,moo:6};
 const baseline=structuredClone(hero);
 for(let i=5;i<=10;i++){
  fieldBonus(undefined,i,hero);
@@ -43,7 +43,8 @@ import {optics,sight} from '../src/sights.js';
 assert.equal(optics.length,weapons.length);
 assert.equal(new Set(weapons.map((g,i)=>sight(i,g.color))).size,weapons.length);
 // Center and edge tests at equal distance, including the wider shotgun cones.
-for(let i=0;i<10;i++){
+for(let i=0;i<weapons.length;i++){
+ if(i===10)continue;
  const aim=(x,y)=>duelHit(i,{x:0,y:0,z:0,yaw:0,pitch:Math.atan((y-1.72)/5)},{x,y:0,z:-5},[]);
  for(const [x,y,head] of [[0,1.72,true],[.31,1.88,true],[.33,1.88,false],[0,1.64,false],[0,2.07,false]]){
   const hit=aim(x,y);

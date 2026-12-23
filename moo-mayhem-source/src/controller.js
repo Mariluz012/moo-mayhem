@@ -19,9 +19,15 @@ export function controller(input,active,pause,resume,back,modal,restore){
    const [key,label]=item.split('|');
    return '<div><kbd>'+key+'</kbd> '+label+'</div>';
   }).join(''):keys;
-  tip.textContent=on?'D-pad up plants a beacon. Left and right cycle guns. Menu / Options pauses.':defaultTip;
+  tip.textContent=on?'L3 uses your ability. D-pad up plants a beacon. Menu / Options pauses.':defaultTip;
   pauseTip.textContent=on?'Menu / Options to resume':defaultPause;
-  if(!on)restore();
+  for(const id of ['respawn','rescue'])document.getElementById(id).textContent=on?'X / □ · Respawn':'R · Respawn';
+  if(on){
+   document.getElementById('abilityKey').textContent='L3';
+   document.querySelector('#kit footer span').textContent='Y / Triangle swap · L3 ability';
+   for(const [id,k] of Object.entries({skillMeter:'L3',guardMeter:'LB',power:'RB',dashMeter:'B',beaconMeter:'↑'}))
+    document.querySelector('#'+id+' kbd').textContent=k;
+  }else restore();
   if(!on)selected?.classList.remove('padFocus');
  }
  for(const evt of ['pointerdown','keydown'])window.addEventListener(evt,()=>mode(false),true);
@@ -56,13 +62,17 @@ export function controller(input,active,pause,resume,back,modal,restore){
    if(input.options.toggle&&press[6])input.aim=!input.aim;
    const rate=((input.options.toggle?input.aim:down[6])?.95:3.35)*Math.hypot(u,v);
    Object.assign(input,{padJet:down[0],padAim:!input.options.toggle&&down[6],padX:x,padY:y,lookX:u*rate,lookY:v*rate*.69,padFire:down[7]});
-   for(const [i,key] of [[0,'jump'],[1,'dash'],[2,'reload'],[4,'guard'],[5,'moo'],[7,'pressed'],[12,'beacon']])
+   for(const [i,key] of [[0,'jump'],[1,'dash'],[2,'reload'],[4,'guard'],[5,'moo'],[7,'pressed'],[12,'beacon'],[10,'skill']])
     if(press[i])input[key]=true;
    if(press[3]||press[15])input.swap=-1;
    if(press[14])input.swap=-2;
    return;
   }
   const panel=modal();
+  if(press[2]&&['down','over'].includes(panel)){
+   const id=panel==='down'?'respawn':document.getElementById('rescue').hidden?'retry':'rescue';
+   return document.getElementById(id).click();
+  }
   if(press[9]&&panel==='pause')return resume();
   if(press[1]){
    if(panel==='pause')return resume();
@@ -75,7 +85,7 @@ export function controller(input,active,pause,resume,back,modal,restore){
   if(!panel&&document.getElementById('settingsBtn').getClientRects().length)items.push(document.getElementById('settingsBtn'));
   if(!items.length)return;
   let el=items.includes(document.activeElement)?document.activeElement:
-    items.find(i=>['start','resume','retry','launch','gotit'].includes(i.id))||items[0];
+    items.find(i=>['start','resume','respawn','rescue','retry','launch','gotit'].includes(i.id))||items[0];
   const d=down[12]||y<-.55?-1:down[13]||y>.55?1:down[14]||x<-.55?-2:down[15]||x>.55?2:0;
   if(d&&(dir!==d||now>=repeat)){
    repeat=now+(d===dir?155:370);

@@ -18,14 +18,16 @@
    <div id="menu">
      <h1><!--LOGO--></h1>
      <button id="start" class="btn green"><svg><use href="#i-play"/></svg>Play</button>
-     <button id="multi" class="btn">Multiplayer</button>
-     <button id="guide" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
-     <div class="homeLinks"><button id="loadout">Loadout</button><button id="stages">Stages</button><button id="shop"></button></div>
-     <div id="best"><svg><use href="#i-trophy"/></svg>Best<span class="best">0</span></div>
+     <button id="multi" class="btn"><svg><use href="#i-cow"/></svg>Multiplayer</button>
+     <button id="loadout"><i class="gunArt"></i><span>Loadout</span><b></b></button>
+
+     <div class="homeLinks"><button id="stages">Stages</button><button id="shop"></button></div>
+     <div class="homeFoot"><button id="guide"><svg><use href="#i-pad"/></svg>How to play</button><div id="best"><svg><use href="#i-trophy"/></svg>Best<span class="best">0</span></div></div>
    </div>
  </section>
  <section id="hud" aria-label="Game stats">
-   <div id="scope" hidden></div><div id="jetMeter"></div><div id="hurt"></div>
+   <div id="scope" hidden></div><div id="velocity"><span id="jetMeter"></span><span id="speed"></span></div>
+   <div id="skillMeter" class="panel"><i></i><div><span></span><small></small></div><kbd>V</kbd></div><div id="hurt"></div>
    <div id="rush"></div>
    <div class="panel vital"><svg><use href="#i-heart"/></svg><div class="bar"><div id="life"></div></div><span id="hp">100</span></div>
    <div class="panel points"><svg><use href="#i-trophy"/></svg><span id="score">0</span></div>
@@ -49,6 +51,7 @@
  </section>
  <div id="touch">
   <div id="stick"><div></div></div>
+  <button id="skill" class="touch-btn" aria-label="Ability"></button>
   <button id="zoom" class="touch-btn" aria-label="Hold to aim">◎</button>
   <button id="jump" class="touch-btn" aria-label="Jump or hold to fly"><svg><use href="#i-up"/></svg></button>
   <button id="shoot" class="touch-btn" aria-label="Shoot"><svg><use href="#i-fire"/></svg></button>
@@ -81,8 +84,8 @@
  </section>
    <section class="dialog" id="kit" hidden role="dialog" aria-label="Loadout">
   <header><h2>Loadout</h2><button id="outfit">Skins</button><span id="kitMode"></span></header>
-  <div class="armory"><div id="kitList"></div><article id="kitInfo" aria-live="polite"></article></div>
-  <footer><span>Q to swap · Hold jump to fly · Hold aim to zoom</span><button id="kitDone" class="btn green">Done</button></footer>
+  <div class="armory"><div id="kitList"></div><div id="abilities"><h4>03 &nbsp; Ability</h4><div id="tactics"></div></div><article id="kitInfo" aria-live="polite"></article></div>
+  <footer><div id="equipped"></div><span>Q to swap · Hold jump to fly · Hold aim to zoom</span><button class="btn" id="tryKit">Test run</button><button id="kitDone" class="btn green">Done</button></footer>
  </section>
 <!--ONLINE-->
   <section class="dialog" id="backups" role="dialog" aria-labelledby="saveTitle" hidden>
@@ -136,8 +139,8 @@
      <div><svg><use href="#i-swap"/></svg>Swap guns</div>
      <div><svg><use href="#i-cow"/></svg>Power moo</div>
     </div>
-    <p class="mobile tip">Drag to aim. Use the stick to move and the double arrow to dash. After stage 8, tap the shield to reflect shots.</p>
-    <p>After stage 3, press B or tap + to plant a healing beacon that zaps enemies. Find all three bells for 35 coins.</p>
+    <p class="mobile tip">Drag to aim. The colored icon beside zoom triggers your loadout ability. Tap the double arrow to dash.</p>
+    <p>Pick one ability in Loadout. <span class="desktop"><kbd id="abilityKey">V</kbd> to use it. </span>Try a Test run to practice. Shoot down with Kickback to launch.</p>
     <button id="gotit" class="btn green">Got it</button>
   </section>
   <section class="dialog compact" id="pause" role="dialog" aria-label="Paused" hidden>
@@ -146,9 +149,17 @@
     <div id="practice" hidden><button id="dev-safe" aria-pressed="false">Invincible</button><button id="dev-ammo" aria-pressed="false">Infinite ammo</button></div>
     <p class="desktop tip">Enter to resume and lock the mouse</p>
     <button id="resume" class="btn green"><svg><use href="#i-play"/></svg>Resume</button>
+    <button id="editRun" class="textbtn" hidden>Edit loadout</button>
     <button class="textbtn" id="pausePrefs">Settings</button>
     <button id="learn" class="btn blue"><svg><use href="#i-pad"/></svg>How to play</button>
-    <button class="textbtn homeBtn">Main menu</button>
+    <button class="textbtn homeBtn" id="pauseHome">Main menu</button>
+  </section>
+  <section class="dialog compact" id="down" hidden role="dialog" aria-label="Respawn">
+    <small id="downMode"></small><h2 id="downTitle">Knocked out</h2>
+    <p id="returnTime" role="status"></p><div id="returnKit"></div>
+    <button id="respawn" class="btn green">R · Respawn</button>
+    <button id="changeKit" class="btn blue">Edit loadout</button>
+    <button class="textbtn homeBtn">Leave match</button>
   </section>
   <section class="dialog compact" id="over" role="dialog" aria-labelledby="result" hidden>
     <h2 id="result"></h2>
@@ -156,8 +167,10 @@
     <div id="medals"></div>
     <p id="unlocks" class="tip" hidden></p>
     <div class="record"><div>Score<b id="finalScore"></b></div><div>Best<b class="best"></b></div></div>
+    <small id="rescueHint" hidden>One rescue left · Continue this wave</small>
+    <button id="rescue" class="btn green" hidden>R · Respawn</button>
     <button id="retry" class="btn green"><svg><use href="#i-play"/></svg>Play again</button>
-    <button class="textbtn" id="spend">Farm shop</button>
+    <div class="overLinks"><button class="textbtn" id="soloKit">Edit loadout</button><button class="textbtn" id="spend">Farm shop</button></div>
     <button class="textbtn homeBtn">Main menu</button>
   </section>
   <section class="dialog compact" id="error" hidden><h2>Aw, hay!</h2><p id="reason"></p><button class="textbtn homeBtn">Main menu</button></section>

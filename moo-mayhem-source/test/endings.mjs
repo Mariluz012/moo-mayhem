@@ -53,6 +53,11 @@ try{
  assert.equal(await page.evaluate(()=>window.testUntil(6,false)),'lost');
  await page.waitForTimeout(500);
  await page.screenshot({path:'scratch/lost.png'});
+ await page.click('#soloKit');await page.click('[data-slot="11"]');await page.click('[data-skill="leap"]');
+ await page.click('#kitDone');await page.keyboard.press('r');
+ await page.waitForFunction(()=>document.querySelector('#hp').textContent==='100'&&document.querySelector('#skillMeter span').textContent==='Super jump');
+ assert.equal(await page.evaluate(()=>window.testUntil(6,false)),'lost');
+ assert.equal(await page.isVisible('#rescue'),false);
  await page.click('#retry');
  await page.waitForSelector('[data-state="play"] #hud');
  assert.equal(await page.evaluate(()=>window.testUntil(5,true)),5);

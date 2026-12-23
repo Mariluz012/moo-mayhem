@@ -350,6 +350,7 @@ body.touch #beaconMeter{display:none}
 [data-art="7"]{--pic:url("WEAPON_IMAGE_7")}
 [data-art="8"]{--pic:url("WEAPON_IMAGE_8")}
 [data-art="9"]{--pic:url("WEAPON_IMAGE_9")}
+[data-art="11"]{--pic:url("WEAPON_IMAGE_11")}
 [data-art="10"]{--pic:url("WEAPON_IMAGE_10")}
 #kit{font-size:min(1.61vw,2.49vh,24px);width:54em;padding:1.25em 1.6em;gap:.72em;background:linear-gradient(135deg,#303c66,#1c2545);max-height:96dvh;overflow:auto}
 #kit,#kit *{touch-action:pan-y}
@@ -449,3 +450,124 @@ body:has(#settings:not([hidden])) .top{display:none}
 #pause{max-height:95dvh;overflow:auto;gap:.8em}
 #pausePrefs{color:#85f3dd}
 @media(max-width:570px){#settingsBtn:after{display:none}#settingsBtn{padding:0 .3em}#settings{padding:.9em}#tuning{grid-template-columns:1fr}#bindings button{font-size:1.04em}}
+
+/* Locker and quick actions */
+#loadout,.homeFoot,.homeFoot button,#loadout b{display:flex;align-items:center}
+#loadout{width:23.68em;height:4.8em;gap:.65em;padding:0 1.1em 0 .6em;background:linear-gradient(#314473,#1b274c);border:.28em solid #14142a;border-radius:.6em;box-shadow:inset 0 .2em #6079ac,0 .3em #11172b}
+#loadout .gunArt{width:5.3em;height:3.85em}
+#loadout span{color:white;font-size:2.24em;text-shadow:0 .09em #0c1332}
+#loadout b{gap:.35em;color:#adefff;font-size:1.26em;font-weight:400;margin-left:auto;text-align:left;max-width:6em;line-height:.9}
+#loadout svg{width:1.65em;height:1.65em}
+.homeFoot{width:23.68em;justify-content:space-between}
+.homeFoot #guide,.homeFoot #best{gap:.38em;font-size:1.65em;text-shadow:0 .12em var(--ink);-webkit-text-stroke:.15em var(--ink);paint-order:stroke fill}
+.homeFoot #guide{background:#172744e8;border:.11em solid #171730;padding:.28em .52em;border-radius:.25em}
+.homeLinks{gap:.65em}
+.homeLinks button{font-size:1.87em}
+.homeLinks #shop{flex:1}
+.dialog{background:radial-gradient(ellipse at top left,#354877,transparent 72%),#1a2441;box-shadow:inset 0 3px #657dab,inset 0 -5px #111930,0 .35em #11132a,0 1.4em 3em #05082370}
+.dialog .textbtn{background:#131d38;padding:.42em .82em;border-radius:.24em}
+#kit{width:66em;font-size:min(1.42vw,2.42vh,24px);background:radial-gradient(at top left,#364d7e,#1e2b50 57%,#18203b);padding:1em 1.42em;gap:.85em}
+#kit header{border-bottom:1px solid #6e88b655;padding-bottom:.65em}
+.armory{grid-template-columns:2.08fr .86fr 1.27fr;gap:1em}
+.backupGrid{grid-template-columns:repeat(3,1fr)}
+#kitList .backupGrid button{height:5.1em;flex-direction:column;gap:0}
+.backupGrid .gunArt{width:100%;height:3.4em}
+#abilities{display:flex;flex-direction:column}
+#abilities h4{margin:0 0 .32em;text-align:left;font-size:1.23em;text-transform:uppercase;letter-spacing:.07em;color:#b9caff;font-weight:400}
+#tactics{display:grid;gap:.52em;flex:1;grid-template-rows:repeat(6,1fr)}
+#tactics button{position:relative;border-radius:.54em;border:.15em solid #465784;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 17%,#131d36),#131d36 92%);justify-content:flex-start;gap:.65em;padding:0 .66em;text-align:left}
+#tactics button:hover{border-color:var(--accent)}
+#tactics span{font-size:1.12em}
+#tactics svg,#returnKit svg{width:2.25em;height:2.25em;filter:drop-shadow(0 2px 0 #12162c)}
+#tactics [aria-pressed=true]{border-color:#8afaad;box-shadow:inset 0 0 0 .08em #6de999}
+#tactics [aria-pressed=true]:after{content:'✓';position:absolute;top:0;right:0;border-bottom-left-radius:.38em;background:#8afaad;color:#112d32;font: bold .87em/1.45 sans-serif;width:1.4em;text-align:center}
+.skillStage{display:grid;place-items:center;min-height:10em}
+.skillStage svg{width:5.3em;height:5.3em;filter:drop-shadow(0 .3em 0 #0b112966)}
+#kitInfo{background:#101a34;padding:.85em;gap:.6em}
+#kitInfo p{line-height:1.13;font-size:1.18em}
+.gunMeta{line-height:1.1}
+.gunStat em{border-radius:.25em}
+#equipped{font-size:1.23em;color:#90ffcc;text-align:left}
+#kit #kitDone{font-size:1.72em}
+#netLoadout svg{margin-right:.35em;width:1.7em;height:1.7em}
+#netKit #netLoadout{padding:.35em .6em;background:#121c37}
+#online #rules{background:#18213a;text-align:left;padding:.45em .65em;border-left:.18em solid #7ddbe0;text-wrap:pretty}
+#online #rank{color:#9cf5d5}
+#online #code{letter-spacing:.09em}
+#browse #refreshRooms{background:#14203b;color:#a3ceff}
+#online #publicList{color:#acc0df}
+#online #publicList:has(button:only-child),#online #publicList:not(:has(button)){grid-template-columns:1fr}
+#online #netNotice:empty{display:none}
+#nav,#down,#over,#pause{overflow:auto;max-height:95dvh;overscroll-behavior:contain}
+:is(#down,#over,#pause),:is(#down,#over,#pause) *{touch-action:pan-y}
+#down,#over{width:28em;gap:.85em;font-size:min(2.66vh,3.55vw,21px);padding:1.45em}
+#down small{color:#85e5ff;text-transform:uppercase;font-size:1.18em;letter-spacing:.1em}
+#returnKit,.overLinks{display:flex;width:100%;gap:.5em;justify-content:center}
+#returnKit span{display:flex;gap:.4em;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:1;background:#141a35;border-radius:.42em;padding:.7em 0}
+#returnKit i{height:3em}
+#retry.restart{--face:#354677;--hi:#5b73a2;--lo:#243460;--shade:#101933;font-size:1.55em;width:11em}
+#down button.btn,#over button.btn{width:9em}
+#returnTime{color:#c7ddff}
+#down .homeBtn{background:none}
+#over .record{width:100%}
+
+/* Combat display */
+#velocity{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);display:flex;gap:.45em;white-space:nowrap}
+#velocity span:not(:empty){position:static;transform:none;color:#98faff;font-size:1.2em;line-height:1.1;padding:.16em .45em;background:#101931da;border-radius:.28em;text-shadow:0 2px #13132c}
+#velocity #speed{color:#ffdf7b}
+#skillMeter{right:var(--pad);bottom:calc(5.35em + var(--pad));padding:.52em .7em .62em;text-align:left;overflow:hidden;min-width:11.8em;gap:.55em}
+#skillMeter i svg{width:2.1em;height:2.1em}
+#skillMeter span{font-size:1.35em}
+#skillMeter small{display:block;color:var(--accent);font-size:1.02em;margin-top:.15em}
+#skillMeter kbd{margin-left:auto;font-size:1.28em}
+#skillMeter:after{content:'';background:var(--accent);height:.21em;width:var(--fill);position:absolute;left:0;bottom:0}
+#skillMeter.live{border-color:var(--accent);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 26%,#181d35),#181d35)}
+#skill{bottom:15em;left:9.7em;background:#1a2944df;border-color:#aefbfa}
+#skill[data-time]:not([data-time=""]):after{content:attr(data-time);position:absolute;right:-.23em;bottom:-.2em;background:#142544;border-radius:100%;font-size:1.32em;padding:.08em .26em}
+body.touch #skillMeter{display:none}
+#controlsHint{bottom:3.3em}
+#lockHelp{top:31%;font-size:1.15em}
+#scores{max-width:23vw;overflow-wrap:anywhere;border-left:.2em solid #72efd5}
+#pause .textbtn{width:12.4em}
+@media(max-aspect-ratio:1/1){
+ #kit{width:95vw;font-size:min(3.43vw,19px);display:block;padding:1em}
+ .armory{grid-template-columns:1fr}
+ #kit header{position:sticky;top:-1em;background:#30446f;z-index:3;padding:.5em 0}
+ #kit footer{position:sticky;bottom:-1em;background:#1d294a;padding:.64em 0;z-index:2;gap:.5em}
+ #kit footer span{display:none}
+ #equipped{font-size:1.04em}
+ #tactics{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,3.9em)}
+ #tactics button{padding:0 .35em;gap:.42em}
+ #tactics span{font-size:1em}
+ #kitInfo{grid-template-columns:7em 1fr}
+ #kitInfo .gunStage{min-height:6.5em}
+ #skill{left:7.4em;bottom:15em}
+ #velocity{bottom:5.6em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #kit{font-size:min(1.41vw,2.42vh)}
+ #kitList button span,#tactics span{font-size:1.22em}
+ #online{font-size:min(3.15vh,2.5vw)}
+ #online button,#online input,#online select{min-height:2.3em}
+}
+@media(prefers-reduced-motion:reduce){.dialog,button{animation:none;transition:none}}
+#kit #tryKit{font-size:1.72em;width:5.8em}
+#kit footer{gap:.55em}
+#kit footer span{margin-left:auto}
+#kit footer #equipped{flex:1}
+@media(max-aspect-ratio:1/1){
+ #kit footer{display:grid;grid-template-columns:1fr 1fr;justify-items:stretch}
+ #kit footer #equipped{grid-column:1/-1;text-align:center}
+ #kit #tryKit,#kit #kitDone{width:100%}
+ #kit #tryKit[hidden]+#kitDone{grid-column:1/-1}
+ #kit .gunStage small{font-size:.8em}
+ #kitInfo{margin-bottom:.55em}
+}
+body[data-state="play"] #world.noSight{cursor:default}
+#rescueHint{color:#9efccc;font-size:1.14em}
+#over:has(#rescue:not([hidden])){gap:.6em}
+body.dialogOpen .top{display:none}
+body.touch #kit footer span{display:none}
+body.touch #zoom{font-size:1em}
+body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid white;border-radius:50%}
+@media(orientation:portrait){#velocity{bottom:5.4em}body.touch #velocity{font-size:.9em;bottom:6em}}

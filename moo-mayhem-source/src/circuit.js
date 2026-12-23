@@ -1,0 +1,77 @@
+import * as T from 'three';
+// The same collision layout is used in solo training and competitive rooms.
+export function circuit({obstacles,box,at,flush,shade}){
+ const navy=0x24274d,metal=0x475790;
+ function rail(x,z,w,d,h,accent){
+  obstacles.push({x,z,w,d,h});shade(x,z,w,d,.36,.45);
+  at(x,0,z,w>d?Math.PI*.5:0,()=>{
+   const a=Math.min(w,d),b=Math.max(w,d);
+   box(0,h*.5,0,a,h,b,navy);
+   for(const s of [-1,1]){
+    for(let j=0;j<b;j+=2){
+     box(s*a/2,h*.51,j-b/2+1,.06,h*.75,1.92,metal);
+     box(s*a/2,h*.6,j-b/2+1,.08,.11,1.47,accent);
+    }
+    box(0,h*.5,s*b/2,a*.87,h*.9,.1,metal);
+    for(let i=0;i<3;i++){
+     box(0,h*(.5+i*.1),s*b/2,a*(.68-i*.16),.13,.14,accent);
+    }
+   }
+   for(const y of [.2,h-.2])box(0,y,0,a+.08,.19,b+.08,accent);
+   for(let j=0;j<b;j+=2)box(0,h,j-b/2+1,a*.88,.02,1.9,metal);
+  });
+  flush('Circuit rail');
+ }
+ for(const s of [-1,1]){
+  const c=s>0?0x5dffff:0xff8b43;
+  rail(s*5,s*3,2,18,5.4,c);
+  rail(s*14,-s*5,2,16,4.3,c);
+  rail(s*10,s*15,8,2,2.7,c);
+  rail(s*19,s*9,4,4,6.1,c);
+  rail(-s*2,s*7,2,4,2.2,c);
+ }
+}
+export const checks=[[0,4],[0,-15],[10,-11],[10,6],[5,10],[0,18]];
+export class Course{
+ constructor(scene,skill,dev){
+  this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill;
+  this.best=0;this.index=0;this.start=null;this.laps=0;
+  try{this.best=Number(localStorage.getItem(this.key))||0}catch{}
+  const m=new T.MeshBasicMaterial({color:0x5effc1,side:T.DoubleSide});
+  this.root=new T.Group();
+  this.pad=new T.Mesh(new T.RingGeometry(1.7,1.95,24),m);
+  this.pad.rotation.x=-Math.PI/2;
+  this.arrow=new T.Mesh(new T.ConeGeometry(.5,.76,4),m);
+  this.arrow.rotation.x=Math.PI;
+  this.beam=new T.Mesh(new T.CylinderGeometry(1.85,1.85,4,24,1,true),new T.MeshBasicMaterial({color:0x3dffc5,transparent:true,opacity:.17,depthWrite:false}));
+  this.beam.position.y=2;
+  this.root.add(this.pad,this.arrow,this.beam);scene.add(this.root);
+ }
+ update(a){
+  const p=a.hero;
+  const [x,z]=checks[this.index],y=this.index===4?5.4:0;
+  if(this.start===null&&(Math.hypot(p.x,p.z-18)>.1||p.y>.1))this.start=a.time;
+  this.root.position.set(x,y+.06,z);this.arrow.position.y=2.8+.21*Math.sin(a.time*5);
+  this.arrow.rotation.y=a.time*2;
+  const d=Math.hypot(p.x-x,p.z-z);
+  const angle=Math.atan2(x-p.x,p.z-z)-p.yaw;
+  const bearing=['Ahead','Ahead right','Right','Behind right','Behind','Behind left','Left','Ahead left'][(Math.round(angle*4/Math.PI)%8+8)%8];
+  this.elapsed=this.start===null?0:a.time-this.start;
+  this.hint=bearing+' · '+Math.ceil(d)+' m'+(y?' · Rooftop':'');
+  if(d>1.95||p.y<y-.2||p.y>y+5)return;
+  a.fx.burst(x,y+1,z,0x72ffcb,18,4);
+  if(++this.index===checks.length){
+   this.laps++;this.index=0;this.start=a.time;
+   const record=!this.best||this.elapsed<this.best;
+   if(record){
+    this.best=this.elapsed;
+    try{localStorage.setItem(this.key,String(this.best))}catch{}
+   }
+   a.ui.announce((record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s',2.4);
+   a.sound.play('victory');
+  }else{
+   a.sound.play('heal');
+   if(this.index===4)a.ui.announce('Hold jump to fly up',1.7);
+  }
+ }
+}

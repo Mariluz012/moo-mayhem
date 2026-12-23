@@ -59,7 +59,7 @@ function updateSound(){
 function resetInput(){
   input.keys.clear();
   fingers.clear();
-  Object.assign(input,{jet:false,aim:false,moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
+  Object.assign(input,{skill:false,jet:false,aim:false,moveX:0,moveY:0,dx:0,dy:0,swap:undefined,pressed:false,fire:false,moo:false,dash:false,beacon:false,guard:false,jump:false,reload:false});
   knob.style.transform='';
 }
 function setState(next,dialog=null){
@@ -98,16 +98,16 @@ function tryLock(){
   if(!canvas.requestPointerLock){lockError();return}
   try{canvas.requestPointerLock()?.catch(lockError)}catch{lockError()}
 }
-function start(bossOnly=false,rush=false){
+function start(bossOnly=false,rush=false,trial=false){
   setState('loading');
   tryLock();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     try{
       const renderer=arena?.renderer;
-      if(arena&&arena.stage!==stage){arena.dispose(true);arena=null}
-      arena??=new Arena(canvas,sound,ui,stage,progress,renderer);
+      if(arena&&(arena.stage!==stage||arena.course||trial)){arena.dispose(true);arena=null}
+      arena??=new Arena(canvas,sound,ui,trial?17:stage,progress,renderer,trial?6:-1);
       if(DEV)arena.practice=practice;
-      arena.start(bossOnly,rush);arena.kit=gear.solo();arena.hero.slot=arena.kit[0];
+      arena.skill=gear.ability(false);arena.kit=gear.solo();arena.start(bossOnly,rush,trial);
       resetInput();
       setState('play');
       last=performance.now();slow=frames=0;
@@ -123,8 +123,11 @@ function start(bossOnly=false,rush=false){
 }
 function pause(){
   if(!active())return;
-  if(!net.playing&&!arena.rush)record(arena.score);
+  if(!net.playing&&!arena.rush&&!arena.course)record(arena.score);
   $('summary').textContent=regions[arena.region]+' • '+(arena.rush?'Boss Rush':'Stage '+stage)+' • Wave '+arena.wave+' of '+arena.waveCount;
+  $('editRun').hidden=!arena.course;
+  $('pauseHome').textContent=net.playing?'Leave match':'Main menu';
+  if(arena.course)$('summary').textContent='Rocket Ranch · Test run';
   if(net.playing)$('summary').textContent='Multiplayer • Match continues';
   setState('paused','pause');
 }
@@ -135,6 +138,9 @@ function resume(){
   animationFrame=requestAnimationFrame(frame);
 }
 function finish(win){
+  $('rescue').hidden=win||arena.rush||arena.rescued;
+  $('retry').classList.toggle('restart',$('rescue').hidden===false);
+  $('rescueHint').hidden=$('rescue').hidden;
   if(arena.rush){
     const cleared=win?arena.waveCount:arena.wave-1;
     const bonus=progress.finishRush(cleared,arena.time,arena.score);
@@ -154,7 +160,7 @@ function finish(win){
   record(arena.score);
   const previous=stats.cleared;
   const bonus=win?progress.win(stage,arena.time,arena.hitsTaken):0;
-  $('result').textContent=win?(stage===totalStages?'You won!':'Stage clear!'):'Game over';
+  $('result').textContent=win?(stage===totalStages?'You won!':'Stage clear!'):arena.rescued?'Game over':'Downed';
   $('message').textContent='Stage '+stage+' • Wave '+arena.wave+' • +'+(arena.earned+bonus)+' coins';
   const mask=win?stageStars(stage,arena.time,arena.hitsTaken):0;
   $('medals').innerHTML=['Clear',Math.ceil(arena.time)+'s / '+stageGoal(stage)+'s',arena.hitsTaken+' hits / 3'].map((text,i)=>
@@ -164,7 +170,7 @@ function finish(win){
   const prizes=[reward,mastered<0?'':weapons[mastered].name+' mastered!'].filter(Boolean);
   $('unlocks').hidden=!win||previous>=stage||!prizes.length||DEV;
   $('unlocks').textContent=prizes.join(' • ');
-  $('retry').lastChild.textContent=win&&stage<totalStages?'Next stage':'Play again';
+  $('retry').lastChild.textContent=win&&stage<totalStages?'Next stage':!win&&!arena.rescued?'Restart stage':'Play again';
   if(win&&stage<totalStages)stage++;
   refresh();
   $('finalScore').textContent=arena.score.toLocaleString('en-US');
@@ -227,7 +233,16 @@ for(const id of ['settingsBtn','pausePrefs'])bind(id,()=>{prefs.open();setState(
 bind('prefDone',back);
 bind('guide',()=>setState('menu','how'));
 bind('learn',()=>setState('paused','how'));
-function back(){if(modal==='styles')return setState('menu',styleFrom);if(modal==='kit'&&gear.online())return setState('menu','online');setState(state,state==='paused'?'pause':null)}
+function back(){
+  if(modal==='styles')return setState(state,styleFrom);
+  if(modal==='kit'){
+    if(state==='over')return setState('over','over');
+    if(state==='paused'&&net.playing){net.respawn(false);return setState('paused','down')}
+    if(gear.online())return setState('menu','online');
+    refresh();
+  }
+  setState(state,state==='paused'?'pause':null);
+}
 bind('close',back);bind('gotit',back);
 let incoming=null;
 const backupHelp='Export a file to carry your progress between browsers or to the offline game.';
@@ -274,7 +289,7 @@ bind('restore',()=>{
   const persisted=progress.restore(incoming.data);
   best=incoming.best;save(recordKey,best);record(best);
   stage=DEV?1:progress.available;
-  incoming=null;refresh();
+  incoming=null;refresh();gear.summary();
   showSave(persisted?'Save restored.':'Storage is unavailable. Restored for this session only. Export to keep your changes.');
 });
 document.querySelectorAll('.homeBtn').forEach(el=>el.addEventListener('click',()=>{
@@ -315,6 +330,12 @@ window.addEventListener('resize',()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('keydown',ev=>{
   if(modal==='settings'&&prefs.capture(ev))return;
+  if(modal==='down'||(modal==='over'&&!arena.hero.hp)){
+    if(ev.code==='KeyR'&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey){
+      if(!ev.repeat)$(modal==='down'?'respawn':$('rescue').hidden?'retry':'rescue').click();
+      ev.preventDefault();return;
+    }
+  }
   const code=ev.code==='Escape'||ev.code==='Enter'?ev.code:prefs.code(ev.code);
   if(!code)return;
   if(ev.target.matches('input,select')&&code!=='Escape')return;
@@ -331,9 +352,13 @@ window.addEventListener('keydown',ev=>{
     if(code==='Enter'&&!ev.repeat&&document.activeElement===body){
       if(modal==='how')$('gotit').click();
       else if(modal==='store')$('launch').click();
+      else if(modal==='kit')$('kitDone').click();
+      else if(modal==='down')$('respawn').click();
+      else if(modal==='settings')$('prefDone').click();
+      else if(modal==='styles')$('styleDone').click();
       else if(state==='menu'&&!modal)$('start').click();
-      else if(state==='paused')$('resume').click();
-      else if(state==='over')$('retry').click();
+      else if(modal==='pause')$('resume').click();
+      else if(modal==='over')$($('rescue').hidden?'retry':'rescue').click();
     }
     return;
   }
@@ -347,6 +372,7 @@ window.addEventListener('keydown',ev=>{
     case 'Digit1':case 'Digit2':case 'Digit3':case 'Digit4':case 'Digit5':input.swap=Number(code.at(-1))-1;break;
     case 'ShiftLeft':case 'ShiftRight':input.dash=true;break;
     case 'KeyR':input.reload=true;break;
+    case 'KeyV':input.skill=true;break;
     case 'KeyE':input.moo=true;break;
     case 'KeyB':input.beacon=true;break;
     case 'KeyG':input.guard=true;break;
@@ -410,6 +436,7 @@ window.addEventListener('pointerdown',ev=>{
   if(key==='zoom')input.aim=options.toggle?!input.aim:true;
   if(key==='jump')input.jet=input.jump=true;
   if(key==='dash')input.dash=true;
+  if(key==='skill')input.skill=true;
   if(key==='beacon')input.beacon=true;
   if(key==='guard')input.guard=true;
   if(key==='switch')input.swap=-1;
@@ -445,13 +472,22 @@ let netRenderer;
 const gear=setupKit(progress);
 bind('loadout',()=>{gear.open();setState('menu','kit')});
 bind('kitDone',back);
+bind('tryKit',()=>start(false,false,true));
+bind('editRun',()=>{gear.open();setState('menu','kit')});
+bind('soloKit',()=>{gear.open();setState('over','kit')});
+bind('changeKit',()=>{gear.open(true,net.matchMode);setState('paused','kit')});
+bind('respawn',()=>{net.respawn(true);resume()});
+bind('rescue',()=>{if(arena.rescue(gear.solo(),gear.ability(false)))resume()});
 bind('netLoadout',()=>{gear.open(true);setState('menu','kit')});
 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
 const style=wardrobe();
 let styleFrom;
-for(const id of ['outfit','styleNet'])bind(id,()=>{styleFrom=modal;style.paint();setState('menu','styles')});
+for(const id of ['outfit','styleNet'])bind(id,()=>{styleFrom=modal;style.paint();setState(state,'styles')});
 bind('styleDone',back);
-const net=network({style,gear,sound,pause,openMenu:()=>setState('menu','online'),
+const net=network({style,gear,sound,
+ down(){gear.summary();setState('paused','down')},
+ revived(){if(modal==='down'||modal==='kit')resume()},
+ openMenu:()=>setState('menu','online'),
  enter(m){
   netRenderer=arena?.renderer;
   arena?.dispose(true);

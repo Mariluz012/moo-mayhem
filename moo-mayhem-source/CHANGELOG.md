@@ -1,3 +1,12 @@
+## 1.7.0 • Rocket Ranch
+
+- Equip one ability alongside a main and a secondary. Grapple, Wall Run, Cloak, Super Jump, Stim and Portals work in campaign, Boss Rush, co-op and combat PvP. Activate with V, L3 or touch.
+- Fire Kickback, a two-shell secondary, to launch in the opposite direction. Preserve swing speed, steer in the air, kick off walls and slide on landing. Removing the Fencepost hip-fire reticle leaves the 3× scope intact.
+- Run and shoot through linked portals. Only the owner and teammates can see through them. Hostile gates are opaque. Server checks cover, combined range, cooldowns, life and teleport sequence. Snapshots no longer interpolate targets across a warp.
+- Added Rocket Ranch to PvP and a solo six-checkpoint training circuit with per-ability bests. Updated the home screen, gear previews, HUD, pause and respawn menus.
+- Change gear while down and press R to return. PvP has a three-second minimum. Co-op keeps ally revives and offers a nine-second fallback. One campaign rescue per attempt preserves the wave. Boss Rush and Hide and Seek keep their elimination rules.
+- Added tests for movement, ability selection, offline training, touch and L3, re-equipping after death, cloak visibility and linked portal shots with real Socket.IO clients. Existing campaign data and custom bindings carry forward.
+
 ## 1.6.0 • Deadeye
 
 - Added Settings to Home and Pause with keyboard remapping, separate sensitivities, aim toggle, invert Y, field of view, stick deadzone, reduced motion, wheel switching and audio controls. Key hints follow remaps.

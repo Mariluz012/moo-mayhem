@@ -30,9 +30,15 @@ export function setupKit(progress){
   'Hits harder at 20 m or more. Two distant body hits drop a rival.',
   'Sweep doorways with five thorns per shell. Keep moving between shots.',
   'Suppressed shots leave no firing ping on XL radar. Flank and finish.',
-  'Three heavy shots. Land a headshot and finish with a body hit.'
+  'Three heavy shots. Land a headshot and finish with a body hit.',
+  'Run 23% faster while equipped. Keep fights inside 12 m.',
+  'Shoot from 3 m above your target to boost damage. Try High Perch.',
+  'Hold fire for fast pairs. Track through the pause between pairs.',
+  'Fire to boost forward. Stack three shots while skating.',
+  'Six grains per shell. Punish a chase at point-blank range.',
+  'A scoped pocket rifle. Land two headshots from up to 50 m in PvP.'
  ];
- const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee','Double barrel','Flywheel','Long range','Scattergun','Suppressed','Hand cannon'];
+ const roles=['All-rounder','Scattergun','Splash','Piercing','Slow','Sniper','Rapid fire','Double barrel','Marksman','Sidearm','Melee','Double barrel','Flywheel','Long range','Scattergun','Suppressed','Hand cannon','Light SMG','High ground','Paired fire','Booster','Scattergun','Pocket rifle'];
  const tint=i=>'#'+weapons[i].color.toString(16).padStart(6,'0');
  const picture=i=>'<i class="gunArt" data-art="'+i+'"></i>';
  let online=false;
@@ -120,7 +126,7 @@ export function setupKit(progress){
   $('kit').scrollTop=0;
   const presets=$('presets');
   presets.replaceChildren();
-  for(const [title,main,back,skill] of [['Harvester',12,16,'feed'],['Lookout',13,15,'glide'],['Stampede',14,11,'rush']]){
+  for(const [title,main,back,skill] of [['Harvester',12,16,'feed'],['Lookout',13,15,'glide'],['Stampede',14,11,'rush'],['Speedster',17,20,'skate'],['Sky Ace',18,21,'perch'],['Outlaw',19,22,'buck']]){
    const button=document.createElement('button');
    button.textContent=title;
    button.title=[weapons[main].name,weapons[back].name,tactic(skill).name].join(' + ');

@@ -8,13 +8,16 @@ export const tactics=[
  {id:'cloak',name:'Cloak',color:'#cd9aff',delay:13,tip:'Disappear from rivals and farmers for 4 seconds. Firing or using Power Moo reveals you.',trick:'Incoming shots and hazards can still hurt you.'},
  {id:'leap',name:'Super jump',color:'#9aee73',delay:6,tip:'Launch upward from the ground or midair. Keep your horizontal speed.',trick:'Boost again with the jetpack as you fall.'},
  {id:'stim',name:'Stim',color:'#ff87ad',delay:10,tip:'Sprint at 1.8× speed for 4 seconds. Clears a freeze on activation.',trick:'Jump before it ends to carry your speed.'},
- {id:'rush',name:'Bull Rush',color:'#ff9868',delay:7,tip:'Snap your momentum toward your crosshair heading with a low forward leap.',trick:'Turn in midair and rush to round a corner at speed.'},
- {id:'glide',name:'Barn Owl',color:'#a2eaff',delay:11,tip:'Spread your wings for 5 seconds. Slow your descent and halve jet fuel use.',trick:'Cast at the crest of a launch to float over cover.'},
- {id:'feed',name:'Feed Bag',color:'#ffdb6e',delay:14,tip:'Instantly fill both magazines and restore 35 jet fuel.',trick:'Use after emptying both guns to stay in the fight.'},
+ {id:'rush',name:'Bull Rush',color:'#ff9868',delay:5,tip:'Launch at 37 m/s or faster. Steer through turns and carry your speed across landings for 1.6s.',trick:'Turn in midair and rush to round a corner at speed.'},
+ {id:'glide',name:'Barn Owl',color:'#a2eaff',delay:11,tip:'Spread your wings for 6 seconds. Gain lift and use only a quarter of normal jet fuel.',trick:'Cast at the crest of a launch to float over cover.'},
+ {id:'feed',name:'Feed Bag',color:'#ffdb6e',delay:14,tip:'Instantly fill both magazines and restore 70 jet fuel. Refresh your dash.',trick:'Use after emptying both guns to stay in the fight.'},
+ {id:'skate',name:'Butter Slide',color:'#ffdf66',delay:9,tip:'Skate for 5s. Carry speed over the ground and carve tight turns. Release movement to coast.',trick:'Fire Soda Pop while skating to stack forward boosts.'},
+ {id:'perch',name:'High Perch',color:'#a9e9ff',delay:8,tip:'Vault straight up and hover for 3 seconds. Tap again to drop early.',trick:'Aim down with Sky Rooster while you have the height advantage.'},
+ {id:'buck',name:'Buck Off',color:'#faa7ff',delay:5,tip:'Leap backwards while keeping your sights on your opponent.',trick:'Back out of shotgun range, then use the Needle Rye scope.'},
  {id:'gate',name:'Portals',color:'#79afff',delay:3,tip:'Aim at ground, cover or fence. Tap once for blue, again for orange. Run into either opening.',trick:'Only your team sees through. Anyone can travel or shoot through for 20s. Fire again to move the oldest.'}
 ];
 export const tactic=id=>tactics.find(t=>t.id===id)||tactics[0];
-export const fresh=id=>({skill:tactic(id).id,crank:0,lastKernel:-1,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,hop:0,skid:0,buffer:0,coyote:0,plate:0,kickGrace:0,links:0,flow:0,gates:[],nextGate:0,gateTime:0,lockout:0});
+export const fresh=id=>({skill:tactic(id).id,crank:0,lastKernel:-1,twinReady:false,vx:0,vz:0,vy:0,cd:0,active:0,hook:null,wall:null,carry:0,hop:0,skid:0,buffer:0,coyote:0,plate:0,kickGrace:0,links:0,flow:0,gates:[],nextGate:0,gateTime:0,lockout:0});
 export function cool(p,dt){
  for(const key of ['active','cd','carry','lockout','gateTime','buffer','hop','skid','coyote','plate','kickGrace','flow'])p[key]=max(0,p[key]-dt);
  if(!p.ground&&p.links&&hypot(p.vx,p.vz)>8)p.flow=max(p.flow,.4);
@@ -99,6 +102,7 @@ function adjacent(p,nav){
 }
 export function activate(p,nav){
  if(p.hook){p.active=0;p.hook=null;return}
+ if(p.skill==='perch'&&p.active){p.active=0;p.vy=min(0,p.vy);return}
  if(p.cd>.001)return 'Recharging';
  const t=tactic(p.skill);
  if(p.skill==='hook'||p.skill==='gate'){
@@ -119,14 +123,21 @@ export function activate(p,nav){
   const sign=sin(p.yaw)*n.nz+cos(p.yaw)*n.nx>=0?1:-1;
   p.wall={...n,tx:n.nz*sign,tz:-n.nx*sign};
   p.active=2.6;p.vy=max(3.6,p.vy);p.ground=false;
+ }else if(p.skill==='skate'){
+  p.active=5;p.carry=1;
+ }else if(p.skill==='perch'){
+  p.active=3;p.vy=21;p.vx*=.12;p.vz*=.12;p.ground=false;
+ }else if(p.skill==='buck'){
+  p.vx=-21*sin(p.yaw);p.vz=21*cos(p.yaw);p.vy=10;
+  p.carry=1.2;p.ground=false;p.kickGrace=.38;
  }else if(p.skill==='rush'){
-  const speed=min(42,max(23,hypot(p.vx,p.vz)+5));
+  const speed=min(42,max(37,hypot(p.vx,p.vz)+10));
   p.vx=sin(p.yaw)*speed;p.vz=-cos(p.yaw)*speed;
-  p.vy=max(4,p.vy);p.ground=false;p.carry=1;p.coyote=p.hop=p.skid=0;
+  p.active=1.6;p.vy=max(6,p.vy);p.ground=false;p.carry=2;p.coyote=p.hop=p.skid=0;
  }else if(p.skill==='glide'){
-  p.active=5;
+  p.active=6;p.vy=max(9,p.vy);p.ground=false;
  }else if(p.skill==='feed'){
-  p.fuel=min(100,(p.fuel??100)+35);
+  p.fuel=min(100,(p.fuel??100)+70);p.dash=0;
  }else if(p.skill==='leap'){
   p.vy=max(17,p.vy);p.ground=false;p.carry=1;
  }else{
@@ -141,6 +152,12 @@ export function activate(p,nav){
  p.cd=t.delay;
 }
 export function reveal(p){if(p.skill==='cloak')p.active=0}
+export function popBoost(p){
+ p.vx+=9*sin(p.yaw);p.vz-=9*cos(p.yaw);
+ p.vy=max(2.8,p.vy);p.carry=1.25;p.ground=false;p.dashing=0;
+ if(p.wall){p.wall=null;p.active=0}
+ limit(p);linkMove(p,'Soda Pop');
+}
 export function kick(p){
  const force=14*cos(p.pitch);
  p.vx-=force*sin(p.yaw);p.vz+=force*cos(p.yaw);
@@ -172,7 +189,9 @@ function reel(p,dt){
  p.carry=.95;
 }
 export function steer(p,nav,dt,x,z){
- const speed=6.85*(p.chill?.58:1)*(p.skill==='stim'&&p.active?1.8:1);
+ const skate=p.skill==='skate'&&p.active,rushing=p.skill==='rush'&&p.active;
+ if(skate||rushing)p.carry=max(1,p.carry);
+ const speed=(skate?16:6.85)*(p.slot===17?1.23:1)*(p.chill?.58:1)*(p.skill==='stim'&&p.active?1.8:1);
  if(p.wall){
   const w=p.wall,n=adjacent(p,nav);
   if(!n||n.nx!==w.nx||n.nz!==w.nz){p.wall=null;p.active=0}
@@ -199,7 +218,7 @@ export function steer(p,nav,dt,x,z){
     const dot=(p.vx*x+p.vz*z)/len;
     if(v>8&&dot>-.25*v&&!p.kickGrace){
      const a=Math.atan2(p.vx*z-p.vz*x,dot*len);
-     const maxTurn=dt*(p.hook?1.45:p.ground?2.4:2.05)*len;
+     const maxTurn=dt*(skate?5:rushing?3.4:p.hook?1.45:p.ground?2.4:2.05)*len;
      const turn=max(-maxTurn,min(maxTurn,a)),c=cos(turn),s=sin(turn);
      [p.vx,p.vz]=[p.vx*c-p.vz*s,p.vz*c+p.vx*s];
     }
@@ -208,7 +227,7 @@ export function steer(p,nav,dt,x,z){
     p.vx+=dv*x;p.vz+=dv*z;
    }
    const brake=min(1,max(0,(.95-p.carry)*3));
-   const drag=exp(-dt*(p.skid ? .06 : p.hop ? .12 : p.ground&&!p.hook ? .5+brake*5 : .075));
+   const drag=exp(-dt*(skate||rushing?.015:p.skid ? .06 : p.hop ? .12 : p.ground&&!p.hook ? .5+brake*5 : .075));
    p.vx*=drag;p.vz*=drag;
    if(p.hook)reel(p,dt);
   }

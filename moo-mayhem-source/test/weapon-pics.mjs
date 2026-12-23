@@ -82,7 +82,7 @@ try{
   const page=await browser.newPage();
   page.on('pageerror',e=>console.error(e));
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  for(let i=Number(process.env.FIRST_GUN)||0;i<17;i++){
+  for(let i=Number(process.env.FIRST_GUN)||0;i<23;i++){
     const url=await page.evaluate(index=>window.thumbnail(index),i);
     const data=Buffer.from(url.split(',')[1],'base64');
     assert.equal(data.readUInt32BE(16),240);

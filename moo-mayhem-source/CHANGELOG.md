@@ -1,3 +1,11 @@
+## 1.11.0 • Full Throttle
+
+- Three new quick kits bring the armory to 15 mains, eight secondaries and 12 tactics. Every new weapon has a voxel model, portrait, sight and campaign KO perk.
+- Speedster stacks Soda Pop boosts with Butter Slide. Sky Ace fires Sky Rooster from High Perch. Outlaw uses Buck Off to create space for paired shots.
+- Bull Rush now launches at 37–42 m/s, with stronger steering, a 1.6 s carry window and a five-second cooldown. Barn Owl gains immediate lift and better fuel efficiency. Feed Bag restores 70 fuel and resets dash.
+- All 23 weapons have dedicated synthesized shot sounds. Corn Crank rises in pitch as it accelerates. Twin Turnip alternates notes.
+- Automated tests cover movement chaining, ability cooldowns, aerial damage, weapon sounds, quick kits and two-client high-ground combat.
+
 ## 1.10.0 • Harvest arsenal
 
 - Added Corn Crank, Silo Driver and Briar Broom mains plus Pea Whisper and Bull Bell secondaries. Each has a voxel model, matching loadout portrait and a dedicated optic.

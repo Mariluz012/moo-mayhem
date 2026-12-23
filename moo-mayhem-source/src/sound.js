@@ -411,7 +411,7 @@ export class Sound {
     return voice
   }
 
-  play(name) {
+  play(name, pitch=1) {
     if (!this.ctx || this.muted || document.hidden || !Object.hasOwn(effects, name)) return
     // One blast may hit several targets in a single frame.
     const now = this.ctx.currentTime
@@ -425,6 +425,7 @@ export class Sound {
       this.cache(name, data.subarray(0, end))
     }
     const voice = this.source(name)
+    if(name.startsWith('shot'))voice.playbackRate.value=pitch*(.978+Math.random()*.044)
     if (['fire', 'blast', 'honey', 'storm', 'frost', 'hit', 'pop', 'toss', 'reflect'].includes(name)) {
       voice.playbackRate.value = .945 + Math.random() * .11
     }
@@ -432,3 +433,53 @@ export class Sound {
     voice.start()
   }
 }
+
+// Per-weapon voices use the same offline mixer and volume controls as the game.
+const voices=[
+ out=>{effects.fire(out);glide(out,.065,.11,.13,430,1160)}, // milk splash
+ out=>{effects.blast(out);for(let i=0;i<4;i++)glide(out,i*.018,.09,.16,540+i*110,140)},
+ out=>{effects.honey(out);glide(out,.06,.16,.11,184,205)},
+ out=>{effects.storm(out);rustle(out,.19,.08,.14,.8)},
+ out=>{effects.frost(out);glide(out,.1,.29,.09,2050,1720)},
+ out=>{ // sniper crack and two distant reflections
+  impact(out,520,54,.46,.88)
+  for(const t of [.14,.29])rustle(out,t,.37,t===.14?.23:.11,.18)
+  glide(out,.38,.09,.18,800,154)
+ },
+ out=>{impact(out,385,121,.085,.74);glide(out,.014,.06,.11,912,644)},
+ out=>{impact(out,210,41,.41,.45);rustle(out,.025,.24,.44,.78);glide(out,.23,.1,.2,321,88)},
+ out=>{impact(out,446,80,.26,.6);glide(out,.061,.17,.12,890,640);rustle(out,.15,.04,.2,.82)},
+ out=>{impact(out,530,142,.14,.78);rustle(out,.08,.042,.22,.66)},
+ out=>{rustle(out,0,.29,.6,.12);glide(out,.02,.19,.23,110,590,.1);glide(out,.13,.12,.27,256,74)},
+ out=>{effects.kickback(out);rustle(out,.044,.37,.32,.07)},
+ out=>{impact(out,261,98,.085,.47);glide(out,.028,.051,.24,394,810)},
+ out=>{impact(out,190,39,.49,.29);ring(out,241,.41);rustle(out,.23,.11,.26,.72)},
+ out=>{impact(out,310,89,.18,.32);for(let i=0;i<5;i++)rustle(out,i*.021,.047,.25,.9)},
+ out=>{glide(out,0,.105,.31,615,146,.013);rustle(out,.003,.046,.11,.13)},
+ out=>{impact(out,394,67,.34,.55);ring(out,609,.46)},
+ out=>{glide(out,0,.089,.34,990,150,.014);rustle(out,.002,.052,.22,.66);glide(out,.04,.048,.1,226,750)},
+ out=>{impact(out,388,96,.25,.81);glide(out,.034,.16,.15,632,1320,.07);glide(out,.12,.18,.1,1190,490)},
+ out=>{impact(out,384,113,.13,.44);glide(out,.018,.12,.22,680,301)},
+ out=>{glide(out,0,.18,.52,133,780,.04);rustle(out,.034,.34,.28,.87);glide(out,.08,.12,.22,220,860)},
+ out=>{impact(out,345,77,.19,.63);for(let i=0;i<6;i++)rustle(out,.05+i*.018,.027,.23,.92)},
+ out=>{rustle(out,0,.067,.33,.83);glide(out,0,.21,.31,1640,224,.027);ring(out,941,.16)}
+]
+function impact(out,high,low,duration,cutoff){
+ glide(out,0,duration,.46,high,low,.016)
+ rustle(out,0,duration*.6,.42,cutoff)
+}
+function ring(out,f,duration){
+ for(const [ratio,amp] of [[1,.22],[1.52,.11],[2.41,.068]])glide(out,.016,duration,amp,f*ratio)
+}
+effects.charge=out=>{
+ glide(out,0,.54,.37,80,420,.21)
+ rustle(out,0,.65,.35,.09)
+ for(const t of [0,.1,.18,.25])glide(out,t,.14,.32,185,49)
+}
+export function shotSample(slot){
+ const out=sample(.85)
+ voices[slot](out)
+ for(let i=0;i<out.length;i++)out[i]=.87*Math.tanh(out[i])
+ return out
+}
+for(const slot of voices.keys())effects['shot'+slot]=out=>out.set(shotSample(slot))

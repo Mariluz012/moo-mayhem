@@ -92,3 +92,27 @@ for(let mode=0;mode<6;mode++){
   console.log('Harvest kits and 36 m Silo body shot passed');
  }finally{a.disconnect();b.disconnect()}
 }
+{
+ const a=io(url),b=io(url);
+ try{
+  await Promise.all([a,b].map(s=>wait(s,'connect')));
+  const room=wait(a,'room');
+  a.emit('join',{mode:2,stage:25,name:'Sky Ace',kit:[18,21],skill:'perch',create:true});
+  const {code}=await room,full=wait(a,'room',r=>r.players.length===2);
+  b.emit('join',{name:'Speedster',kit:[17,20],skill:'skate',code});
+  await full;
+  const ready=wait(a,'room',r=>r.players.every(p=>p.ready));
+  a.emit('ready');b.emit('ready');await ready;
+  const start=wait(a,'state',r=>r.time>2.1);
+  a.emit('start');
+  const [p,q]=(await start).players;
+  assert.deepEqual(p.kit,[18,21]);assert.deepEqual(q.kit,[17,20]);
+  const hit=wait(b,'state',r=>r.players[1].hp<100&&r.players[1].active>0);
+  b.emit('move',{...q,skillPress:true});
+  a.emit('move',{...p,y:6,skillPress:true,yaw:0,pitch:Math.atan(-6.46/36),fire:true});
+  const result=await hit;
+  assert.equal(result.players[1].hp,61);
+  assert.ok(result.players[0].active>0);
+  console.log('Perch high ground and Butter Slide passed');
+ }finally{a.disconnect();b.disconnect()}
+}

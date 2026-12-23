@@ -128,7 +128,7 @@ function shoot(r,p,time){
    }else{
     const boss=t.type==='boss';
     if(off>(boss?1.1:.72)+(d+travel)*(gun.pellets>1?.09:.014)||Math.abs(eye.y+d*slope-q.y-1.12)>(boss?2:1.24)||blocked(r.nav.boxes,origin,dx,dz,slope,d))continue;
-    const amount=coopHit(p.slot,d+travel);
+    const amount=coopHit(p.slot,d+travel,p.y-(t.y||0));
     hit(r,t,amount,p);
     if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
      e.slow=r.time+1.5;if(e!==t)hit(r,e,amount*.5,p);

@@ -7,7 +7,7 @@ function shot(slot,d,head=false){
 }
 function ttk(slot,d){
  const g=weapons[slot],n=Math.ceil(100/shot(slot,d));
- if(slot===12&&Number.isFinite(n)){
+ if((slot===12||slot===19)&&Number.isFinite(n)){
   const p={slot};let time=0;
   for(let j=1;j<n;j++)time+=cadence(p,time);
   return time;
@@ -18,8 +18,8 @@ for(const [i,g] of weapons.entries()){
  assert.equal(shot(i,2),peak[i]);
  assert.equal(shot(i,2,true),headDamage[i]);
  if(i!==10){
-  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26,0,58,12,38,45,16,43][i]);
-  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39,0,78,19,70,65,26,80][i]);
+  assert.ok(peak[i]<[22,82,51,46,58,74,15,110,35,26,0,58,12,38,45,16,43,14,34,24,39,50,29][i]);
+  assert.ok(headDamage[i]>[33,82,66,69,87,111,23,110,53,39,0,78,19,70,65,26,80,23,60,40,60,70,53][i]);
   for(const d of [2,8,18,35].filter(d=>d<reach[i])){
    assert.ok(shot(i,d,true)>shot(i,d));
   }
@@ -58,3 +58,15 @@ for(let i=0;i<weapons.length;i++){
  }
  assert.ok(shot(i,2)<100);
 }
+import {shotSample} from '../src/sound.js';
+const tones=new Set();
+for(const [slot,gun] of weapons.entries()){
+ const data=shotSample(slot);
+ assert.ok(data.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+ assert.ok(data.some(v=>Math.abs(v)>.16),gun.name);
+ tones.add(data.findLastIndex(v=>Math.abs(v)>.001)+'/'+data[400].toFixed(5));
+}
+assert.equal(tones.size,weapons.length);
+const twin={slot:19};
+assert.deepEqual([0,.08,.42,.50,1].map(t=>cadence(twin,t)),[.08,.34,.08,.34,.08]);
+assert.equal(duelHit(18,{x:0,y:6,z:0,pitch:Math.atan(-6/20),yaw:0},{x:0,y:0,z:-20},[]).amount,82);

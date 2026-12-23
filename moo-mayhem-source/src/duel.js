@@ -13,7 +13,7 @@ export function layout(id){
  ][id];
  return half.flatMap(([x,z,t,h])=>[[x,z,t,h],[-x,-z,t,h]]);
 }
-export const mainSlots=[0,1,2,3,4,5,6,7,8,12,13,14], backups=[9,10,11,15,16];
+export const mainSlots=[0,1,2,3,4,5,6,7,8,12,13,14,17,18,19], backups=[9,10,11,15,16,20,21,22];
 export function validKit(k){
  return [mainSlots.includes(k?.[0])?k[0]:0,backups.includes(k?.[1])?k[1]:9];
 }
@@ -30,14 +30,16 @@ export function blocked(boxes,p,dx,dz,slope,d){
  }
  return false;
 }
-export const reach=[46,17,32,48,34,68,28,12,52,26,2.85,10,36,62,19,22,33];
+export const reach=[46,17,32,48,34,68,28,12,52,26,2.85,10,36,62,19,22,33,29,58,45,16,11,50];
 // Base hits on an unshielded target. The axe has no precision bonus.
-export const peak=[17,57,50,37,51,54,11,72,28,20,68,53,10,34,41,14,39];
-export const headDamage=[38,88,80,76,92,125,26,115,62,44,68,85,21,72,67,29,83];
-export const coopPower=[26,86,58,51,78,117,15,112,49,28,101,72,15,66,38,19,49];
-export function coopHit(slot,d){
+export const peak=[17,57,50,37,51,54,11,72,28,20,68,53,10,34,41,14,39,12,30,21,34,45,25];
+export const headDamage=[38,88,80,76,92,125,26,115,62,44,68,85,21,72,67,29,83,25,62,44,64,74,57];
+export const coopPower=[26,86,58,51,78,117,15,112,49,28,101,72,15,66,38,19,49,17,53,33,35,51,36];
+export function coopHit(slot,d,height=0){
+ if(slot===18&&height>=3)return 122;
  let damage=coopPower[slot];
  if(slot===13&&d>=20)damage+=20;
+ if(slot===21&&d>5)damage*=.53;
  if(slot===14&&d>7)damage*=.6;
  if(slot===1&&d>=7)damage=39;
  if(slot===11)damage*=Math.max(.25,1-Math.max(0,d-3)*.115);
@@ -45,11 +47,11 @@ export function coopHit(slot,d){
  if(slot===6&&d>12)damage=10;
  return Math.round(damage*1.65);
 }
-export const maxRange=(slot,wide)=>wide&&slot===13?112:wide&&slot===5?145:wide&&slot===8?94:reach[slot];
+export const maxRange=(slot,wide)=>wide&&slot===18?98:wide&&slot===13?112:wide&&slot===5?145:wide&&slot===8?94:reach[slot];
 export function duelHit(slot,p,t,boxes,travel=0,wide=false){
  const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw),x=t.x-p.x,z=t.z-p.z;
  const d=x*dx+z*dz,off=Math.abs(x*dz-z*dx),s=Math.tan(p.pitch),y=p.y+1.72+d*s-t.y;
- const scatter=slot===14||slot===7||slot===1||slot===11,melee=slot===10;
+ const scatter=slot===21||slot===14||slot===7||slot===1||slot===11,melee=slot===10;
  const total=d+travel;
  // Give competitive hits a forgiving center lane while preserving weapon
  // spread. Precision weapons use a slightly wider body lane so near-center
@@ -60,6 +62,8 @@ export function duelHit(slot,p,t,boxes,travel=0,wide=false){
  const head=!melee&&off<=.38&&y>=1.58&&y<=2.12;
  let damage=head?headDamage[slot]:peak[slot];
  if(scatter)damage*=Math.max(.18,1-Math.max(0,total-3)*(slot===14?.05:slot===1?.043:slot===11?.115:.095)-off/width*.6-(head?0:Math.abs(y-1.26)*.16));
+ if(slot===18&&p.y-t.y>=3)damage+=head?20:9;
+ if(slot===17)damage*=Math.max(.6,1-Math.max(0,total-12)*.03);
  if(slot===13&&total>=20)damage+=head?22:16;
  if(slot===6)damage*=Math.max(.46,1-Math.max(0,total-9)*.046);
  if(slot===9)damage*=Math.max(.68,1-Math.max(0,total-10)*.03);

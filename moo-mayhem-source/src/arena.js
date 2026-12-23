@@ -1,5 +1,5 @@
 import {Course} from './circuit.js';
-import {gateRay,fresh,activate,cool,steer,reveal,kick,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
+import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
 import {fieldBonus} from './campaign.js';
 import {capture,flagSite} from './siege.js';
@@ -295,12 +295,12 @@ export class Arena {
       if(error)this.ui.announce(error,.65);
       else{
         this.sendSkill?.(wasHook);
-        this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump',rush:'dash',feed:'heal',glide:'jump'})[p.skill]);
+        this.sound.play(wasHook?'click':({hook:'hook',gate:'warp',wall:'dash',stim:'heal',cloak:'frost',leap:'jump',rush:'charge',skate:'dash',perch:'jump',buck:'kickback',feed:'heal',glide:'jump'})[p.skill]);
         if(p.skill==='feed'){
           for(const i of this.kit||[p.slot])p.ammo[i]=weapons[i].max;
-          p.loading=0;this.ui.announce('Loaded • +35 fuel',.85);
+          p.loading=0;this.ui.announce('Loaded • Dash ready',.85);
         }
-        if(['rush','feed','glide'].includes(p.skill))this.fx.burst(p.x,p.y+.45,p.z,p.skill==='rush'?0xff9868:p.skill==='feed'?0xffdb6e:0xa2eaff,16,4);
+        if(['rush','feed','glide','perch','buck','skate'].includes(p.skill))this.fx.burst(p.x,p.y+.45,p.z,p.skill==='rush'?0xff9868:p.skill==='feed'?0xffdb6e:0xa2eaff,16,4);
         if(p.skill==='gate'){
           const g=p.gates[1-p.nextGate];
           this.fx.trail(new V(p.x,p.y+1.47,p.z),new V(g.x,g.y+1.25,g.z),p.nextGate?0x35cfff:0xff9432,true);
@@ -353,11 +353,12 @@ export class Arena {
     p.fuel??=100;
     const glide=p.skill==='glide'&&p.active;
     if(thrust&&p.fuel>0){
-      p.fuel=max(0,p.fuel-dt*(glide?27:54));
+      p.fuel=max(0,p.fuel-dt*(glide?13.5:54));
       if(p.vy<8)p.vy=min(8,p.vy+dt*42);
     }else if(p.ground)p.fuel=min(100,p.fuel+dt*38);
     p.vy-=(p.wall?5:p.hook?11:this.mutator==='Moonlight surge'?16:22)*dt;
-    if(glide)p.vy=max(-2,p.vy);
+    if(glide)p.vy=max(-1.4,p.vy);
+    if(p.skill==='perch'&&p.active)p.vy=p.active>2.55?21:0;
     const ceiling=this.nav.headroom(p,radius);
     p.y+=dt*p.vy;if(p.y>ceiling){p.y=ceiling;p.vy=min(0,p.vy)}
     p.ground=p.y<=floor;
@@ -405,7 +406,9 @@ export class Arena {
       reveal(p);
       this.fire(gun,input.touch||key('KeyF'));
       if(p.slot===11&&!this.noJet)kick(p);
-      this.sound.play(['fire','blast','honey','storm','frost','storm','fire','blast','storm','fire','dash','kickback','fire','storm','blast','click','kickback'][p.slot]);
+      if(p.slot===20&&!this.noJet)popBoost(p);
+      const pitch=p.slot===12?.84+p.crank*.06:p.slot===19&&p.twinReady?1.24:1;
+      this.sound.play('shot'+p.slot,pitch);
     }
     input.pressed=input.reload=false;
   }
@@ -465,7 +468,7 @@ export class Arena {
         trace();
       }
       const end=ray.at(dist,new V());
-      if(target)this.damage(target,boosted(target,slot===13&&dist>=20?power+40:power),slot);
+      if(target)this.damage(target,boosted(target,slot===13&&dist>=20?power+40:slot===18&&this.hero.y-(target.y||0)>=3?power+29:power),slot);
       if((slot===2||slot===4)&&dist<78){
         const ice=slot===4, reach=ice?3.35:4.3;
         const center=end.clone().addScaledVector(dir,-.055);

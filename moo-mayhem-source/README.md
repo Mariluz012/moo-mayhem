@@ -21,6 +21,16 @@ Cyan pads carry speed and gold pads launch you high. Steer through the air, dash
 
 ## Movement lab
 
+### Full Throttle kits
+
+- **Speedster** equips Zip Cob, Soda Pop and Butter Slide. Skate forward, fire the sidearm three times, then swap to the lightweight SMG. Steer into corners while sliding. The horizontal cap is 42 m/s. Zip Cob raises ordinary run speed by 23%.
+- **Sky Ace** equips Sky Rooster, Salt Shaker and High Perch. Vault, aim down and fire. At least 3 m above a rival, Sky Rooster deals 39 body or 82 head damage instead of 30 or 62. Tap the ability again to drop. Use Salt Shaker if chased.
+- **Outlaw** equips Twin Turnip, Needle Rye and Buck Off. Hold fire for alternating 80 ms and 340 ms gaps. Leap back while keeping your aim on a pursuer, then switch to the scoped sidearm.
+
+Campaign KO perks unlock after stages 4 (Soda Pop returns one can), 6 (Zip Cob refreshes dash), 7 (Salt Shaker heals 8 HP), 8 (Twin Turnip returns two rounds), 9 (Needle Rye cuts ability cooldown by 2 s) and 10 (Sky Rooster restores 35 fuel).
+
+Each weapon plays its own locally synthesized sound. Adjust the effects volume in Settings.
+
 ### Harvest quick kits
 
 Each button in Loadout equips a full kit. Customize any slot afterward. Campaign and multiplayer remember their own picks.
@@ -39,9 +49,12 @@ Use **V** (remappable), **L3** or the colored touch button next to zoom. Cooldow
 
 | Ability | Cooldown | How to use it |
 | --- | --- | --- |
-| Bull Rush | 7 s | Redirect momentum along your facing direction with a low leap. |
-| Barn Owl | 11 s | Slow descent and halve jet fuel use for five seconds. |
-| Feed Bag | 14 s | Fill both magazines and restore up to 35 jet fuel. |
+| Butter Slide | 9 s | Coast and carve turns for five seconds. |
+| High Perch | 8 s | Vault and hover for up to three seconds. Tap again to drop. |
+| Buck Off | 5 s | Leap backward without turning. |
+| Bull Rush | 5 s | Launch at 37–42 m/s and keep momentum through landings for 1.6 seconds. |
+| Barn Owl | 11 s | Gain lift, slow descent and use one quarter jet fuel for six seconds. |
+| Feed Bag | 14 s | Fill both magazines and restore up to 70 jet fuel and reset dash. |
 | Grapple | 4 s | Aim at cover, ground or the high rail above the fence. Tap to reel, strafe to swing and tap again to detach early. The tether releases automatically after 2.3 s (3.1 s on XL maps) or near the anchor. |
 | Wall run | 5 s | Get within a metre of a wall, face along it and activate. Jump off during the 2.6 s run to kick away. |
 | Cloak | 13 s | Hide from rivals and enemy targeting for 4 s. Firing or Power Moo breaks the cloak. Hazards and incoming attacks still hurt. |
@@ -138,7 +151,7 @@ The workspace preview is personal. To share a public game link, deploy the sourc
 
 In **Flag Siege**, stand inside the ring for eight seconds. Each additional teammate inside adds 50% capture speed. Farmers turn the ring red and halt progress until you clear them. Each flag gives everyone 10 bonus XP and 25 beacon charge.
 
-In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All seventeen weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
+In co-op, stay within three units of a downed friend with a clear path for two seconds to revive them. Wave clears restore 30 HP. Multiplayer uses its own combat tuning, shared enemies and projectile patterns. All 23 weapons are available immediately. G gives a temporary protective shield, E delivers an area attack and Shift dashes. Hide and Seek disables offensive abilities and keeps hiders unarmed.
 
 Earn 5 XP per KO, 15 shared XP per defeated boss and 50 XP for winning. Every 100 XP gives a level. Lavender and Caramel unlock at 100 and 200 XP. Online XP is local to the browser and server address and separate from solo coins, dev saves and backup files.
 

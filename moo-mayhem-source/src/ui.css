@@ -629,3 +629,25 @@ body.touch #zoom:after{position:absolute;content:'';inset:18%;border:2px solid w
  #kit header{gap:1em}
  #presets{margin-right:auto}
 }
+
+[data-art="17"]{--pic:url("WEAPON_IMAGE_17")}
+[data-art="18"]{--pic:url("WEAPON_IMAGE_18")}
+[data-art="19"]{--pic:url("WEAPON_IMAGE_19")}
+[data-art="20"]{--pic:url("WEAPON_IMAGE_20")}
+[data-art="21"]{--pic:url("WEAPON_IMAGE_21")}
+[data-art="22"]{--pic:url("WEAPON_IMAGE_22")}
+#tactics{grid-template-rows:repeat(12,1fr);gap:.32em}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.22em}
+#presets button{padding:.18em .55em;font-size:1em}
+@media(min-width:761px) and (orientation:landscape){
+ #kitList .mainGrid{grid-template-columns:repeat(5,1fr)}
+ #kitList .backupGrid{grid-template-columns:repeat(4,1fr)}
+ #kitList button span{font-size:.96em}
+ #tactics button{padding:.1em .45em;gap:.42em}
+ #tactics svg{width:1.8em;height:1.8em}
+ #tactics span{font-size:1em}
+ #kit{font-size:min(1.41vw,2.03vh,24px)}
+}
+@media(max-width:760px),(orientation:portrait){
+ #tactics{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,3.8em)}
+}

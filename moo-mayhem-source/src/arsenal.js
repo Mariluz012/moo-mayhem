@@ -18,7 +18,13 @@ export const weapons = [
   {name:'Silo Driver',max:5,interval:.5,reload:1.8,pellets:1,damage:84,color:0x77eeff},
   {name:'Briar Broom',max:8,interval:.28,reload:1.95,pellets:5,damage:10,color:0xf77abc,range:19},
   {name:'Pea Whisper',max:14,interval:.15,reload:1.2,pellets:1,damage:22,color:0x94fa67,range:22},
-  {name:'Bull Bell',max:3,interval:.48,reload:1.6,pellets:1,damage:72,color:0xff9856,range:33}
+  {name:'Bull Bell',max:3,interval:.48,reload:1.6,pellets:1,damage:72,color:0xff9856,range:33},
+  {name:'Zip Cob',max:24,interval:.105,reload:1.45,pellets:1,damage:19,color:0x71ffaf,range:29},
+  {name:'Sky Rooster',max:7,interval:.38,reload:1.76,pellets:1,damage:67,color:0xff6451},
+  {name:'Twin Turnip',max:16,interval:.21,reload:1.68,pellets:1,damage:40,color:0xe28aff,range:45},
+  {name:'Soda Pop',max:3,interval:.47,reload:1.72,pellets:1,damage:48,color:0x40eaff,range:16},
+  {name:'Salt Shaker',max:4,interval:.34,reload:1.32,pellets:6,damage:12,color:0xffe6b4,range:11},
+  {name:'Needle Rye',max:6,interval:.31,reload:1.23,pellets:1,damage:44,color:0xbbdb60,range:50}
 ];
 
 // Assemble a colored voxel model in a single draw call.
@@ -357,6 +363,13 @@ function blaster(index) {
 
 // Release the trigger for a moment and the flywheel winds down.
 export function cadence(p,now){
+  if(p.slot===19){
+    // A short first gap, then a recovery. Tapping cannot skip the recovery.
+    const second=p.twinReady&&now-p.twinAt<.34;
+    p.twinReady=!second;p.twinAt=now;
+    return second?.34:.08;
+  }
+  p.twinReady=false;
   if(p.slot!==12){p.crank=0;return weapons[p.slot].interval}
   p.crank=now-(p.lastKernel??-1)<.32?Math.min(6,(p.crank||0)+1):0;
   p.lastKernel=now;
@@ -392,7 +405,38 @@ function fieldGun(i){
     b(s*4,9,6,2,4,3,black);b(s*4,11,6,2,1,3,c);
     for(let j=0;j<3;j++)b(s*7.2,1,6-j*4,1,5,2,barrel);
    }
-   if(i===12){
+   if(i>=17){
+    const len=[31,53,41,24,22,36][i-17];
+    for(const x of i===19?[-4,4]:[0]){
+     b(x,1,-len/2,6,7,len,barrel);
+     b(x,1,-len+3,8,9,4,c);b(x,1,-len,5,6,3,black);
+    }
+    if(i===17){
+     for(let j=0;j<4;j++)b(0,2,-12-4*j,11,11,2,j%2?c:brass);
+     for(const s of [-1,1])for(let j=0;j<3;j++)b(8*s,4+j*2,5+j*3,2,3,7,c);
+    }else if(i===18){
+     b(0,10,-4,6,5,12,grey);b(0,14,-4,9,8,22,black);b(0,14,8,6,6,2,brass);
+     for(let j=0;j<5;j++)b(0,6+j%2*2,-23-j*5,5,9,4,c);
+     b(0,-4,-23,11,6,27,wood);
+    }else if(i===19){
+     for(const s of [-1,1]){
+      b(s*8,0,-12,8,13,17,0x883c9a);b(s*8,0,-12,9,9,19,c);
+      b(s*9,8,-10,4,5,5,0x85da62);b(s*11,11,-10,4,4,3,0x59a949);
+     }
+    }else if(i===20){
+     b(0,1,-16,12,12,10,0x287389);b(0,1,-16,13,13,6,white);
+     for(const s of [-1,1]){
+      b(9*s,0,1,6,17,8,c);b(9*s,0,1,7,9,9,0xe33452);b(9*s,10,1,5,3,5,silver);
+     }
+    }else if(i===21){
+     b(0,0,-14,15,14,13,grey);b(0,0,-19,16,15,3,c);
+     b(0,11,-6,10,9,9,white);b(0,16,-6,11,3,10,grey);
+     for(let j=-1;j<2;j++)b(j*3,18,-6,1,1,2,black);
+    }else{
+     b(0,11,-3,6,7,15,black);b(0,11,5,4,4,2,c);
+     for(const s of [-1,1])for(let j=0;j<4;j++)b(s*(4+j),5,-26+j*4,3,3,6,j%2?c:brass);
+    }
+   }else if(i===12){
     for(const x of [-4,4])for(const y of [-3,4])b(x,y,-25,6,6,39,barrel);
     for(const z of [-37,-17])b(0,0,z,17,17,4,0x408957);
     for(let j=0;j<6;j++)for(let k=-1;k<=1;k++)b(k*5,7,-12-j*4,4,3,3,k?c:brass);
@@ -448,7 +492,7 @@ export function makeHands() {
   const flash=new T.Mesh(new T.BoxGeometry(.084,.084,.12),new T.MeshBasicMaterial({color:0xeeffff}));
   pivot.add(flash);
   const whiteLight=new T.Color(0xffffff);
-  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16,-.285,-.37,-.48,-.31,-.27,-.26],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12,.18,.044,.108,.078,.042,.133];
+  const muzzleZ=[-.375,-.375,-.402,-.46,-.45,-.49,-.28,-.36,-.41,-.2,-.16,-.285,-.37,-.48,-.31,-.27,-.26,-.27,-.45,-.35,-.21,-.2,-.31],kick=[.064,.105,.118,.079,.121,.14,.038,.15,.069,.057,.12,.18,.044,.108,.078,.042,.133,.042,.104,.059,.115,.096,.069];
 
   function draw(renderer,player,clock,aspect) {
     const f=Math.min(1,Math.max(.55,aspect/1.55));

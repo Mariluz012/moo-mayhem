@@ -825,6 +825,16 @@ test('Range uses duel damage, respawns targets and never awards campaign credit'
  assert.equal(JSON.stringify(a.progress.data),saved);
 });
 
+test('Milk Run starts on fire, caps overkill and locks the score at the buzzer',()=>{
+ const a=arena();a.rangeMode=a.timedRange=true;a.start(false,false,true);
+ const run=a.course;
+ run.update(a,0);assert.equal(run.remaining,45);
+ a.hero.slot=5;a.fire(weapons[5],false);
+ assert.equal(run.points,127);
+ run.update(a,45);assert.equal(run.remaining,0);
+ run.fire(a,weapons[5]);assert.equal(run.shots,1);assert.equal(run.points,127);
+});
+
 test('Butter Slide raises the cap for chained boosts, jumps and dashes only while active',async()=>{
  const {beginDash,dashStep,popBoost,jump,cool,steer,launch}=await import('../src/motion.js');
  const a=arena(),p=a.hero;

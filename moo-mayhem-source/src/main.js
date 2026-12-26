@@ -108,7 +108,7 @@ function start(bossOnly=false,rush=false,trial=false){
       const renderer=arena?.renderer;
       if(arena&&(arena.stage!==stage||arena.course||trial)){arena.dispose(true);arena=null}
       const track=trial?+$('trialArena').value:-1;
-      arena??=new Arena(canvas,sound,ui,trial?(track===-2?1:arenaStage(track)):stage,progress,renderer,track);
+      arena??=new Arena(canvas,sound,ui,trial?(track<=-2?1:arenaStage(track)):stage,progress,renderer,track);
       if(DEV)arena.practice=practice;
       arena.skill=gear.ability(false);arena.kit=gear.solo();arena.start(bossOnly,rush,trial);
       resetInput();
@@ -489,6 +489,7 @@ const gear=setupKit(progress);
 bind('loadout',()=>{gear.open();setState('menu','kit')});
 bind('kitDone',back);
 $('trialArena').add(new Option('Shooting range',-2));
+$('trialArena').add(new Option('Milk Run · 45-second tracking challenge',-3));
 for(let i=6;i<maps.length;i++)$('trialArena').add(new Option((i>6?'XL · ':'')+maps[i],i));
 $('trialArena').value='6';
 bind('tryKit',()=>start(false,false,true));

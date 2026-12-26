@@ -1,3 +1,8 @@
+## 1.14.0 • Milk Run
+
+- Select Milk Run in the trial arena picker for a 45-second moving-target challenge. The first shot starts the clock. Score effective damage, 20 extra points per head hit, and a knockout bonus equal to target speed.
+- Sharpshooter awards 10 XP for the first direct headshot knockout each multiplayer combat match. It stacks with distance and loadout medals.
+
 ## 1.13.1 • Movement and mouse stability
 
 - Reconcile multiplayer position against the acknowledged movement packet and retain velocity when correcting position. Allow bounded longer movement steps after packet gaps.

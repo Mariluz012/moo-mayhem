@@ -83,7 +83,7 @@ function end(r,label,winners=[]){
 function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp||t.shield>0)return;
  t.hp=Math.max(0,t.hp-d);
- const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t):'';
+ const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head):'';
  if(p)emit(r,'impact',{medal,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}

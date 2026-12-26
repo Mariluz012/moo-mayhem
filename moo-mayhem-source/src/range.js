@@ -20,7 +20,8 @@ function speedLabel(speed,color){
 }
 
 export class Range {
- constructor(scene){
+ constructor(scene,timed=false){
+  this.timed=timed;this.remaining=45;this.started=false;this.points=0;
   this.name='Shooting range';
   this.shots=this.hits=this.heads=this.kos=0;
   this.targets=[7,22,42,52].map((speed,i)=>{
@@ -42,7 +43,14 @@ export class Range {
   });
   this.step(0);
  }
- update(game,dt){this.step(dt)}
+ update(game,dt){
+  if(this.timed&&this.started){
+   if(!this.remaining)return;
+   this.remaining=Math.max(0,this.remaining-dt);
+   if(!this.remaining){game.ui.announce('Time! '+this.points+' points',4);return}
+  }
+  this.step(dt);
+ }
  step(dt){
   for(const t of this.targets){
    t.x+=t.dir*t.speed*dt;
@@ -53,6 +61,8 @@ export class Range {
   }
  }
  fire(a,gun){
+  if(this.timed&&!this.remaining)return;
+  this.started=true;
   const p=a.hero,slot=p.slot,slope=Math.tan(p.pitch);
   const limit=maxRange(slot,false)/Math.hypot(1,slope),struck=new Set();
   let head=false;
@@ -67,6 +77,7 @@ export class Range {
     if(!t.hp||struck.has(t)||depth(t)>length)continue;
     const result=duelHit(slot,o,t,a.nav.boxes,travel,false);
     if(!result)continue;
+    if(this.timed)this.points+=Math.min(result.amount,t.hp)+(result.head?20:0)+(result.amount>=t.hp?t.speed:0);
     struck.add(t);head||=result.head;
     t.hp=Math.max(0,t.hp-result.amount);t.bar.scale.x=t.hp/100;
     a.ui.points(t.x,t.z,result.amount,a.cam);

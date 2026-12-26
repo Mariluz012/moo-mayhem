@@ -86,8 +86,9 @@ export class Arena {
     this.sky.material.color.setHex(skyColors[this.region]);
     sun.color.setHex([0xfff1dc,0xffc786,0xff9785,0xc6edff,0xb0a3ff,0xffb470][this.region]);
     scene.fog.color.setHex([0xc4ecff,0xffdeb7,0xffbac2,0xd8ffff,0x867ab0,0xc65938][this.region]);
-    this.rangeMode=arenaId===-2;
-    this.pasture=makePasture(scene,stage,arenaId);
+    this.rangeMode=arenaId<=-2;
+    this.timedRange=arenaId===-3;
+    this.pasture=makePasture(scene,stage,this.rangeMode?-2:arenaId);
     this.nav=new Navigation(this.pasture.obstacles,this.pasture.field);
     if(this.nav.field){
       scene.fog.near=58;scene.fog.far=this.nav.edge*2.28;
@@ -162,8 +163,8 @@ export class Arena {
       this.mutator='';
       if(this.rangeMode){
         this.dueling=true;this.ranks.fill(0);this.hero.dashCooldown=5;
-        this.course=new Range(this.scene);
-        this.ui.announce('Near to far • 7 / 22 / 42 / 52 m/s',2);
+        this.course=new Range(this.scene,this.timedRange);
+        this.ui.announce(this.timedRange?'Milk Run • Shoot to start the clock':'Near to far • 7 / 22 / 42 / 52 m/s',2);
       }else{
         this.course=new Course(this.scene,this.hero.skill,this.progress?.dev,this.nav.field);
         this.ui.announce(this.course.name+' • Chase the rings',2);

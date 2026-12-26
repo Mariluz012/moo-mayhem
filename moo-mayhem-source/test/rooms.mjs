@@ -35,6 +35,11 @@ for(let mode=0;mode<6;mode++){
    a.emit("move",{...p,beacon:true});
    const after=await wait(a,"state",v=>v.time>shared.time+.1);
    assert.equal(after.fields.length,1);assert.ok(after.players[0].energy<5);
+   await wait(b,'state',v=>v.fields[0]?.pulses>=3);
+   const burst=wait(b,'beaconBurst');
+   a.emit('move',{...p,beacon:true});
+   assert.equal((await burst).x,p.x);
+   await wait(b,'state',v=>!v.fields.length);
   }
   if(mode===1)assert.equal(state.bots[0].type,'boss');
   if(mode===3)assert.equal(state.players.filter(p=>p.team===1).length,4);

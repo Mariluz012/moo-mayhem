@@ -8,7 +8,7 @@ import {capture,flagSite} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -351,9 +351,12 @@ export class Arena {
     if(this.course)input.beacon=input.guard=false;
     if(input.beacon){
       input.beacon=false;
-      if(this.beaconEnabled&&this.energy>=100&&!this.field?.left&&p.ground&&p.y<.1){
+      if(this.beaconEnabled&&discharge(this.field,[p],this.enemies,this.nav,(e,n)=>this.damage(e,n))){
+        this.fx.burst(this.field.x,1,this.field.z,0xffcd54,32,7);
+        this.sound.play('moo');this.ui.announce('Beacon burst!',1);
+      }else if(this.beaconEnabled&&this.energy>=100&&!this.field?.left&&p.ground&&p.y<.1){
         this.field=plant(p,this.beaconLevel);this.energy=0;
-        this.sound.play('heal');this.ui.announce('Herd Beacon!',1);
+        this.sound.play('heal');this.ui.announce('Herd Beacon • Burst after 3 pulses',1.5);
       }else if(this.beaconEnabled)this.ui.announce(this.energy<100?'Charging…':'Place on open ground',.8);
       else this.ui.announce('Beacon • Clear stage 3',.9);
     }

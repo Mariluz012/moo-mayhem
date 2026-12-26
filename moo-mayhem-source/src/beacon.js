@@ -16,6 +16,17 @@ export function pulse(field,dt,players,enemies,nav,damage){
  }
  field.left=Math.max(0,field.left-dt);
 }
+export function primed(field){
+ return field?.left>0&&field.pulses>=3;
+}
+export function discharge(field,players,enemies,nav,damage){
+ if(!primed(field))return false;
+ field.left=0;
+ const reaches=t=>t.hp>0&&Math.hypot(t.x-field.x,t.z-field.z)<=9&&nav.clear(field,t,.01);
+ for(const p of players)if(reaches(p))p.hp=Math.min(100,p.hp+18+3*field.level);
+ for(const enemy of enemies)if(reaches(enemy))damage(enemy,60+12*field.level);
+ return true;
+}
 export class BeaconView{
  constructor(scene){
   const root=this.root=new T.Group();
@@ -40,6 +51,7 @@ export class BeaconView{
   this.root.visible=!!f?.left;
   if(!this.root.visible)return;
   this.root.position.set(f.x,0,f.z);
+  this.ring.material.color.setHex(primed(f)?0xffcd54:0x62ffe3);
   this.wave.scale.setScalar(1-Math.max(0,f.next));
   this.ring.material.opacity=Math.min(1,f.left)*(.7+.25*Math.sin(f.left*6));
   this.tower.material.emissive.setRGB(.03,.21*f.next,.13*f.next);

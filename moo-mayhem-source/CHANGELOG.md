@@ -1,3 +1,8 @@
+## 1.16.0 • Beacon Burst
+
+- Campaign and co-op beacon owners can trigger a nine-metre rescue burst after three pulses. Spend the remaining field for immediate healing and damage, or keep it running for sustained support.
+- Gold rings and the Beacon HUD indicate readiness. Campaign hunt upgrades increase burst power. Co-op uses base strength for every player.
+
 ## 1.15.0 • Bell relay and field infirmaries
 
 - Collect all three campaign bells within 18 seconds of the first to refill jet fuel, refresh the equipped ability, dash and Power Moo, and earn 600 extra score. The regular first-clear hunt payout still applies.

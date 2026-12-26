@@ -3,7 +3,7 @@ import {remember,atShot} from './hitscan.js';
 import {SpeedTrail} from './speedTrail.js';
 import {fresh} from './motion.js';
 import {Flag,flagHint} from './flag.js';
-import {BeaconView} from './beacon.js';
+import {BeaconView,primed} from './beacon.js';
 import {io} from 'socket.io-client';
 import {Vector3} from 'three';
 import {makeFarmer} from './farmers.js';
@@ -13,7 +13,7 @@ import {regions} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
-const rules=['2–4 • Clear five waves together. Stand near friends to revive. B or + plants a healing beacon.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
+const rules=['2–4 • Clear five waves together. Stand near friends to revive. Plant a beacon. Press Beacon again after three pulses for a nine-metre burst.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
 import {maps} from './duel.js';
 import {fields,fieldPlan} from './fields.js';
 import {mapImage} from './radar.js';
@@ -172,6 +172,9 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
     sound.play(v.kill?'pop':'hit');
    }
   });
+  socket.on('beaconBurst',({x,z})=>{
+   if(a){a.fx.burst(x,1,z,0xffcd54,32,7);sound.play('moo')}
+  });
   socket.on('trace',v=>{
    if(!a)return;
    const from=new Vector3(v.x,v.y,v.z);
@@ -250,11 +253,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    flag??=new Flag(a.scene);
    flag.update(state.flag,state.time,p);
   }
-  a.beaconEnabled=coop;a.energy=me.energy;
+  a.beaconEnabled=coop;a.energy=me.energy;a.onlineField=state.fields.find(f=>f.owner===me.id);
   while(beacons.length<state.fields.length)beacons.push(new BeaconView(a.scene));
   beacons.forEach((view,i)=>view.show(state.fields[i]));
   if(input.beacon){
-   if(coop&&me.hp&&p.y<.1&&me.energy>=100){send({beacon:true});sound.play('heal')}
+   if(coop&&me.hp&&(primed(a.onlineField)||(!a.onlineField&&p.y<.1&&me.energy>=100))){send({beacon:true});sound.play('heal')}
    input.beacon=false;
   }
   if(me.hp&&!blind){

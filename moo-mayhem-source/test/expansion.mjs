@@ -419,6 +419,15 @@ test('Beacon respects cover, heals living allies and pulses exactly eight times'
   assert.deepEqual([a.hp,down.hp,far.hp,target.hp,covered.hp],[70,0,10,308,500]);
  }
 });
+test('Beacon burst requires three pulses, respects cover and only spends the field once',async()=>{
+ const {plant,discharge}=await import('../src/beacon.js');
+ const f=plant({x:0,z:0},2),ally={x:8,z:0,hp:65},down={x:0,z:0,hp:0};
+ const targets=[{x:9,z:0,hp:120},{x:2,z:2,hp:120},{x:10,z:0,hp:120}];
+ const burst=()=>discharge(f,[ally,down],targets,{clear:(a,b)=>!b.z},(t,d)=>t.hp-=d);
+ f.pulses=2;assert.equal(burst(),false);
+ f.pulses++;assert.equal(burst(),true);assert.equal(burst(),false);
+ assert.deepEqual([ally.hp,down.hp,...targets.map(t=>t.hp)],[89,0,36,120,120]);
+});
 test('Beacon unlock, hunt upgrades, healing, cooldown and reset',()=>{
  const p=campaign(),a=arena(1,p);
  a.controls(.01,{...input(),beacon:true});assert.equal(a.field,null);

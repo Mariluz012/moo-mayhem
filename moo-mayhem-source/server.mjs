@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse} from './src/beacon.js';
+import {plant,pulse,discharge} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -290,8 +290,13 @@ io.on('connection',s=>{
     s.emit('warp',{...w,life:p.life,serial:p.serial});break;
    }
   }
-  if(o.beacon&&r.coop&&p.energy>=100&&p.y<.1&&!r.fields.some(f=>f.owner===p.id)){
-   r.fields.push({...plant(p),owner:p.id});p.energy=0;
+  if(o.beacon&&r.coop){
+   const field=r.fields.find(f=>f.owner===p.id);
+   if(field){
+    if(discharge(field,r.players,r.bots,r.nav,(t,d)=>hit(r,t,d,p)))emit(r,'beaconBurst',{x:field.x,z:field.z});
+   }else if(p.energy>=100&&p.y<.1){
+    r.fields.push({...plant(p),owner:p.id});p.energy=0;
+   }
   }
   if(o.fire)shoot(r,p,o.viewTime);
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}

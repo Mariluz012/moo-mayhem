@@ -1,5 +1,6 @@
 import {drawRadar} from './radar.js';
 import {tactic} from './motion.js';
+import {primed} from './beacon.js';
 import {badge} from './insignia.js';
 import {sight} from './sights.js';
 import {flagHint} from './flag.js';
@@ -41,10 +42,11 @@ export class Hud {
     const gun=weapons[p.slot], ammo=p.ammo[p.slot];
     $('beaconMeter').hidden=$('beacon').hidden=!game.beaconEnabled;
     if(game.beaconEnabled){
-      const seconds=Math.ceil(game.field?.left||0);
-      set('beaconText',seconds?'Beacon '+seconds+'s':game.energy>=100?'Beacon':'Beacon '+Math.floor(game.energy)+'%');
-      $('beacon').style.opacity=game.energy>=100?1:.56;
-      set('beaconIcon',seconds|| (game.energy>=100?'+':Math.floor(game.energy)+'%'));
+      const field=game.onlineField||game.field;
+      const seconds=Math.ceil(field?.left||0);
+      set('beaconText',primed(field)?'Burst • '+seconds+'s':seconds?'Arming '+field.pulses+'/3':game.energy>=100?'Beacon':'Beacon '+Math.floor(game.energy)+'%');
+      $('beacon').style.opacity=primed(field)||game.energy>=100?1:.56;
+      set('beaconIcon',primed(field)?'Burst':seconds|| (game.energy>=100?'+':Math.floor(game.energy)+'%'));
     }
     set('objective',game.flag&&!game.breakTime?(game.flag.value<1?'Bonus flag '+Math.floor(game.flag.value*100)+'% • ':'')+flagHint(game.flag,p):'');
     set('hp',p.hp);

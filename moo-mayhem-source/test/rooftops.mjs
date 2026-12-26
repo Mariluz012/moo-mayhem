@@ -12,7 +12,7 @@ function wait(socket,event,accept=()=>true){
   socket.on(event,receive);
  });
 }
-for(const mode of [2,3])for(const id of [10,11,12]){
+for(const mode of [2,3])for(const id of [10,11,12,13]){
  const f=fieldPlan(id),a=io(url,{forceNew:true}),b=io(url,{forceNew:true});
  try{
   await Promise.all([wait(a,'connect'),wait(b,'connect')]);
@@ -43,6 +43,11 @@ for(const mode of [2,3])for(const id of [10,11,12]){
    await move(82,0,0);
    for(let z=74;z>=26;z-=8)await move(z,0,0);
    await move(26,40,40);
+  }else if(id===13){
+   for(const z of [78,70,62,54,46,38])await move(z,0,0);
+   await move(38,24,12.75);
+   await move(46,0,0);await move(46,24,24);
+   await move(38,24,24);await move(38,0,18);
   }else{
    await move(102,65,65);
    for(let z=94;z>=6;z-=8)await move(z,65,65);

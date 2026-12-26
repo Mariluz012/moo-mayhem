@@ -46,6 +46,10 @@ export function makeField(id,{box,at,beam,flush},random){
    box(s*k,.07,0,.16,.02,k*2,trim);box(0,.07,s*k,k*2,.02,.16,trim);
   }
  }
+ if(id===13)for(const s of side){
+  box(0,.047,s*36,94,.02,9,0x338e96);
+  for(let x=-44;x<=44;x+=8)box(x,.066,s*36,3,.015,.28,0x95f4df);
+ }
  if(citadel)for(let j=0;j<32;j++)at(0,0,0,j*Math.PI/16,()=>{
   for(const radius of [25,54,86])box(0,.055,radius,radius*.195,.025,.48,ink);
  });
@@ -143,6 +147,13 @@ export function makeField(id,{box,at,beam,flush},random){
       box(i,h*.53,s*d/2,2.55,2,.2,dark);
       box(i,h*.53,s*d/2,2.13,1.6,.23,0x8bd5de);
      }
+    }
+   }else if(id===13){
+    box(0,h/2,0,w,h,d,kind==='pier'?0x4e6764:0x547879);
+    for(const y of [.5,h-1])box(0,y,0,w+.12,.55,d+.12,trim);
+    for(const s of side){
+     box(s*(w/2-.4),h/2,0,.65,h,d+.08,ink);
+     if(kind==='pump')for(let y=2;y<h-2;y+=3)box(0,y,s*d/2,w-3,.8,.2,0xffd462);
     }
    }else if(atrium){
     const pillar=kind==='column',outer=kind==='facade';

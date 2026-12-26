@@ -1,3 +1,8 @@
+## 1.17.0 • Clover Spillway
+
+- Added a 192-metre-wide XL waterworks map for free-for-all, team battle and offline loadout trials. Two elevated aqueducts cross open ground lanes, with sheltered pump houses and gold launch pads on their approaches.
+- The six-gate Spillway time trial passes under the north aqueduct before returning to its upper deck. Each movement ability tracks its own best lap.
+
 ## 1.16.0 • Beacon Burst
 
 - Campaign and co-op beacon owners can trigger a nine-metre rescue burst after three pulses. Spend the remaining field for immediate healing and damage, or keep it running for sustained support.

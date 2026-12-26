@@ -652,11 +652,11 @@ test('A fast bank, inline dash and recoil keep the chain and respect a 42 m/s ca
  assert.ok(Math.hypot(p.vx,p.vz)>41);
 });
 test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every new map',()=>{
- for(const id of [7,8,9,10,11,12]){
+ for(const id of [7,8,9,10,11,12,13]){
   const f=fieldPlan(id),a=arena(),p=a.hero;
   a.nav=new Navigation(f.blocks,f);
-  assert.equal(f.pads.length,id===12?16:14);assert.equal(f.spawns.length,8);
-  assert.equal(a.nav.edge,[72,88,104,84,92,112][id-7]);assert.equal(a.nav.ceiling,250);
+  assert.equal(f.pads.length,id>=12?16:14);assert.equal(f.spawns.length,8);
+  assert.equal(a.nav.edge,[72,88,104,84,92,112,96][id-7]);assert.equal(a.nav.ceiling,250);
   for(const pt of [...f.pads,...f.spawns.map(([x,z])=>({x,z}))]){
    const pos={x:pt.x,z:pt.z,y:0};a.nav.slide(pos,0,0,2.4);
    close(pos.x,pt.x);close(pos.z,pt.z);

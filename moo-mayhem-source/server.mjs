@@ -28,7 +28,7 @@ const emit=(r,k,v)=>io.to(r.code).emit(k,v);
 const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players,goal:r.goal,seconds:r.seconds});
 function spawn(p,i,coop,field){
  const [x,z]=field?field.spawns[i]:coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
- Object.assign(p,fresh(p.skill),{queued:false,ping:null,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+ Object.assign(p,fresh(p.skill),{queued:false,ping:null,moveSeq:0,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
 }
 // Avoid sending a runner back into a crowded spawn. Keep the same home
 // lane whenever it is clear, even if someone disconnected mid-match.
@@ -266,10 +266,12 @@ io.on('connection',s=>{
  });
  s.on('move',o=>{
   if(!r?.play||!p.hp||!o||o.life!==p.life||(o.serial??0)!==p.serial||(!o.skillPress&&!o.release&&!o.beacon&&!o.fire&&!o.moo&&!o.guard&&Date.now()-lastMove<12))return;
+  const elapsed=Math.max(0,Date.now()-lastMove)/1000;
   lastMove=Date.now();
   if(![o.x,o.y,o.z,o.yaw,o.pitch].every(Number.isFinite))return;
+  if(Number.isSafeInteger(o.seq)&&o.seq>0)p.moveSeq=o.seq;
   const prev={x:p.x,y:p.y,z:p.z};
-  if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<10){
+  if(!(r.mode===4&&p.team&&r.time<15)&&dist(p,o)<Math.min(30,Math.max(10,2+52*elapsed))){
    r.nav.movePacket(p,o);
   }
   p.yaw=o.yaw;p.pitch=Math.max(-1.52,Math.min(1.52,o.pitch));

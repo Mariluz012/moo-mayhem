@@ -211,10 +211,15 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
  $('send').onsubmit=e=>{e.preventDefault();socket.emit('chat',$('messageNet').value);$('messageNet').value=''};
  const code=new URLSearchParams(location.search).get('room');
  if(code){$('code').value=code.slice(0,6);$('multi').click()}
+ let moveSeq=0,lastAck=0;
+ const sent=new Map();
  function send(extra={}){
   if(!a||!life)return;
   const {x,y,z,yaw,pitch,slot}=a.hero;
-  socket.emit('move',{x,y,z,yaw,pitch,slot,life,serial,...extra});
+  const seq=++moveSeq;
+  sent.set(seq,{x,y,z,life,serial});
+  if(sent.size>160)sent.delete(sent.keys().next().value);
+  socket.emit('move',{x,y,z,yaw,pitch,slot,life,serial,seq,...extra});
  }
  function frame(dt,input){
   if(!state)return;
@@ -226,8 +231,14 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    Object.assign(p,fresh(me.skill),{slot:a.kit[0],fuel:100,loading:0,x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:0,
     ground:!me.y,moo:Math.max(0,me.moo-state.time),shoot:0,swap:0,zoom:1,chill:0,dash:0,dashing:0,recoil:0,ammo:weapons.map(w=>w.max)});
    a.guard.cooldown=Math.max(0,me.guard-state.time);
-  }else if(serial===me.serial&&Math.hypot(me.x-p.x,me.z-p.z)>Math.max(10,Math.hypot(p.vx,p.vz)*.36)){
-   Object.assign(p,{x:me.x,y:me.y,z:me.z,vx:0,vy:0,vz:0});
+  }else if(serial===me.serial&&me.moveSeq>lastAck){
+   lastAck=me.moveSeq;
+   const sample=sent.get(lastAck);
+   if(sample&&sample.life===life&&sample.serial===serial&&Math.hypot(me.x-sample.x,me.y-sample.y,me.z-sample.z)>1){
+    // Correct a rejected position once. Subsequent packets predict from here.
+    Object.assign(p,{x:me.x,y:me.y,z:me.z});
+    sent.clear();
+   }
   }
   const coop=m<2||m===5;
   a.team=me.team;a.sharedVision=coop||m===3;

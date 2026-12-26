@@ -322,7 +322,10 @@ document.addEventListener('fullscreenchange',()=>{
   const on=!!document.fullscreenElement;
   icon('fullscreen',on?'exit':'full',on?'Exit fullscreen':'Enter fullscreen');
 });
+let skipCaptureMove=false;
 document.addEventListener('pointerlockchange',()=>{
+  input.dx=input.dy=0;
+  skipCaptureMove=true;
   if(document.pointerLockElement)lockDenied=false;
   captureStatus();
   if(!document.pointerLockElement&&active())pause();
@@ -397,6 +400,11 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',ev=>{
   if(!active()||input.touch)return;
   if(document.pointerLockElement===canvas||ev.buttons){
+    if(skipCaptureMove){skipCaptureMove=false;return}
+    // Browsers occasionally report the cursor recenter as one huge relative move.
+    if(!Number.isFinite(ev.movementX)||!Number.isFinite(ev.movementY)||
+       Math.abs(ev.movementX)>Math.max(240,innerWidth*.38)||
+       Math.abs(ev.movementY)>Math.max(180,innerHeight*.38))return;
     input.dx+=ev.movementX*.0026*options.mouse/100;
     input.dy+=ev.movementY*.0026*options.mouse/100;
   }

@@ -1,3 +1,8 @@
+## 1.13.1 • Movement and mouse stability
+
+- Reconcile multiplayer position against the acknowledged movement packet and retain velocity when correcting position. Allow bounded longer movement steps after packet gaps.
+- Clear stale mouse input on pointer capture changes and discard single cursor-recentering spikes.
+
 ## 1.13.0 • Tracking range
 
 - Added an offline shooting range with four moving cow targets, speed markers, health bars, instant hit feedback, headshot count, KOs and accuracy.

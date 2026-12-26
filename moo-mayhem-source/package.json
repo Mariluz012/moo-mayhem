@@ -1,6 +1,6 @@
 {
   "name": "moo-mayhem",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "private": true,
   "description": "Defend the pasture in a solo and multiplayer voxel arcade shooter.",
   "type": "module",

@@ -13,10 +13,21 @@ export function flagSite(nav,wave){
  throw Error('Missing flag site');
 }
 export function capture(site,players,bots,dt){
- if(site.value>=1)return false;
+
  const nearby=p=>p.hp>0&&Math.hypot(p.x-site.x,p.z-site.z)<=4;
  const allies=players.filter(nearby).length;
  site.contested=bots.some(nearby);
+ if(site.value>=1){
+  if(!site.aid||site.contested||!players.some(p=>nearby(p)&&p.hp<100))return false;
+  site.aidTime+=dt;
+  if(site.aidTime>=1){
+   site.aidTime-=1;
+   site.aid--;
+   for(const p of players)if(nearby(p))p.hp=Math.min(100,p.hp+8);
+  }
+  return false;
+ }
  if(allies&&!site.contested)site.value=Math.min(1,site.value+dt*(1+.5*(allies-1))/8);
+ if(site.value===1){site.aid=5;site.aidTime=0}
  return site.value===1;
 }

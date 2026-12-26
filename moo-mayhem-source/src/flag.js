@@ -31,7 +31,7 @@ export class Flag{
  }
 }
 export function flagHint(f,p){
- if(f.value===1)return 'Flag secured • Finish the wave';
+ if(f.value===1)return f.aid?(f.contested?'Infirmary contested':'Infirmary • '+f.aid+' pulses • '+Math.ceil(Math.hypot(f.x-p.x,f.z-p.z))+' m'):'Flag secured • Finish the wave';
  const d=Math.hypot(f.x-p.x,f.z-p.z);
  if(d<=4)return f.contested?'Contested • Clear the circle':'Raising flag';
  const a=Math.atan2(f.x-p.x,p.z-f.z)-p.yaw;

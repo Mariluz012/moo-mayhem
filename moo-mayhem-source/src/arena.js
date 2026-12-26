@@ -147,6 +147,7 @@ export class Arena {
     if(this.stashes?.scene!==this.scene)this.stashes=new Stashes(this.scene,this.stage,this.blocks);
     this.ranks=upgrades.map((_,i)=>this.progress?.data.ranks[i]||0);
     this.weaponCount=weaponUnlocks.filter(n=>this.progress?.dev||n<=(this.progress?.data.cleared||0)).length;
+    this.relayUntil=0;
     this.paidBounty=null;
     this.contract=this.progress&&!this.rush&&!bossOnly&&!trial&&!this.progress.data.bounties[this.stage-1]?bounty(this.stage):null;
     this.earned=this.hitsTaken=0;
@@ -767,12 +768,19 @@ export class Arena {
     if(this.stashes.update(dt,this.hero)){
       const p=this.hero;
       const prize=this.stashes.count===3?this.progress?.hunt(this.stage)||0:0;
+      if(this.stashes.count===1)this.relayUntil=this.time+18;
+      const relay=this.stashes.count===3&&this.time<=this.relayUntil;
+      if(relay){
+        p.cd=p.dash=p.moo=0;
+        p.fuel=100;
+        this.score+=600;
+      }
       this.earned+=prize;
       this.score+=100;
       p.shield=max(p.shield,2.5);
       this.sound.play('heal');
       this.fx.burst(p.x,p.y+.5,p.z,0xffeb43,22,4);
-      this.ui.announce(prize?'Bell hunt • +35 coins':'Bell '+this.stashes.count+'/3 • Shield!',1.35);
+      this.ui.announce(relay?'Bell relay • +600 score • Skills ready'+(prize?' • +35 coins':''):prize?'Bell hunt • +35 coins':'Bell '+this.stashes.count+'/3 • Shield!',1.8);
     }
     this.updateEnemies(dt);
     this.guard.update(this,dt);

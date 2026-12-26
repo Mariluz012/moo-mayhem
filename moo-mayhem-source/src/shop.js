@@ -14,7 +14,7 @@ export function renderShop(tab,stage,progress,choose,purchase,equip){
   $('shop').textContent=dev?'Dev shop':'Shop • '+stats.coins;
   $('start').lastChild.textContent=stage===1?'Play':'Stage '+stage;
   $('wallet').innerHTML='<span class="coin"></span> '+(dev?'Free':stats.coins+' coins')+' <i class="star earned"></i> '+progress.stars+' / '+totalStages*3;
-  $('hunt').textContent=(stats.bells[stage-1]?'Bells found':'Find 3 bells • +35 coins')+'  •  '+progress.hunts+'/'+totalStages+' hunts';
+  $('hunt').textContent=(stats.bells[stage-1]?'Bells found':'Find 3 bells • +35 coins')+'  •  '+progress.hunts+'/'+totalStages+' hunts • Link all 3 in 18s to recharge skills';
   const rush=tab===3;
   const task=bounty(stage),done=stats.bounties[stage-1],card=$('bountyCard');
   card.hidden=rush;

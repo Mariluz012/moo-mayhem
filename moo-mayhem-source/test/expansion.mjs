@@ -283,7 +283,8 @@ test('Bell hunts save on pickup, confer a shield, and only pay the first time', 
       assert.equal(a.hero.shield,2.5);
     }
     assert.equal(a.stashes.count,3);
-    assert.equal(a.score,300);
+    assert.equal(a.score,900);
+    assert.equal(a.hero.cd,0);
   };
   visit();
   assert.equal(a.earned,35);
@@ -292,6 +293,16 @@ test('Bell hunts save on pickup, confer a shield, and only pay the first time', 
   visit();
   assert.equal(a.earned,0);
   assert.equal(campaign().data.coins,35);
+});
+
+test('Captured infirmaries heal the herd, pause under pressure and exhaust five charges',async()=>{
+ const {capture}=await import('../src/siege.js');
+ const site={x:0,z:0,value:.99},a={x:0,z:0,hp:40},b={x:2,z:0,hp:95},far={x:8,z:0,hp:50};
+ assert.ok(capture(site,[a,b,far],[],1));
+ capture(site,[a,b,far],[{x:1,z:1,hp:5}],1);
+ assert.equal(site.aid,5);
+ for(let i=0;i<6;i++)assert.equal(capture(site,[a,b,far],[],1),false);
+ assert.deepEqual([a.hp,b.hp,far.hp,site.aid],[80,100,50,0]);
 });
 
 test('An old 20-stage complete save unlocks the new location and the fifth gun',()=>{

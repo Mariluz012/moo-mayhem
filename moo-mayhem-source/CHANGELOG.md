@@ -1,3 +1,8 @@
+## 1.15.0 • Bell relay and field infirmaries
+
+- Collect all three campaign bells within 18 seconds of the first to refill jet fuel, refresh the equipped ability, dash and Power Moo, and earn 600 extra score. The regular first-clear hunt payout still applies.
+- Secured flags in campaign and multiplayer Siege now provide five healing pulses. Each pulse restores up to 8 HP to every living ally within four metres. Enemy presence pauses treatment, and healthy teams conserve charges.
+
 ## 1.14.0 • Milk Run
 
 - Select Milk Run in the trial arena picker for a 45-second moving-target challenge. The first shot starts the clock. Score effective damage, 20 extra points per head hit, and a knockout bonus equal to target speed.

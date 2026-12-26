@@ -46,7 +46,7 @@ export class Hud {
       $('beacon').style.opacity=game.energy>=100?1:.56;
       set('beaconIcon',seconds|| (game.energy>=100?'+':Math.floor(game.energy)+'%'));
     }
-    set('objective',game.flag&&!game.breakTime&&game.flag.value<1?'Bonus flag '+Math.floor(game.flag.value*100)+'% • '+flagHint(game.flag,p):'');
+    set('objective',game.flag&&!game.breakTime?(game.flag.value<1?'Bonus flag '+Math.floor(game.flag.value*100)+'% • ':'')+flagHint(game.flag,p):'');
     set('hp',p.hp);
     $('life').style.width=p.hp+'%';
     set('score',score.toLocaleString('en-US'));
@@ -54,7 +54,7 @@ export class Hud {
     $('bountyMeter').hidden=!task;
     if(task)set('bountyMeter',task.goal+'  '+task.count+'/'+task.need+' • +'+task.reward);
     set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits');
-    set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'+(game.chain?' • '+(game.chain===6?'Deadeye ✓':'Aim '+game.chain+'/6'):'')));
+    set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'+(game.stashes.count<3&&game.relayUntil>game.time?' • Relay '+Math.ceil(game.relayUntil-game.time)+'s':'')+(game.chain?' • '+(game.chain===6?'Deadeye ✓':'Aim '+game.chain+'/6'):'')));
     set('danger',game.hazards.warning);
     set('dashState',p.dash?'Dash '+p.dash.toFixed(1)+'s':'Dash');
     $('rush').style.opacity=Math.min(1,p.dashing*6);

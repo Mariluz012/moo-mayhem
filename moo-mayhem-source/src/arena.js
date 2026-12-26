@@ -1,4 +1,4 @@
-import {bounty} from './bounty.js';
+import {bounty,crossfeed} from './bounty.js';
 import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
@@ -568,6 +568,11 @@ export class Arena {
         this.fx.burst(e.x,1.28,e.z,0x62b8ff,18,3.6);
         this.sound.play('reflect');
       }
+    }
+    if(amount>0&&slot!==undefined&&crossfeed(e,slot,this.time)){
+      amount+=24;
+      this.fx.burst(e.x,1.4,e.z,0x80ffd4,14,4);
+      this.ui.announce('Crossfeed • +24 damage',.8);
     }
     e.hp-=amount;
     e.flash=.14;

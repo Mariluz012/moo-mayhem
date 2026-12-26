@@ -30,3 +30,17 @@ export function medals(p,t,head=false){
  }
  return names.length?{label:names.join(' + '),xp:names.length*10}:null;
 }
+
+// Marks live on enemy instances and disappear with the encounter.
+const crossfeedMarks=new WeakMap();
+export function crossfeed(target,slot,time){
+ const secondary=backups.includes(slot);
+ const mark=crossfeedMarks.get(target);
+ if(mark&&time<mark.ready)return false;
+ if(mark&&time<=mark.expires&&mark.secondary!==secondary){
+  crossfeedMarks.set(target,{ready:time+4,expires:-1});
+  return true;
+ }
+ crossfeedMarks.set(target,{secondary,expires:time+3,ready:time});
+ return false;
+}

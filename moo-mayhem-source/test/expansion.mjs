@@ -777,7 +777,20 @@ test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries'
  assert.ok(p.ground&&p.vz<-35&&p.z<-9&&p.cd<4.3);
 });
 
-import {bounty,medals} from '../src/bounty.js';
+import {bounty,medals,crossfeed} from '../src/bounty.js';
+test('Crossfeed rewards a weapon-class change on one target and enforces recovery',()=>{
+ const t={},other={};
+ assert.equal(crossfeed(t,0,0),false);
+ assert.equal(crossfeed(t,5,1),false);
+ assert.equal(crossfeed(other,9,2),false);
+ assert.equal(crossfeed(t,9,4),true);
+ assert.equal(crossfeed(t,0,7.99),false);
+ assert.equal(crossfeed(t,9,8),false);
+ assert.equal(crossfeed(t,0,11.01),false);
+ assert.equal(crossfeed(t,10,12),true);
+ const a=arena(),e=spawn(a,0,4);
+ e.hp=200;a.damage(e,10,9);a.damage(e,10,0);assert.equal(e.hp,156);
+});
 test('All 24 bounties pay once and persist across restarts without crossing profiles',()=>{
  const p=campaign();
  for(let stage=1;stage<=24;stage++){

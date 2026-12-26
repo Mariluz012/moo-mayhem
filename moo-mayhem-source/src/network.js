@@ -13,7 +13,7 @@ import {regions} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
-const rules=['2–4 • Clear five waves together. Stand near friends to revive. Plant a beacon. Press Beacon again after three pulses for a nine-metre burst.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
+const rules=['2–4 • Clear five waves together. Mix main and secondary hits for Crossfeed. Stand near friends to revive. Plant a beacon. Press Beacon again after three pulses for a nine-metre burst.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
 import {maps} from './duel.js';
 import {fields,fieldPlan} from './fields.js';
 import {mapImage} from './radar.js';
@@ -160,11 +160,13 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   });
   socket.on('impact',v=>{
    if(!a)return;
+   if(v.combo)a.fx.burst(v.x,v.y,v.z,0x80ffd4,14,4);
    if(v.kill)a.fx.knockout(v.x,v.y,v.z,v.head);
    else a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
    if(v.id===socket.id){
     a.ui.points(v.x,v.z,v.damage,a.cam);
-    if(v.medal)a.ui.announce((v.head?'Headshot KO! ':'')+v.medal.label+' • +'+v.medal.xp+' XP',1.4);
+    if(v.combo)a.ui.announce('Crossfeed • +24 damage',.8);
+    else if(v.medal)a.ui.announce((v.head?'Headshot KO! ':'')+v.medal.label+' • +'+v.medal.xp+' XP',1.4);
     else if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
     else if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);
     else if(v.direct&&a.dueling)a.ui.announce((v.melee?'Melee':'Body')+' · '+v.damage,.34);

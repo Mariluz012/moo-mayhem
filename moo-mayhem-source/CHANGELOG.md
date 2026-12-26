@@ -1,3 +1,8 @@
+## 1.18.0 • Crossfeed
+
+- In campaign, hit a farmer with a main weapon and a secondary or melee weapon within three seconds, in either order, to deal 24 extra damage. Each enemy has its own four-second recovery. Fully absorbed hits do not prime a combo.
+- In co-op, teammates can complete each other’s combos with direct weapon hits. A mint flash and shooter HUD message confirm the bonus. Competitive damage remains unchanged.
+
 ## 1.17.0 • Clover Spillway
 
 - Added a 192-metre-wide XL waterworks map for free-for-all, team battle and offline loadout trials. Two elevated aqueducts cross open ground lanes, with sheltered pump houses and gold launch pads on their approaches.

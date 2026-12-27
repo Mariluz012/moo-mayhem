@@ -130,7 +130,10 @@ export class Hud {
     $('charge').style.width=100*(1-p.moo/(9-game.ranks[2]*.6))+'%';
     const earl=enemies.find(e=>e.type==='boss');
     $('boss').hidden=!earl;
-    if(earl)$('boss').firstChild.nodeValue=bosses[game.bossRegion];
+    if(earl){
+      const status=earl.rallyEnd>game.time?' • Crossfeed to stop heal '+(earl.rallyEnd-game.time).toFixed(1)+'s':earl.staggerEnd>game.time?' • Staggered':'';
+      $('boss').firstChild.nodeValue=bosses[game.bossRegion]+status;
+    }
     if(earl)$('boss').querySelector('.bar div').style.width=(100*earl.hp/earl.maxHp)+'%';
     if(game.rangeMode){
       const {shots,hits,heads,kos}=game.course;

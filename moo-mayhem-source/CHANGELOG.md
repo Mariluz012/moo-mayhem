@@ -1,3 +1,8 @@
+## 1.19.0 • Barn Rally
+
+- At half health, each campaign or co-op boss stops moving and attacking for three seconds to recover 8% of maximum health. Solo bosses use their signature attack before they can rally. The boss bar shows the countdown.
+- Complete a fresh main-and-secondary Crossfeed during the countdown to cancel the heal and stagger the boss for another 1.5 seconds. Teammates can split the two hits. A boss can rally only once.
+
 ## 1.18.0 • Crossfeed
 
 - In campaign, hit a farmer with a main weapon and a secondary or melee weapon within three seconds, in either order, to deal 24 extra damage. Each enemy has its own four-second recovery. Fully absorbed hits do not prime a combo.

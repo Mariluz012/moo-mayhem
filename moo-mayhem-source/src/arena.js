@@ -1,4 +1,4 @@
-import {bounty,crossfeed} from './bounty.js';
+import {bounty,crossfeed,rallyPaused,breakRally} from './bounty.js';
 import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
@@ -572,7 +572,7 @@ export class Arena {
     if(amount>0&&slot!==undefined&&crossfeed(e,slot,this.time)){
       amount+=24;
       this.fx.burst(e.x,1.4,e.z,0x80ffd4,14,4);
-      this.ui.announce('Crossfeed • +24 damage',.8);
+      this.ui.announce(breakRally(e,this.time)?'Rally broken • Boss staggered':'Crossfeed • +24 damage',1.2);
     }
     e.hp-=amount;
     e.flash=.14;
@@ -700,6 +700,10 @@ export class Arena {
       e.flash=max(0,e.flash-dt);
       e.sticky=max(0,e.sticky-dt);
       e.frozen=max(0,e.frozen-dt);
+      if(boss&&e.hasCast&&rallyPaused(e,this.time)){
+        e.attack=0;e.animate(this.time,0,0,e.flash/.14);
+        continue;
+      }
       if(p.skill==='cloak'&&p.active){
         e.attack=0;e.animate(this.time,0,0,e.flash/.14);
         continue;
@@ -707,7 +711,7 @@ export class Arena {
       if(boss&&!e.stun){
         e.cast-=dt;
         if(e.cast<=0){
-          this.hazards.cast(this,e);
+          this.hazards.cast(this,e);e.hasCast=true;
           e.cast=e.hp<.5*e.maxHp?5.2:6.8;
         }
       }

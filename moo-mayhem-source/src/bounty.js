@@ -44,3 +44,22 @@ export function crossfeed(target,slot,time){
  crossfeedMarks.set(target,{secondary,expires:time+3,ready:time});
  return false;
 }
+
+// Both simulations use encounter time, so pausing solo freezes the rally clock.
+export function rallyPaused(boss,time){
+ if(boss.type!=='boss'||boss.hp<=0)return false;
+ if(!boss.rallied&&boss.hp<=boss.maxHp/2){
+  boss.rallied=true;boss.rallyEnd=time+3;
+  crossfeedMarks.delete(boss);
+ }
+ if(boss.rallyEnd&&time>=boss.rallyEnd){
+  boss.rallyEnd=0;
+  boss.hp=Math.min(boss.maxHp,boss.hp+Math.ceil(boss.maxHp*.08));
+ }
+ return boss.rallyEnd>time||boss.staggerEnd>time;
+}
+export function breakRally(boss,time){
+ if(boss.type!=='boss'||!(boss.rallyEnd>time))return false;
+ boss.rallyEnd=0;boss.staggerEnd=time+1.5;
+ return true;
+}

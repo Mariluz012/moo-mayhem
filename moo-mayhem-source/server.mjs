@@ -1,4 +1,4 @@
-import {medals,crossfeed} from './src/bounty.js';
+import {medals,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture} from './src/siege.js';
 import {createServer} from 'node:http';
@@ -83,10 +83,11 @@ function end(r,label,winners=[]){
 function hit(r,t,d,p,head=false,direct=false){
  if(!t.hp||t.shield>0)return;
  const combo=r.coop&&direct&&p&&t.type&&crossfeed(t,p.slot,r.time);
+ const interrupted=combo&&breakRally(t,r.time);
  if(combo)d+=24;
  t.hp=Math.max(0,t.hp-d);
  const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head):'';
- if(p)emit(r,'impact',{medal,combo:!!combo,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{medal,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
@@ -186,7 +187,7 @@ function tick(r){
   }
   const visible=live.filter(q=>q.skill!=='cloak'||!q.active);
   for(const b of r.bots){
-   if(!visible.length)continue;
+   if(rallyPaused(b,r.time)||!visible.length)continue;
    const t=visible.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);
    const d=dist(t,b),big=b.type==='boss';
    b.yaw=Math.atan2(t.x-b.x,t.z-b.z);b.cd-=dt;

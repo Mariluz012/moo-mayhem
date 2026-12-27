@@ -777,7 +777,22 @@ test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries'
  assert.ok(p.ground&&p.vz<-35&&p.z<-9&&p.cd<4.3);
 });
 
-import {bounty,medals,crossfeed} from '../src/bounty.js';
+import {bounty,medals,crossfeed,rallyPaused,breakRally} from '../src/bounty.js';
+test('Half-health boss rallies heal once or yield to a fresh combo and stagger',()=>{
+ const boss={type:'boss',hp:50,maxHp:100};
+ crossfeed(boss,0,0);crossfeed(boss,9,.1);
+ assert.equal(rallyPaused(boss,.2),true);
+ assert.equal(crossfeed(boss,0,.3),false);
+ assert.equal(crossfeed(boss,9,.4),true);
+ assert.equal(breakRally(boss,.4),true);
+ assert.equal(rallyPaused(boss,1),true);
+ assert.equal(rallyPaused(boss,2),false);
+ assert.equal(boss.hp,50);
+ const healed={type:'boss',hp:49,maxHp:100};
+ rallyPaused(healed,1);assert.equal(breakRally(healed,4),false);
+ assert.equal(rallyPaused(healed,4),false);assert.equal(healed.hp,57);
+ healed.hp=40;rallyPaused(healed,10);assert.equal(healed.hp,40);
+});
 test('Crossfeed rewards a weapon-class change on one target and enforces recovery',()=>{
  const t={},other={};
  assert.equal(crossfeed(t,0,0),false);

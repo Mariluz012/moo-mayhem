@@ -1,4 +1,4 @@
-import {bounty,crossfeed,rallyPaused,breakRally} from './bounty.js';
+import {bounty,cleanReward,crossfeed,rallyPaused,breakRally} from './bounty.js';
 import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
@@ -150,7 +150,7 @@ export class Arena {
     this.relayUntil=0;
     this.paidBounty=null;
     this.contract=this.progress&&!this.rush&&!bossOnly&&!trial&&!this.progress.data.bounties[this.stage-1]?bounty(this.stage):null;
-    this.earned=this.hitsTaken=0;
+    this.cleanStreak=this.earned=this.hitsTaken=0;
     this.warnedArmor=false;this.armorTip=0;
     this.clear();
     if(!this.rush)this.stashes.reset();
@@ -189,7 +189,7 @@ export class Arena {
     warp(p,w);this.fx.burst(p.x,p.y+1,p.z,0xffaa34,14,4);this.sound.play('warp');
   }
   nextWave(){
-    this.wave++;this.chain=0;
+    this.wave++;this.chain=0;this.waveStartHits=this.hitsTaken;this.wavePaid=false;
     if(this.wave>1&&this.progress&&!this.rush){
       const n=this.progress.contracts,p=this.hero;
       if(n>=4)p.fuel=100;
@@ -816,9 +816,16 @@ export class Arena {
       }
     }else if(!this.enemies.length){
       if(!this.breakTime){
+        let cleanCoins=0;
+        if(!this.wavePaid){
+          this.wavePaid=true;
+          this.cleanStreak=this.waveStartHits===this.hitsTaken?this.cleanStreak+1:0;
+          cleanCoins=cleanReward(this.cleanStreak);
+          if(cleanCoins){this.progress?.earn(cleanCoins);this.earned+=cleanCoins}
+        }
         if(this.wave===this.waveCount){this.score+=this.hero.hp*10;return 'won'}
         this.breakTime=this.rush?2.4:3.25;
-        this.ui.announce('Wave clear!',1.4);
+        this.ui.announce(cleanCoins?'Clean sweep ×'+this.cleanStreak+' • +'+cleanCoins+' coins':'Wave clear!',1.4);
         this.sound.play('heal');
         this.hero.hp=min(100,this.hero.hp+(this.rush?10:18));
         this.hero.ammo=weapons.map(g=>g.max);

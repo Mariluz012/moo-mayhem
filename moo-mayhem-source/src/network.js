@@ -185,10 +185,10 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('result',v=>{
    if(!match)return;
    const win=v.winners.includes(socket.id),me=v.players.find(p=>p.id===socket.id);
-   const earned=(win?50:0)+5*me.score+me.bonus+(me.medalXP||0);
+   const earned=(win?50:0)+5*me.score+me.bonus+(me.medalXP||0)+(me.cleanXP||0);
    xp+=earned;try{localStorage.setItem(key,String(xp))}catch{}
    cleanup();rank();sound.play(win?'victory':'defeat');
-   notice(v.label+' • +'+earned+' XP'+(me.medalXP?' • '+me.medalXP+' from medals':'')+'\n'+v.players.map(p=>p.name+' '+p.score).join(' • '));
+   notice(v.label+' • +'+earned+' XP'+(me.cleanXP?' • '+me.cleanXP+' from clean sweeps':'')+(me.medalXP?' • '+me.medalXP+' from medals':'')+'\n'+v.players.map(p=>p.name+' '+p.score).join(' • '));
   });
  }
  function join(create,code){
@@ -333,6 +333,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    const score=[0,0];for(const q of state.players)score[q.team]+=q.score;
    $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • Goal '+match.goal+' • You '+(me.team?'farm':'moo');
   }
+  if(coop&&me.waveClean&&me.waveHit)$('bells').textContent='Clean sweep • '+room.code;
   $('scores').textContent=state.players.map(q=>(q===me?'› ':'')+(m===3?(q.team?'F ':'C '):'')+q.name+'  '+q.score+(coop?' • '+(q.hp?q.hp+' HP':'DOWN'):'')).join('\n');
   $('netHint').textContent=blind?'Seek in '+Math.ceil(15-state.time):!p.hp?m===4?'Caught!':'Respawning in '+Math.ceil(me.respawn):coop&&state.players.some(q=>!q.hp)?'Stand close to revive':'';
   if(state.flag){

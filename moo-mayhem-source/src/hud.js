@@ -55,7 +55,7 @@ export class Hud {
     const task=game.contract;
     $('bountyMeter').hidden=!task;
     if(task)set('bountyMeter',task.goal+'  '+task.count+'/'+task.need+' • +'+task.reward);
-    set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits');
+    set('runStats',Math.floor(game.time)+'s • +'+game.earned+' coins • '+game.hitsTaken+' hits'+(game.waveStartHits===game.hitsTaken&&!game.course?' • Clean sweep':' '));
     set('bells',(game.practice?.safe?'Invincible • ':'')+(game.rush?'Boss Rush':'Bells '+game.stashes.count+'/3'+(game.stashes.count<3&&game.relayUntil>game.time?' • Relay '+Math.ceil(game.relayUntil-game.time)+'s':'')+(game.chain?' • '+(game.chain===6?'Deadeye ✓':'Aim '+game.chain+'/6'):'')));
     set('danger',game.hazards.warning);
     set('dashState',p.dash?'Dash '+p.dash.toFixed(1)+'s':'Dash');

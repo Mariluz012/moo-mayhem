@@ -1,3 +1,8 @@
+## 1.20.0 • Clean Sweep
+
+- Clear a campaign or Boss Rush wave without taking damage to earn 3 coins. Consecutive clean clears pay 6 and then 9 coins per wave. The HUD tracks eligibility and the streak starts fresh each run.
+- In co-op each player earns their own streak XP at the same rates by damaging an enemy and finishing the wave untouched. Match results include the earned XP, including completed waves on defeat.
+
 ## 1.19.0 • Barn Rally
 
 - At half health, each campaign or co-op boss stops moving and attacking for three seconds to recover 8% of maximum health. Solo bosses use their signature attack before they can rally. The boss bar shows the countdown.

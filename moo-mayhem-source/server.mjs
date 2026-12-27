@@ -1,4 +1,4 @@
-import {medals,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
+import {medals,cleanReward,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture} from './src/siege.js';
 import {createServer} from 'node:http';
@@ -47,6 +47,7 @@ function revive(p){
 }
 function wave(r){
  r.wave++;
+ for(const p of r.players){p.waveClean=p.hp>0;p.waveHit=false}
  if(r.mode===5)r.flag=flagSite(r.nav,r.wave);
  const boss=r.mode===1||r.wave===(r.mode===5?3:5);
  const region=r.mode===1?r.wave-1:Math.floor((r.stage-1)/4);
@@ -67,7 +68,7 @@ function start(r){
  }
  r.nav=maps.get(r.stage);
  r.players.forEach((p,i)=>{
-  Object.assign(p,{energy:100,bonus:0,score:0,medals:0,medalXP:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
+  Object.assign(p,{energy:100,bonus:0,cleanXP:0,cleanStreak:0,score:0,medals:0,medalXP:0,team:r.coop?0:r.mode===3?i%2:r.mode===4?+(i===0):i,life:0,shot:0,moo:0,guard:0,slow:0,slot:p.kit[0]});
   p.home=i;spawn(p,i,r.coop,r.nav.field);
  });
  if(r.coop)wave(r);
@@ -85,6 +86,10 @@ function hit(r,t,d,p,head=false,direct=false){
  const combo=r.coop&&direct&&p&&t.type&&crossfeed(t,p.slot,r.time);
  const interrupted=combo&&breakRally(t,r.time);
  if(combo)d+=24;
+ if(r.coop&&d>0){
+  if(t.type&&p)p.waveHit=true;
+  if(!t.type)t.waveClean=false;
+ }
  t.hp=Math.max(0,t.hp-d);
  const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head):'';
  if(p)emit(r,'impact',{medal,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
@@ -181,6 +186,10 @@ function tick(r){
    for(const p of r.players){p.bonus+=10;p.energy=Math.min(100,p.energy+25)}
   }
   if(!r.bots.length&&(!r.flag||r.flag.value===1)){
+   for(const p of r.players){
+    p.cleanStreak=p.waveClean&&p.waveHit?p.cleanStreak+1:0;
+    p.cleanXP+=cleanReward(p.cleanStreak);
+   }
    if(r.wave===(r.mode===1?6:r.mode===5?3:5))return end(r,'Herd victory!',r.players.map(p=>p.id));
    for(const p of r.players){if(!p.hp)revive(p);else p.hp=Math.min(100,p.hp+30);p.shield=2}
    wave(r);

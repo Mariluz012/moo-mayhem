@@ -63,3 +63,7 @@ export function breakRally(boss,time){
  boss.rallyEnd=0;boss.staggerEnd=time+1.5;
  return true;
 }
+
+export function cleanReward(streak){
+ return 3*Math.min(3,streak);
+}

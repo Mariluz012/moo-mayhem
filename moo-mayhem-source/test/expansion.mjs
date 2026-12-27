@@ -778,6 +778,19 @@ test('Soda Pop chains, Perch hovers and cancels, Buck retreats and Rush carries'
 });
 
 import {bounty,medals,crossfeed,rallyPaused,breakRally} from '../src/bounty.js';
+test('Clean sweeps pay once per wave, grow on consecutive clears and reset on damage',()=>{
+ const a=arena();
+ for(const [index,coins] of [3,6,9,9,0].entries()){
+  if(index)a.nextWave();
+  if(index===4)a.hitsTaken++;
+  a.pending=[];a.enemies=[];
+  const before=a.progress.data.coins;
+  a.tick(.01,input());
+  assert.equal(a.progress.data.coins-before,coins);
+  a.tick(.01,input());
+  assert.equal(a.progress.data.coins-before,coins);
+ }
+});
 test('Half-health boss rallies heal once or yield to a fresh combo and stagger',()=>{
  const boss={type:'boss',hp:50,maxHp:100};
  crossfeed(boss,0,0);crossfeed(boss,9,.1);

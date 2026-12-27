@@ -679,7 +679,13 @@ test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every n
    assert.deepEqual(pt,{x,z,y});assert.equal(a.nav.floor(pt,.4),y);
    a.time++;Object.assign(p,{x,y,z});course.update(a);
   }
-  assert.equal(course.laps,1);assert.equal(new Course(a.scene,'hook',false,f).best,5);
+  assert.equal(course.laps,1);
+  const replay=new Course(a.scene,'hook',false,f);
+  assert.equal(replay.best,5);assert.equal(replay.bestSplits.length,6);
+  const [x,z]=f.checkpoints[0];Object.assign(p,{x,z,y:0,vx:24,vz:0,fuel:40});
+  replay.update(a);assert.equal(p.fuel,65);assert.equal(replay.fastGates,1);
+  assert.ok(replay.pace.startsWith('Ahead'));
+
  }
 });
 test('XL precision range is specific to sniper and DMR and still respects cover',async()=>{
@@ -849,6 +855,9 @@ test('Medals stack once per match without granting extra score',()=>{
  assert.equal(medals(p,{x:0,z:4}),null);
  assert.equal(medals(p,{x:14,z:0}).xp,10);
  assert.equal(p.medalXP,40);assert.equal(p.score,1);
+ assert.equal(medals(p,{x:14,z:0},false,23.99),null);
+ assert.deepEqual(medals(p,{x:14,z:0},false,24),{label:'Pacesetter',xp:10});
+ assert.equal(medals(p,{x:14,z:0},false,42),null);
 });
 
 import {duelHit} from '../src/duel.js';

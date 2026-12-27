@@ -81,7 +81,7 @@ function end(r,label,winners=[]){
  for(const p of r.players)p.ready=false;
  lobby(r);
 }
-function hit(r,t,d,p,head=false,direct=false){
+function hit(r,t,d,p,head=false,direct=false,targetSpeed=0){
  if(!t.hp||t.shield>0)return;
  const combo=r.coop&&direct&&p&&t.type&&crossfeed(t,p.slot,r.time);
  const interrupted=combo&&breakRally(t,r.time);
@@ -91,7 +91,7 @@ function hit(r,t,d,p,head=false,direct=false){
   if(!t.type)t.waveClean=false;
  }
  t.hp=Math.max(0,t.hp-d);
- const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head):'';
+ const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head,targetSpeed):'';
  if(p)emit(r,'impact',{medal,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
@@ -134,7 +134,7 @@ function shoot(r,p,time){
      }
      if(p.slot===4)t.slow=r.time+1.1;
     }
-    hit(r,t,result.amount,p,result.head,true);
+    hit(r,t,result.amount,p,result.head,true,q.speed);
    }else{
     const boss=t.type==='boss';
     if(off>(boss?1.1:.72)+(d+travel)*(gun.pellets>1?.09:.014)||Math.abs(eye.y+d*slope-q.y-1.12)>(boss?2:1.24)||blocked(r.nav.boxes,origin,dx,dz,slope,d))continue;

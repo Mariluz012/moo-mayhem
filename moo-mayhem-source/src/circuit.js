@@ -41,6 +41,11 @@ export class Course{
   this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill+(field?'.'+field.id:'');
   this.best=0;this.index=0;this.start=null;this.laps=0;
   try{this.best=Number(localStorage.getItem(this.key))||0}catch{}
+  this.splits=[];this.bestSplits=[];this.fastGates=0;this.pace='';
+  try{
+   const times=JSON.parse(localStorage.getItem(this.key+'.splits'));
+   if(Array.isArray(times)&&times.length===this.route.length&&times.at(-1)===this.best&&times.every(Number.isFinite))this.bestSplits=times;
+  }catch{}
   const m=new T.MeshBasicMaterial({color:0x5effc1,side:T.DoubleSide});
   this.root=new T.Group();
   this.pad=new T.Mesh(new T.RingGeometry(1.7,1.95,24),m);
@@ -65,15 +70,25 @@ export class Course{
   this.hint=bearing+' · '+Math.ceil(d)+' m'+(y?' · Rooftop':'');
   if(d>(this.wide?3:1.95)||p.y<y-.2||p.y>y+(this.wide?16:5))return;
   if(this.wide&&a.nav.overhangs.some(b=>b.h>y&&b.h<=p.y&&x>b.left&&x<b.right&&z>b.near&&z<b.far))return;
-  a.fx.burst(x,y+1,z,0x72ffcb,18,4);
+  const fast=Math.hypot(p.vx,p.vz)>=24;
+  if(fast){this.fastGates++;p.fuel=Math.min(100,(p.fuel??100)+25)}
+  this.splits.push(this.elapsed);
+  const previous=this.bestSplits[this.index];
+  this.pace=previous===undefined?'':(this.elapsed<=previous?'Ahead ':'Behind ')+Math.abs(this.elapsed-previous).toFixed(2)+'s';
+  a.fx.burst(x,y+1,z,fast?0xffcf54:0x72ffcb,18,4);
   if(++this.index===checks.length){
    this.laps++;this.index=0;this.start=a.time;
    const record=!this.best||this.elapsed<this.best;
    if(record){
     this.best=this.elapsed;
-    try{localStorage.setItem(this.key,String(this.best))}catch{}
+    this.bestSplits=this.splits.slice();
+    try{
+     localStorage.setItem(this.key,String(this.best));
+     localStorage.setItem(this.key+'.splits',JSON.stringify(this.bestSplits));
+    }catch{}
    }
-   a.ui.announce((record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s',2.4);
+   a.ui.announce((record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s • '+this.fastGates+'/6 speed gates',2.4);
+   this.fastGates=0;this.splits=[];
    a.sound.play('victory');
   }else{
    a.sound.play('heal');

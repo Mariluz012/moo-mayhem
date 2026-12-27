@@ -149,7 +149,7 @@ export class Hud {
       set('left',run.hint||'Chase the rings');
       set('score',run.laps+' laps');
       set('bells',run.best?'Best '+run.best.toFixed(2)+'s':'Test run');
-      set('runStats',(run.elapsed||0).toFixed(2)+'s');
+      set('runStats',(run.elapsed||0).toFixed(2)+'s • '+(run.pace||'24 m/s gates refill fuel')+' • '+run.fastGates+'/6');
     }
     let count=0;
     for(const e of enemies){

@@ -1,3 +1,8 @@
+## 1.21.0 • Speed gates
+
+- Cross any movement-trial checkpoint at 24 m/s horizontally to refill up to 25 jet fuel. The finish shows the number of speed gates hit. New lap records save checkpoint times for ahead/behind comparisons on later runs with the same map and ability. Existing best times remain valid.
+- Pacesetter awards 10 XP once per competitive match for a direct weapon knockout against a target moving at least 24 m/s, measured by the server at shot time.
+
 ## 1.20.0 • Clean Sweep
 
 - Clear a campaign or Boss Rush wave without taking damage to earn 3 coins. Consecutive clean clears pay 6 and then 9 coins per wave. The HUD tracks eligibility and the streak starts fresh each run.

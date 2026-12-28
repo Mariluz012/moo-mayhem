@@ -440,7 +440,20 @@ test('Beacon unlock, hunt upgrades, healing, cooldown and reset',()=>{
  a.start();assert.equal(a.energy,100);assert.equal(a.field,null);
 });
 
-import {capture,flagSite} from '../src/siege.js';
+import {capture,flagSite,defendFlag} from '../src/siege.js';
+test('Flag defender KOs bank capture time and repair two spent infirmary pulses',()=>{
+ const site={x:0,z:0,value:0},ally={x:0,z:1,hp:50},enemy={x:4,z:0,hp:10};
+ assert.equal(defendFlag(site,{x:5,z:0}),undefined);
+ assert.ok(defendFlag(site,enemy));
+ capture(site,[ally],[enemy],2);assert.equal(site.boost,3);
+ capture(site,[],[],1);assert.equal(site.boost,3);
+ capture(site,[ally],[],4);assert.equal(site.value,7/8);
+ assert.ok(capture(site,[ally],[],1));assert.equal(site.aid,5);
+ assert.equal(defendFlag(site,enemy),undefined);
+ for(let i=0;i<3;i++)capture(site,[ally],[],1);
+ assert.ok(defendFlag(site,enemy));assert.ok(defendFlag(site,enemy));
+ assert.equal(defendFlag(site,enemy),undefined);assert.equal(site.aid,4);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

@@ -1,6 +1,6 @@
 import {medals,lifeline,cleanReward,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
-import {flagSite,capture} from './src/siege.js';
+import {flagSite,capture,defendFlag} from './src/siege.js';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
@@ -95,6 +95,10 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
  const rescued=r.coop&&direct&&p&&t.type&&!t.hp&&lifeline(p,p.slot);
  if(p)emit(r,'impact',{medal,rescued:!!rescued,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
+  if(p&&t.type&&r.flag){
+   const defense=defendFlag(r.flag,t);
+   if(defense)emit(r,'flagDefense',defense);
+  }
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
   if(!t.type){

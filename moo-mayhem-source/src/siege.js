@@ -12,6 +12,17 @@ export function flagSite(nav,wave){
  }
  throw Error('Missing flag site');
 }
+export function defendFlag(site,enemy){
+ if(!site||Math.hypot(enemy.x-site.x,enemy.z-site.z)>4)return;
+ if(site.value<1){
+  site.boost=3;
+  return 'Flag boost ready';
+ }
+ if(site.aid<5&&(site.repairs||0)<2){
+  site.repairs=(site.repairs||0)+1;site.aid++;
+  return 'Infirmary +1 pulse';
+ }
+}
 export function capture(site,players,bots,dt){
 
  const nearby=p=>p.hp>0&&Math.hypot(p.x-site.x,p.z-site.z)<=4;
@@ -27,7 +38,11 @@ export function capture(site,players,bots,dt){
   }
   return false;
  }
- if(allies&&!site.contested)site.value=Math.min(1,site.value+dt*(1+.5*(allies-1))/8);
+ if(allies&&!site.contested){
+  const boosted=Math.min(dt,site.boost||0);
+  site.boost=(site.boost||0)-boosted;
+  site.value=Math.min(1,site.value+(dt+boosted)*(1+.5*(allies-1))/8);
+ }
  if(site.value===1){site.aid=5;site.aidTime=0}
  return site.value===1;
 }

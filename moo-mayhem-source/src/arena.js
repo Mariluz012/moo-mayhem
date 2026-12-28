@@ -4,7 +4,7 @@ import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
 import {fieldBonus} from './campaign.js';
-import {capture,flagSite} from './siege.js';
+import {capture,flagSite,defendFlag} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
@@ -579,6 +579,8 @@ export class Arena {
     this.hit=.14;
     this.hitKill=e.hp<=0;
     if(e.hp>0){this.sound.play('hit');return}
+    const defense=defendFlag(this.flag,e);
+    if(defense)this.ui.announce(defense,1.2);
     this.kills++;this.energy=min(100,this.energy+6);
     if(slot!==undefined&&this.progress){
       const task=this.contract;

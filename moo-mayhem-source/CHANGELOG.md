@@ -1,3 +1,8 @@
+## 1.25.0 • Flag defense
+
+- Knock out a farmer inside a campaign bonus flag or co-op Flag Siege circle to bank three seconds of double capture speed. Contested or empty circles conserve the boost. Further knockouts refresh it.
+- After capture, defending the circle can replenish up to two spent infirmary pulses per flag. Full infirmaries conserve repair opportunities.
+
 ## 1.24.0 • Gold lanes
 
 - Milk Run highlights a different target lane every ten seconds. Knock out the gold-bar target for 60 extra points. A knockout through a portal gives another 40 and stacks with the lane bonus. Finished runs save a personal best locally, separately for regular and dev play.

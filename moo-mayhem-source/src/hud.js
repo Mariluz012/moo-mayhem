@@ -142,7 +142,7 @@ export class Hud {
       set('left',hits+' / '+shots+' hits • '+(shots?Math.round(100*hits/shots):0)+'%');
       set('score',drill.timed?drill.points+' pts • '+kos+' KOs':kos+' KOs');
       set('bells',heads+' headshots');
-      set('runStats',drill.timed?(drill.remaining?'Head hit +20 • Faster KOs pay more':'Finished • Re-enter trial to retry'):'Lanes • 7 / 22 / 42 / 52 m/s');
+      set('runStats',drill.timed?(drill.remaining?'Gold lane '+(drill.bountyLane+1)+' • KO +60 • Best '+drill.best:'Finished • Best '+drill.best+' • Re-enter to retry'):'Lanes • 7 / 22 / 42 / 52 m/s');
     }else if(game.course){
       const run=game.course;
       set('wave',run.name+' · '+(run.index+1)+'/6');

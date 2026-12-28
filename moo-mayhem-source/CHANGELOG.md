@@ -1,3 +1,8 @@
+## 1.24.0 • Gold lanes
+
+- Milk Run highlights a different target lane every ten seconds. Knock out the gold-bar target for 60 extra points. A knockout through a portal gives another 40 and stacks with the lane bonus. Finished runs save a personal best locally, separately for regular and dev play.
+- In competitive combat, Through the Gate awards 10 XP for the first direct portal-shot knockout of each match.
+
 ## 1.23.0 • Volley Harvest
 
 - Power Moo now turns cleared enemy projectiles into Herd Beacon charge in campaign and co-op. Clearing a volley earns 8 charge per shot, up to 24 per use and 100 total.

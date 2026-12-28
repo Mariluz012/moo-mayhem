@@ -164,7 +164,7 @@ export class Arena {
       this.mutator='';
       if(this.rangeMode){
         this.dueling=true;this.ranks.fill(0);this.hero.dashCooldown=5;
-        this.course=new Range(this.scene,this.timedRange);
+        this.course=new Range(this.scene,this.timedRange,this.progress?.dev);
         this.ui.announce(this.timedRange?'Milk Run • Shoot to start the clock':'Near to far • 7 / 22 / 42 / 52 m/s',2);
       }else{
         this.course=new Course(this.scene,this.hero.skill,this.progress?.dev,this.nav.field);

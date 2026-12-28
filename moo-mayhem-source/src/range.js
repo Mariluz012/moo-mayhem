@@ -20,7 +20,13 @@ function speedLabel(speed,color){
 }
 
 export class Range {
- constructor(scene,timed=false){
+ constructor(scene,timed=false,dev=false){
+  this.recordKey='moo.milkrun.'+(dev?'dev':'normal');
+  this.best=0;
+  if(timed)try{
+   const saved=Number(localStorage.getItem(this.recordKey));
+   if(Number.isFinite(saved)&&saved>0)this.best=saved;
+  }catch{}
   this.timed=timed;this.remaining=45;this.started=false;this.points=0;
   this.name='Shooting range';
   this.shots=this.hits=this.heads=this.kos=0;
@@ -43,16 +49,25 @@ export class Range {
   });
   this.step(0);
  }
+ get bountyLane(){return Math.floor((45-this.remaining)/10)%4}
  update(game,dt){
   if(this.timed&&this.started){
    if(!this.remaining)return;
    this.remaining=Math.max(0,this.remaining-dt);
-   if(!this.remaining){game.ui.announce('Time! '+this.points+' points',4);return}
+   if(!this.remaining){
+    const record=this.points>this.best;
+    if(record){
+     this.best=this.points;
+     try{localStorage.setItem(this.recordKey,String(this.best))}catch{}
+    }
+    game.ui.announce((record?'New best! ':'Time! ')+this.points+' points',4);return;
+   }
   }
   this.step(dt);
  }
  step(dt){
   for(const t of this.targets){
+   if(this.timed)t.bar.material.emissive.setHex(t===this.targets[this.bountyLane]?0xffbf35:0);
    t.x+=t.dir*t.speed*dt;
    if(Math.abs(t.x)>18){t.x=Math.sign(t.x)*36-t.x;t.dir*=-1}
    if(!t.hp&&(t.wait-=dt)<=0)t.hp=100;
@@ -78,6 +93,10 @@ export class Range {
     const result=duelHit(slot,o,t,a.nav.boxes,travel,false);
     if(!result)continue;
     if(this.timed)this.points+=Math.min(result.amount,t.hp)+(result.head?20:0)+(result.amount>=t.hp?t.speed:0);
+    if(this.timed&&result.amount>=t.hp){
+     if(t===this.targets[this.bountyLane])this.points+=60;
+     if(travel>0)this.points+=40;
+    }
     struck.add(t);head||=result.head;
     t.hp=Math.max(0,t.hp-result.amount);t.bar.scale.x=t.hp/100;
     a.ui.points(t.x,t.z,result.amount,a.cam);

@@ -919,9 +919,13 @@ test('Milk Run starts on fire, caps overkill and locks the score at the buzzer',
  const run=a.course;
  run.update(a,0);assert.equal(run.remaining,45);
  a.hero.slot=5;a.fire(weapons[5],false);
- assert.equal(run.points,127);
+ assert.equal(run.points,187);
+ run.update(a,10);assert.equal(run.bountyLane,1);
  run.update(a,45);assert.equal(run.remaining,0);
- run.fire(a,weapons[5]);assert.equal(run.shots,1);assert.equal(run.points,127);
+ run.fire(a,weapons[5]);assert.equal(run.shots,1);assert.equal(run.points,187);
+ a.start(false,false,true);assert.equal(a.course.best,187);
+ const dev=arena(1,campaign(true));dev.rangeMode=dev.timedRange=true;dev.start(false,false,true);
+ assert.equal(dev.course.best,0);
 });
 
 test('Butter Slide raises the cap for chained boosts, jumps and dashes only while active',async()=>{

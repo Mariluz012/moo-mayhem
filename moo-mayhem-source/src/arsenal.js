@@ -362,6 +362,14 @@ function blaster(index) {
 }
 
 // Release the trigger for a moment and the flywheel winds down.
+export function reloadPartner(hero,kit,finisher){
+ const slot=kit?.find(id=>id!==finisher);
+ if(slot===undefined||slot===10||!kit.includes(finisher))return 0;
+ const capacity=weapons[slot].max;
+ const rounds=Math.min(Math.ceil(capacity/3),capacity-hero.ammo[slot]);
+ hero.ammo[slot]+=rounds;
+ return rounds;
+}
 export function cadence(p,now){
   if(p.slot===19){
     // A short first gap, then a recovery. Tapping cannot skip the recovery.

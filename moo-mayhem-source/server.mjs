@@ -93,7 +93,7 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
  t.hp=Math.max(0,t.hp-d);
  const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head,targetSpeed,portal):'';
  const rescued=r.coop&&direct&&p&&t.type&&!t.hp&&lifeline(p,p.slot);
- if(p)emit(r,'impact',{medal,rescued:!!rescued,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{medal,rescued:!!rescued,combo:!!combo,...(combo?{finisher:p.slot,life:p.life}:{}),interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p&&t.type&&r.flag){
    const defense=defendFlag(r.flag,t);

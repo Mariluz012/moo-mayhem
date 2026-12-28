@@ -7,7 +7,7 @@ import {BeaconView,primed} from './beacon.js';
 import {io} from 'socket.io-client';
 import {Vector3} from 'three';
 import {makeFarmer} from './farmers.js';
-import {weapons} from './arsenal.js';
+import {weapons,reloadPartner} from './arsenal.js';
 import {dropModel} from './effects.js';
 import {regions} from './campaign.js';
 
@@ -165,8 +165,9 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    else a.fx.burst(v.x,v.y??1,v.z,v.head?0xffe556:0xffae22,8);
    if(v.id===socket.id){
     a.ui.points(v.x,v.z,v.damage,a.cam);
+    const rounds=v.combo&&v.life===life?reloadPartner(a.hero,a.kit,v.finisher):0;
     if(v.rescued)a.ui.announce('Lifeline • +20 HP',1.3);
-    else if(v.combo)a.ui.announce(v.interrupted?'Rally broken • Boss staggered':'Crossfeed • +24 damage',1.2);
+    else if(v.combo)a.ui.announce((v.interrupted?'Rally broken • Boss staggered':'Crossfeed • +24 damage')+(rounds?' • +'+rounds+' reserve rounds':''),1.2);
     else if(v.medal)a.ui.announce((v.head?'Headshot KO! ':'')+v.medal.label+' • +'+v.medal.xp+' XP',1.4);
     else if(v.kill&&a.dueling)a.ui.announce((v.head?'Headshot KO!':'KO!')+' · '+v.victim,1.1);
     else if(v.head)a.ui.announce((v.kill?'Headshot KO!':'Headshot')+' · '+v.damage,.65);

@@ -18,7 +18,7 @@ import {makePasture} from './pasture.js';
 import {makeFarmer} from './farmers.js';
 import {makeForeman} from './foreman.js';
 import {Navigation} from './navigation.js';
-import {weapons,cadence,makeHands} from './arsenal.js';
+import {weapons,cadence,makeHands,reloadPartner} from './arsenal.js';
 import {Effects,dropModel,shadow} from './effects.js';
 const {sin,cos,max,min,hypot,abs}=Math;
 const clamp=T.MathUtils.clamp;
@@ -572,7 +572,9 @@ export class Arena {
     if(amount>0&&slot!==undefined&&crossfeed(e,slot,this.time)){
       amount+=24;
       this.fx.burst(e.x,1.4,e.z,0x80ffd4,14,4);
-      this.ui.announce(breakRally(e,this.time)?'Rally broken • Boss staggered':'Crossfeed • +24 damage',1.2);
+      const rounds=this.ranks[4]?reloadPartner(this.hero,this.kit,slot):0;
+      const label=breakRally(e,this.time)?'Rally broken • Boss staggered':'Crossfeed • +24 damage';
+      this.ui.announce(label+(rounds?' • +'+rounds+' reserve rounds':''),1.2);
     }
     e.hp-=amount;
     e.flash=.14;

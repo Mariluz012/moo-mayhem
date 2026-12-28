@@ -1,3 +1,8 @@
+## 1.26.0 • Reserve reload
+
+- Quick Draw now also reloads the other equipped gun when a campaign player completes a Crossfeed. Recover one third of its magazine, rounded up and limited to missing rounds. Existing purchases automatically gain the benefit.
+- Co-op combo finishers earn the same reserve reload. The server identifies the finishing weapon and life so delayed feedback cannot refill a new loadout after respawn.
+
 ## 1.25.0 • Flag defense
 
 - Knock out a farmer inside a campaign bonus flag or co-op Flag Siege circle to bank three seconds of double capture speed. Contested or empty circles conserve the boost. Further knockouts refresh it.

@@ -251,3 +251,5 @@ Run `npm run test:online` against the running server for public and private room
 **Lifeline.** With Life Bloom, a secondary or melee knockout at 30 HP or less heals an extra 20 HP once per wave. Existing Life Bloom purchases include the perk. In co-op, every player gets the 20 HP emergency heal on a direct secondary or melee knockout, with a separate charge per player.
 
 **Volley Harvest.** Use Power Moo as incoming shots approach. In campaign and co-op it clears hostile projectiles within 10 horizontal metres. Each cleared shot restores 8 Herd Beacon charge, up to 24 per moo, once the beacon is available.
+
+**Quick Draw reserve reload.** Complete a Crossfeed with Quick Draw purchased to refill one third of the other equipped gun’s magazine, rounded up. In co-op, every player gets this benefit when they land the finishing hit of a Crossfeed.

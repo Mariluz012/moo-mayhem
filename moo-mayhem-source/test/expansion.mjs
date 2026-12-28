@@ -821,6 +821,17 @@ test('Power Moo harvests only live nearby projectiles and caps the beacon award'
  a.moo();assert.equal(a.energy,64);
  a.energy=99;a.drop(false,p.x,1,p.z);a.moo();assert.equal(a.energy,100);
 });
+test('Quick Draw reloads the other equipped gun on a Crossfeed without overfilling',()=>{
+ const a=arena(),p=a.hero;a.kit=[6,11];a.ranks[4]=1;
+ const target=spawn(a,0,4);target.hp=999;
+ p.ammo[6]=0;p.ammo[11]=1;
+ a.damage(target,5,6);a.damage(target,5,11);
+ assert.equal(p.ammo[6],10);assert.equal(p.ammo[11],1);
+ a.time+=5;a.damage(target,5,11);a.damage(target,5,6);
+ assert.equal(p.ammo[11],2);
+ a.time+=5;a.damage(target,5,11);a.damage(target,5,6);
+ assert.equal(p.ammo[11],2);
+});
 test('Life Bloom emergency healing needs a secondary finish and refreshes each wave',()=>{
  const a=arena(),p=a.hero;a.ranks[5]=1;p.hp=30;
  const finish=slot=>a.damage(spawn(a,0,4),999,slot);

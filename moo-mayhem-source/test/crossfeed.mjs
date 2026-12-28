@@ -29,7 +29,7 @@ try{
    if(hit.id===main.id)primed=true;
    if(hit.id===secondary.id&&hit.combo){
     clearTimeout(timer);
-    try{assert.equal(hit.damage,coopHit(9,0)+24);resolve()}catch(error){reject(error)}
+    try{assert.equal(hit.finisher,9);assert.ok(hit.life>0);assert.equal(hit.damage,coopHit(9,0)+24);resolve()}catch(error){reject(error)}
    }
   });
   secondary.connect();main.connect();

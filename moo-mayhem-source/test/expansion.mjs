@@ -797,6 +797,17 @@ test('Clean sweeps pay once per wave, grow on consecutive clears and reset on da
   assert.equal(a.progress.data.coins-before,coins);
  }
 });
+test('Power Moo harvests only live nearby projectiles and caps the beacon award',()=>{
+ const a=arena();a.energy=40;a.beaconEnabled=true;
+ const p=a.hero;
+ for(let i=0;i<4;i++)a.drop(false,p.x+i,1,p.z);
+ a.drop(true,p.x,1,p.z);a.drop(false,p.x+11,1,p.z);
+ a.moo();assert.equal(a.energy,64);
+ assert.ok(a.items.slice(0,4).every(shot=>shot.life===0));
+ assert.ok(a.items.slice(4).every(shot=>shot.life>0));
+ a.moo();assert.equal(a.energy,64);
+ a.energy=99;a.drop(false,p.x,1,p.z);a.moo();assert.equal(a.energy,100);
+});
 test('Life Bloom emergency healing needs a secondary finish and refreshes each wave',()=>{
  const a=arena(),p=a.hero;a.ranks[5]=1;p.hp=30;
  const finish=slot=>a.damage(spawn(a,0,4),999,slot);

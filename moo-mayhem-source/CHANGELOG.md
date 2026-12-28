@@ -1,3 +1,8 @@
+## 1.23.0 • Volley Harvest
+
+- Power Moo now turns cleared enemy projectiles into Herd Beacon charge in campaign and co-op. Clearing a volley earns 8 charge per shot, up to 24 per use and 100 total.
+- The co-op server removes nearby incoming shots for the whole team and credits the player who used Power Moo. The HUD reports intercepted shots and actual charge gained.
+
 ## 1.22.0 • Lifeline
 
 - Life Bloom now rewards an emergency weapon swap. At 30 HP or less, finish a farmer with a secondary or melee weapon for 20 extra HP, once per wave, alongside the usual 5 HP per KO. Existing purchases gain the perk automatically.

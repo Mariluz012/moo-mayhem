@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge} from './src/beacon.js';
+import {plant,pulse,discharge,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -315,6 +315,12 @@ io.on('connection',s=>{
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=2.5}
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
    reveal(p);p.moo=r.time+9;
+   if(r.coop){
+    const before=r.shots.length;
+    r.shots=r.shots.filter(shot=>dist(p,shot)>=10);
+    const cleared=before-r.shots.length;
+    if(cleared)s.emit('volley',{cleared,gain:harvestVolley(p,cleared)});
+   }
    for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&Math.hypot(dist(p,t),r.nav.field?p.y-t.y:0)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
   }
  });

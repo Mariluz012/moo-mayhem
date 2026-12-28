@@ -8,7 +8,7 @@ import {capture,flagSite} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -625,7 +625,15 @@ export class Arena {
       e.stun=e.type==='boss'?.82:1.6;e.attack=0;e.cool=.95;
       this.damage(e,65+15*this.ranks[2]);
     }
-    for(const b of this.items)if(!b.apple&&distance(p,b)<10)b.life=0;
+    let cleared=0;
+    for(const shot of this.items){
+      if(shot.apple||shot.life<=0||distance(p,shot)>=10)continue;
+      shot.life=0;cleared++;
+    }
+    if(cleared&&this.beaconEnabled){
+      const gain=harvestVolley(this,cleared);
+      this.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
+    }
   }
   hurtPlayer(n){
     if(this.grace>0||this.hero.shield>0||this.progress?.dev&&this.practice?.safe)return false;

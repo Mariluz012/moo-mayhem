@@ -61,3 +61,9 @@ export class BeaconView{
   for(const m of this.root.children){m.material.dispose();m.geometry.dispose()}
  }
 }
+
+export function harvestVolley(player,count){
+ const gain=Math.min(100-player.energy,8*Math.min(count,3));
+ player.energy+=gain;
+ return gain;
+}

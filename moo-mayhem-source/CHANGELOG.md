@@ -1,3 +1,8 @@
+## 1.22.0 • Lifeline
+
+- Life Bloom now rewards an emergency weapon swap. At 30 HP or less, finish a farmer with a secondary or melee weapon for 20 extra HP, once per wave, alongside the usual 5 HP per KO. Existing purchases gain the perk automatically.
+- All co-op players have their own Lifeline charge per wave. Direct secondary or melee KOs heal 20 HP under the same threshold, including in Flag Siege and Boss Rush.
+
 ## 1.21.0 • Speed gates
 
 - Cross any movement-trial checkpoint at 24 m/s horizontally to refill up to 25 jet fuel. The finish shows the number of speed gates hit. New lap records save checkpoint times for ahead/behind comparisons on later runs with the same map and ability. Existing best times remain valid.

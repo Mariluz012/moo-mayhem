@@ -1,4 +1,4 @@
-import {bounty,cleanReward,crossfeed,rallyPaused,breakRally} from './bounty.js';
+import {bounty,lifeline,cleanReward,crossfeed,rallyPaused,breakRally} from './bounty.js';
 import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
@@ -189,7 +189,7 @@ export class Arena {
     warp(p,w);this.fx.burst(p.x,p.y+1,p.z,0xffaa34,14,4);this.sound.play('warp');
   }
   nextWave(){
-    this.wave++;this.chain=0;this.waveStartHits=this.hitsTaken;this.wavePaid=false;
+    this.wave++;this.hero.lifelineUsed=false;this.chain=0;this.waveStartHits=this.hitsTaken;this.wavePaid=false;
     if(this.wave>1&&this.progress&&!this.rush){
       const n=this.progress.contracts,p=this.hero;
       if(n>=4)p.fuel=100;
@@ -596,7 +596,13 @@ export class Arena {
     }
     const coins=(e.type==='boss'?20:e.type==='foreman'?6:e.type==='beekeeper'?4:e.type==='tomato'?3:2)*(this.mutator==='Rich harvest'?2:1);
     this.progress?.earn(coins);this.earned+=coins;
-    if(this.ranks[5])this.hero.hp=min(100,this.hero.hp+5);
+    if(this.ranks[5]){
+      if(lifeline(this.hero,slot)){
+        this.ui.announce('Lifeline • +20 HP',1.3);
+        this.fx.burst(this.hero.x,this.hero.y+.6,this.hero.z,0x91ffa4,16,3);
+      }
+      this.hero.hp=min(100,this.hero.hp+5);
+    }
     this.sound.play('pop');
     this.score+=e.points;
     this.ui.points(e.x,e.z,e.points,this.cam);

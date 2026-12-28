@@ -70,3 +70,10 @@ export function breakRally(boss,time){
 export function cleanReward(streak){
  return 3*Math.min(3,streak);
 }
+
+export function lifeline(player,slot){
+ if(player.lifelineUsed||player.hp<=0||player.hp>30||!backups.includes(slot))return false;
+ player.lifelineUsed=true;
+ player.hp+=20;
+ return true;
+}

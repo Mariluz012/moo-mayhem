@@ -797,6 +797,14 @@ test('Clean sweeps pay once per wave, grow on consecutive clears and reset on da
   assert.equal(a.progress.data.coins-before,coins);
  }
 });
+test('Life Bloom emergency healing needs a secondary finish and refreshes each wave',()=>{
+ const a=arena(),p=a.hero;a.ranks[5]=1;p.hp=30;
+ const finish=slot=>a.damage(spawn(a,0,4),999,slot);
+ finish(0);assert.equal(p.hp,35);assert.equal(p.lifelineUsed,false);
+ p.hp=30;finish(9);assert.equal(p.hp,55);assert.equal(p.lifelineUsed,true);
+ p.hp=10;finish(10);assert.equal(p.hp,15);
+ a.nextWave();finish(10);assert.equal(p.hp,40);
+});
 test('Half-health boss rallies heal once or yield to a fresh combo and stagger',()=>{
  const boss={type:'boss',hp:50,maxHp:100};
  crossfeed(boss,0,0);crossfeed(boss,9,.1);

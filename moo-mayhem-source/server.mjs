@@ -1,4 +1,4 @@
-import {medals,cleanReward,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
+import {medals,lifeline,cleanReward,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture} from './src/siege.js';
 import {createServer} from 'node:http';
@@ -47,7 +47,7 @@ function revive(p){
 }
 function wave(r){
  r.wave++;
- for(const p of r.players){p.waveClean=p.hp>0;p.waveHit=false}
+ for(const p of r.players){p.waveClean=p.hp>0;p.waveHit=false;p.lifelineUsed=false}
  if(r.mode===5)r.flag=flagSite(r.nav,r.wave);
  const boss=r.mode===1||r.wave===(r.mode===5?3:5);
  const region=r.mode===1?r.wave-1:Math.floor((r.stage-1)/4);
@@ -92,7 +92,8 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0){
  }
  t.hp=Math.max(0,t.hp-d);
  const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head,targetSpeed):'';
- if(p)emit(r,'impact',{medal,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ const rescued=r.coop&&direct&&p&&t.type&&!t.hp&&lifeline(p,p.slot);
+ if(p)emit(r,'impact',{medal,rescued:!!rescued,combo:!!combo,interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;

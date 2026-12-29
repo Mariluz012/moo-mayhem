@@ -840,6 +840,22 @@ test('Life Bloom emergency healing needs a secondary finish and refreshes each w
  p.hp=10;finish(10);assert.equal(p.hp,15);
  a.nextWave();finish(10);assert.equal(p.hp,40);
 });
+test('Orchard medics spend three dressings on visible wounded allies only',async()=>{
+ const {dressWound}=await import('../src/beacon.js');
+ const a=arena(5);a.nextWave();
+ while(a.pending.length)a.spawn();
+ const medic=a.enemies.find(e=>e.bandages);medic.x=medic.z=0;
+ assert.equal(medic.bandages,3);
+ const ally={x:0,z:4,hp:20,maxHp:100},far={...ally,z:12,hp:1};
+ const group=[medic,ally,far];medic.hp=1;
+ assert.equal(dressWound(medic,group,{clear:()=>false},3),undefined);
+ for(const time of [4,8,12]){
+  assert.equal(dressWound(medic,group,a.nav,time),ally);
+  assert.equal(dressWound(medic,group,a.nav,time+.1),undefined);
+ }
+ assert.equal(ally.hp,92);assert.equal(medic.bandages,0);
+ assert.equal(dressWound(medic,group,a.nav,20),undefined);
+});
 test('A weapon follow-up claims one rally opening and banks the coin reward',()=>{
  const a=arena(),boss=spawn(a,0,4,'b');boss.hp=500;
  boss.rallyEnd=a.time+3;

@@ -1,3 +1,8 @@
+## 1.28.0 • Field medics
+
+- From stage 5, later waves can field a tomato thrower wearing a lime medical pack. Medics also appear in later Boss Rush encounters and co-op waves. Each carries three dressings.
+- A medic restores up to 24 HP to the most injured visible ally within eight metres, at most once every four seconds. Green flashes reveal the patient. Taking out the medic or separating the pair denies further healing.
+
 ## 1.27.0 • Rally follow-up
 
 - Interrupt a boss rally with Crossfeed, then land a weapon hit during the 1.5-second stagger to deal 50 bonus damage and bank 12 campaign coins. The boss bar marks the opening. Each boss pays once.

@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,harvestVolley} from './src/beacon.js';
+import {plant,pulse,discharge,dressWound,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -55,7 +55,8 @@ function wave(r){
  for(let i=0;i<n;i++){
   const big=boss&&!i,hp=Math.round((big?750:65)*(1+(r.mode===1?region*3:r.stage)*.035)*(1+r.players.length*.27));
   const [x,z]=[[-4,-21],[6,-21],[21,-10],[-21,-8],[20,12],[-20,14],[0,21],[12,21],[-13,21],[-12,-21],[15,-21]][i%11];
-  r.bots.push({id:'b'+r.wave+'-'+i,type:big?'boss':i%3===2?'tomato':'fork',region,x,z,y:0,hp,maxHp:hp,cd:1,yaw:0});
+  const medic=i===2&&r.wave>=2&&(r.stage>=5||r.mode===1);
+  r.bots.push({...medic&&{medic:true,bandages:3,nextDressing:r.time+2},id:'b'+r.wave+'-'+i,type:big?'boss':i%3===2?'tomato':'fork',region,x,z,y:0,hp,maxHp:hp,cd:1,yaw:0});
  }
 }
 function start(r){
@@ -207,6 +208,10 @@ function tick(r){
   }
   const visible=live.filter(q=>q.skill!=='cloak'||!q.active);
   for(const b of r.bots){
+   if(b.bandages){
+    const patient=dressWound(b,r.bots,r.nav,r.time);
+    if(patient)emit(r,'dressing',{x:patient.x,z:patient.z});
+   }
    if(rallyPaused(b,r.time)||!visible.length)continue;
    const t=visible.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);
    const d=dist(t,b),big=b.type==='boss';

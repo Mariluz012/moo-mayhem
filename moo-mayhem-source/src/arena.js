@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,dressWound,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -189,7 +189,7 @@ export class Arena {
     warp(p,w);this.fx.burst(p.x,p.y+1,p.z,0xffaa34,14,4);this.sound.play('warp');
   }
   nextWave(){
-    this.wave++;this.hero.lifelineUsed=false;this.chain=0;this.waveStartHits=this.hitsTaken;this.wavePaid=false;
+    this.wave++;this.medicPending=this.wave>=2&&(this.stage>=5||this.rush);this.hero.lifelineUsed=false;this.chain=0;this.waveStartHits=this.hitsTaken;this.wavePaid=false;
     if(this.wave>1&&this.progress&&!this.rush){
       const n=this.progress.contracts,p=this.hero;
       if(n>=4)p.fuel=100;
@@ -243,7 +243,9 @@ export class Arena {
       }
       if(x===undefined)[x,z]=gates.reduce((a,b)=>hypot(this.hero.x-b[0],this.hero.z-b[1])>hypot(this.hero.x-a[0],this.hero.z-a[1])?b:a);
     }
-    const model=type==='beekeeper'?makeBeekeeper():type==='foreman'?makeForeman():makeFarmer(type,this.bossRegion);
+    const medic=type==='tomato'&&this.medicPending;
+    if(medic)this.medicPending=false;
+    const model=type==='beekeeper'?makeBeekeeper():type==='foreman'?makeForeman():makeFarmer(type,this.bossRegion,medic);
     const e={...model,...states[type],type,x,y:0,z,flash:0,stun:0,sticky:0,frozen:0,vx:0,vz:0,cool:.9,attack:0,walking:1};
     e.speed+=.21*(this.rush?4:this.wave-1)+.095*this.bossRegion;
     if(this.mutator==='Stampede'&&type==='fork')e.speed*=1.24;
@@ -254,6 +256,7 @@ export class Arena {
     }
     e.hp=Math.round(e.hp*(this.rush?1.45+this.bossRegion*.2:1+(this.stage-1)*.052));
     e.maxHp=e.hp;
+    if(medic){e.bandages=3;e.nextDressing=this.time+2}
     if(type==='foreman'){
       e.armor=90;
       if(!this.warnedArmor){
@@ -717,6 +720,10 @@ export class Arena {
       }
       const d=distance(e,p);
       const boss=e.type==='boss', pitcher=e.type==='tomato'||e.type==='beekeeper';
+      if(e.bandages&&!e.stun){
+        const patient=dressWound(e,this.enemies,this.nav,this.time);
+        if(patient)this.fx.burst(patient.x,1.5,patient.z,0x8bff63,10,3);
+      }
       const yaw=Math.atan2(p.x-e.x,p.z-e.z);
       e.cool=max(0,e.cool-dt);
       e.stun=max(0,e.stun-dt);

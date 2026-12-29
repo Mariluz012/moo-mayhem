@@ -476,7 +476,7 @@ function buildCostume(type,region=0) {
 }
 
 let serial = 0;
-export function makeFarmer(type,region=0) {
+export function makeFarmer(type,region=0,medic=false) {
   const key=type==='boss' ? 'boss-'+region : type;
   if (!costumes.has(key)) costumes.set(key, buildCostume(type,region));
   const parts = costumes.get(key);
@@ -496,6 +496,14 @@ export function makeFarmer(type,region=0) {
     return node;
   }
   const torso = attach(hips, 'torso', 0, 0, 0);
+  let pack;
+  if(medic){
+    pack=new THREE.Mesh(new THREE.BoxGeometry(12,12,6),new THREE.MeshLambertMaterial({color:0x8bff63}));
+    pack.position.set(0,8,-7);torso.add(pack);
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(15,3,13),new THREE.MeshLambertMaterial({color:0xacf784}));
+    stripe.position.set(0,8,0);torso.add(stripe);
+    pack.userData.stripe=stripe;
+  }
   const head = attach(torso, 'head', 0, 13.72, 0.44);
   const legs = sides.map(s => attach(hips, 'leg', s * 3.13, 0, 0));
   const arms = sides.map(s => attach(torso, 'arm', s * 8.38, 10.96, 0));
@@ -555,5 +563,5 @@ export function makeFarmer(type,region=0) {
     material.emissive.setRGB(flash, flash * 0.57, flash * 0.34);
   }
   animate(0, 0, 0, 0);
-  return { root, animate, dispose() { material.dispose(); heat?.material.dispose(); } };
+  return { root, animate, dispose() { material.dispose(); heat?.material.dispose(); if(pack){for(const part of [pack,pack.userData.stripe]){part.geometry.dispose();part.material.dispose()}} } };
 }

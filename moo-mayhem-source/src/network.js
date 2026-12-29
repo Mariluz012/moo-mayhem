@@ -179,6 +179,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('rallyPrize',({x,z})=>{
    if(a){a.fx.burst(x,1.8,z,0xffca4e,18,4);a.ui.announce('Rally follow-up • +50 damage • +10 team XP',1.5)}
   });
+  socket.on('dressing',({x,z})=>{if(a)a.fx.burst(x,1.5,z,0x8bff63,10,3)});
   socket.on('flagDefense',message=>{if(a)a.ui.announce(message,1.2)});
   socket.on('volley',({cleared,gain})=>{
    if(a)a.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
@@ -295,7 +296,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   for(const q of entities){
    let obj=actors.get(q.id);
    if(!obj){
-    obj=q.type?makeFarmer(q.type,q.region):(m===3||m===4)&&q.team?makeFarmer('fork'):cow(q.skin,m===4,q.hat);
+    obj=q.type?makeFarmer(q.type,q.region,q.medic):(m===3||m===4)&&q.team?makeFarmer('fork'):cow(q.skin,m===4,q.hat);
     if(a.dueling)obj.trail=new SpeedTrail(a.scene,q.team===me.team?0x35eeff:0xff8844);
     if(!q.type&&m!==4){
      obj.tag=document.createElement('div');obj.tag.className='nameTag';

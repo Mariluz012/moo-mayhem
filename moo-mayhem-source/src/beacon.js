@@ -67,3 +67,19 @@ export function harvestVolley(player,count){
  player.energy+=gain;
  return gain;
 }
+
+export function dressWound(medic,farmers,nav,time){
+ if(!medic.bandages||medic.hp<=0||time<medic.nextDressing)return;
+ medic.nextDressing=time+.4;
+ let patient;
+ for(const farmer of farmers){
+  if(farmer===medic||farmer.hp<=0||farmer.hp>=farmer.maxHp)continue;
+  if(Math.hypot(farmer.x-medic.x,farmer.z-medic.z)>8||!nav.clear(medic,farmer,.01))continue;
+  if(!patient||farmer.hp/farmer.maxHp<patient.hp/patient.maxHp)patient=farmer;
+ }
+ if(patient){
+  patient.hp=Math.min(patient.maxHp,patient.hp+24);
+  medic.bandages--;medic.nextDressing=time+4;
+ }
+ return patient;
+}

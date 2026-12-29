@@ -428,6 +428,14 @@ test('Beacon burst requires three pulses, respects cover and only spends the fie
  f.pulses++;assert.equal(burst(),true);assert.equal(burst(),false);
  assert.deepEqual([ally.hp,down.hp,...targets.map(t=>t.hp)],[89,0,36,120,120]);
 });
+test('Burst intercept reaches the nine-metre edge and conserves shots behind cover',async()=>{
+ const {burstCovers,harvestVolley}=await import('../src/beacon.js');
+ const nav=new Navigation([{x:2,z:0,w:1,d:2,h:3}]),f=plant({x:0,z:0}),owner={energy:80};
+ assert.ok(burstCovers(f,{x:0,z:9},nav));
+ assert.ok(!burstCovers(f,{x:0,z:9.1},nav));
+ assert.ok(!burstCovers(f,{x:4,z:0},nav));
+ assert.equal(harvestVolley(owner,4),20);assert.equal(owner.energy,100);
+});
 test('Beacon unlock, hunt upgrades, healing, cooldown and reset',()=>{
  const p=campaign(),a=arena(1,p);
  a.controls(.01,{...input(),beacon:true});assert.equal(a.field,null);

@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,dressWound,takeDressings,harvestVolley} from './src/beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,takeDressings,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -328,7 +328,12 @@ io.on('connection',s=>{
   if(o.beacon&&r.coop){
    const field=r.fields.find(f=>f.owner===p.id);
    if(field){
-    if(discharge(field,r.players,r.bots,r.nav,(t,d)=>hit(r,t,d,p)))emit(r,'beaconBurst',{x:field.x,z:field.z});
+    if(discharge(field,r.players,r.bots,r.nav,(t,d)=>hit(r,t,d,p))){
+     const before=r.shots.length;
+     r.shots=r.shots.filter(shot=>!burstCovers(field,shot,r.nav));
+     const gain=harvestVolley(p,before-r.shots.length);
+     emit(r,'beaconBurst',{x:field.x,z:field.z,owner:p.id,gain});
+    }
    }else if(p.energy>=100&&p.y<.1){
     r.fields.push({...plant(p),owner:p.id});p.energy=0;
    }

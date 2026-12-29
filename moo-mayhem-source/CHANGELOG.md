@@ -1,3 +1,7 @@
+## 1.30.0 • Beacon intercept
+
+- A primed Herd Beacon now shows its nine-metre burst radius. Trigger it from safety to clear visible enemy shots around the beacon and recover up to 24 charge in campaign or co-op.
+
 ## 1.29.0 • Medic salvage
 
 - Defeated field medics drop a lime satchel containing their unused dressings. Each dressing restores 12 HP, for up to 36 HP per pickup. Empty packs do not drop.

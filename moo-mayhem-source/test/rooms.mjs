@@ -38,7 +38,7 @@ for(let mode=0;mode<6;mode++){
    await wait(b,'state',v=>v.fields[0]?.pulses>=3);
    const burst=wait(b,'beaconBurst');
    a.emit('move',{...p,beacon:true});
-   assert.equal((await burst).x,p.x);
+   const feedback=await burst;assert.equal(feedback.x,p.x);assert.equal(feedback.owner,a.id);assert.ok(feedback.gain>=0&&feedback.gain<=24);
    await wait(b,'state',v=>!v.fields.length);
   }
   if(mode===1)assert.equal(state.bots[0].type,'boss');

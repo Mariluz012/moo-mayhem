@@ -30,7 +30,7 @@ try{
  await a.keyboard.down('f');await a.waitForTimeout(800);await a.keyboard.up('f');
  await a.screenshot({path:process.env.SIEGE?'scratch/siege.png':'scratch/netgame.png'});
  console.log(await a.textContent('#scores'),await c.textContent('#wave'));
- if(await a.isVisible('#hud')){await a.keyboard.press('p');await a.click('#pause .homeBtn:visible, #lobby #leaveRoom:visible');}
+ if(await a.isVisible('#hud')){await a.keyboard.press('p');await a.click('.homeBtn:visible, #lobby #leaveRoom:visible');}
  await c.waitForSelector('#lobby');await a.click('#exitNet');await a.click('#start');await a.waitForSelector('#hud');
  assert.deepEqual(errors,[]);
  console.log('Two browsers joined, chatted, readied, played, disconnected and returned to solo');

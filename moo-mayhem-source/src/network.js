@@ -190,7 +190,8 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('volley',({cleared,gain})=>{
    if(a)a.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
   });
-  socket.on('beaconBurst',({x,z})=>{
+  socket.on('beaconBurst',({x,z,owner,gain})=>{
+   if(a&&owner===socket.id&&gain)a.ui.announce('Burst intercept • +'+Math.round(gain)+'% charge',1);
    if(a){a.fx.burst(x,1,z,0xffcd54,32,7);sound.play('moo')}
   });
   socket.on('trace',v=>{

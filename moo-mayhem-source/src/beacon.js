@@ -27,6 +27,9 @@ export function discharge(field,players,enemies,nav,damage){
  for(const enemy of enemies)if(reaches(enemy))damage(enemy,60+12*field.level);
  return true;
 }
+export function burstCovers(field,shot,nav){
+ return Math.hypot(shot.x-field.x,shot.z-field.z)<=9&&nav.clear(field,shot,.01);
+}
 export class BeaconView{
  constructor(scene){
   const root=this.root=new T.Group();
@@ -52,6 +55,7 @@ export class BeaconView{
   if(!this.root.visible)return;
   this.root.position.set(f.x,0,f.z);
   this.ring.material.color.setHex(primed(f)?0xffcd54:0x62ffe3);
+  this.ring.scale.setScalar(primed(f)?1.5:1);
   this.wave.scale.setScalar(1-Math.max(0,f.next));
   this.ring.material.opacity=Math.min(1,f.left)*(.7+.25*Math.sin(f.left*6));
   this.tower.material.emissive.setRGB(.03,.21*f.next,.13*f.next);

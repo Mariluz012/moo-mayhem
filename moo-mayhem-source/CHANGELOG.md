@@ -1,3 +1,8 @@
+## 1.29.0 • Medic salvage
+
+- Defeated field medics drop a lime satchel containing their unused dressings. Each dressing restores 12 HP, for up to 36 HP per pickup. Empty packs do not drop.
+- In co-op the first wounded player to reach the pack claims it. Healthy players can leave it for a teammate. Supplies expire after 23 seconds in both modes.
+
 ## 1.28.0 • Field medics
 
 - From stage 5, later waves can field a tomato thrower wearing a lime medical pack. Medics also appear in later Boss Rush encounters and co-op waves. Each carries three dressings.

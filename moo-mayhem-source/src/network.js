@@ -20,7 +20,7 @@ import {mapImage} from './radar.js';
 import {scored,roundTimes,scores,timeLabel} from './roomRules.js';
 export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
  let wasDown=false,serial=0;
- let flag;const beacons=[];
+ let flag;const beacons=[],packs=[];
  let socket,room,match,a,state,life,sendAt,noticeTimer,actors=new Map(),shots=[],xp=0;
  const key='bessie-online-xp';
  try{xp=Number(localStorage.getItem(key))||0;$('nick').value=localStorage.getItem('bessie-nick')||''}catch{}
@@ -66,6 +66,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
  function cleanup(){
   for(const obj of actors.values()){a.scene.remove(obj.root);obj.tag?.remove();obj.trail?.dispose();obj.dispose()}
   flag?.dispose();flag=null;actors.clear();for(const view of beacons.splice(0))view.dispose();
+  for(const pack of packs.splice(0))a.scene.remove(pack);
   for(const m of shots)a.scene.remove(m);
   shots=[];match=null;state=null;a=null;
   for(const id of ['power','moo','weapon','shoot'])$(id).hidden=false;document.body.classList.remove('network');$('scores').hidden=true;
@@ -178,6 +179,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   });
   socket.on('rallyPrize',({x,z})=>{
    if(a){a.fx.burst(x,1.8,z,0xffca4e,18,4);a.ui.announce('Rally follow-up • +50 damage • +10 team XP',1.5)}
+  });
+  socket.on('packTaken',({id,x,z})=>{
+   if(!a)return;
+   a.fx.burst(x,.7,z,0x83da49,14,3);
+   if(id===socket.id){sound.play('heal');a.ui.announce('Medic supplies recovered',1)}
   });
   socket.on('dressing',({x,z})=>{if(a)a.fx.burst(x,1.5,z,0x8bff63,10,3)});
   socket.on('flagDefense',message=>{if(a)a.ui.announce(message,1.2)});
@@ -327,6 +333,12 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
     obj.tag.textContent=q.hp?q.name:q.name+' • '+Math.round(q.revive*50)+'%';
    }
   }
+  const supplies=state.packs||[];
+  while(packs.length<supplies.length){const mesh=dropModel('satchel');packs.push(mesh);a.scene.add(mesh)}
+  packs.forEach((mesh,i)=>{
+   const pack=supplies[i];mesh.visible=!!pack;
+   if(pack){mesh.position.set(pack.x,.63+.11*Math.sin(state.time*3.4+pack.x),pack.z);mesh.rotation.y+=dt*2.1}
+  });
   while(shots.length<state.shots.length){const mesh=dropModel(false);shots.push(mesh);a.scene.add(mesh)}
   shots.forEach((mesh,i)=>{const q=state.shots[i];mesh.visible=!!q;if(q)mesh.position.set(q.x,q.y,q.z)});
   a.bossRegion=state.bots.find(b=>b.type==='boss')?.region||0;

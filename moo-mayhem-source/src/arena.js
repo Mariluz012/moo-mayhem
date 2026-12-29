@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,dressWound,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,dressWound,takeDressings,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -606,6 +606,10 @@ export class Arena {
       if(this.progress.credit(slot))this.ui.announce(weapons[slot].name+' mastered!',1.6);
       if(slot===0&&this.progress.mastered(0))this.hero.ammo[0]=min(weapons[0].max,this.hero.ammo[0]+3);
     }
+    if(e.bandages>0){
+      this.drop('satchel',e.x,.64,e.z);
+      this.items.at(-1).bandages=e.bandages;
+    }
     const coins=(e.type==='boss'?20:e.type==='foreman'?6:e.type==='beekeeper'?4:e.type==='tomato'?3:2)*(this.mutator==='Rich harvest'?2:1);
     this.progress?.earn(coins);this.earned+=coins;
     if(this.ranks[5]){
@@ -689,8 +693,9 @@ export class Arena {
       if(b.apple){
         b.y=.63+.11*sin(this.time*3.4+b.x);
         b.mesh.rotation.y+=dt*2.1;
-        if(distance(p,b)<1.42&&p.hp<100&&p.y<1.4){
-          p.hp=min(100,p.hp+25);b.life=0;
+        if(b.life>0&&(b.bandages?takeDressings(p,b):distance(p,b)<1.42&&p.hp<100&&p.y<1.4)){
+          if(!b.bandages)p.hp=min(100,p.hp+25);
+          b.life=0;
           this.sound.play('heal');
           this.fx.burst(b.x,b.y,b.z,0x83f738,14);
         }

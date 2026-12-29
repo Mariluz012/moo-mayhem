@@ -83,3 +83,9 @@ export function dressWound(medic,farmers,nav,time){
  }
  return patient;
 }
+
+export function takeDressings(player,pack){
+ if(player.hp<=0||player.hp>=100||player.y>=1.4||Math.hypot(player.x-pack.x,player.z-pack.z)>=1.42)return false;
+ player.hp=Math.min(100,player.hp+12*pack.bandages);
+ return true;
+}

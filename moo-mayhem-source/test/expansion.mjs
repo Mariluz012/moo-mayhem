@@ -840,6 +840,15 @@ test('Life Bloom emergency healing needs a secondary finish and refreshes each w
  p.hp=10;finish(10);assert.equal(p.hp,15);
  a.nextWave();finish(10);assert.equal(p.hp,40);
 });
+test('Unused medic dressings drop a satchel for the next wounded player',()=>{
+ const a=arena(),medic=spawn(a,0,4,'t');medic.bandages=2;
+ a.damage(medic,999);
+ const pack=a.items.find(i=>i.bandages);
+ assert.equal(pack.bandages,2);Object.assign(a.hero,{x:0,z:4,hp:100});
+ a.updateItems(.01);assert.ok(a.items.includes(pack));
+ a.hero.hp=31;a.updateItems(.01);assert.equal(a.hero.hp,55);
+ assert.ok(!a.items.includes(pack));
+});
 test('Orchard medics spend three dressings on visible wounded allies only',async()=>{
  const {dressWound}=await import('../src/beacon.js');
  const a=arena(5);a.nextWave();

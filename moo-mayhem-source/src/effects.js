@@ -20,7 +20,15 @@ const apple=model(b=>{
     b(0,0,s*.28,.104,.34,.024,0xffffff);
   }
 });
-export function dropModel(food) {return (food?apple:tomato).clone()}
+const satchel=model(b=>{
+ b(0,0,0,.84,.56,.44,0x83da49);
+ b(0,.32,0,.36,.12,.14,0x365741);
+ for(const s of [-1,1]){
+  b(0,0,s*.23,.36,.1,.03,0xfff4bd);
+  b(0,0,s*.23,.11,.34,.03,0xfff4bd);
+ }
+});
+export function dropModel(food) {return (food==='satchel'?satchel:food?apple:tomato).clone()}
 export function shadow(size){
   const m=blob.clone();
   m.scale.set(size,size*.78,1);

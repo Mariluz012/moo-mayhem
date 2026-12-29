@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,dressWound,harvestVolley} from './src/beacon.js';
+import {plant,pulse,discharge,dressWound,takeDressings,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -60,7 +60,7 @@ function wave(r){
  }
 }
 function start(r){
- r.history=[];r.fields=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=r.seconds;
+ r.history=[];r.fields=[];r.packs=[];r.play=true;r.coop=r.mode<2||r.mode===5;r.time=0;r.wave=0;r.bots=[];r.shots=[];r.limit=r.seconds;
  const arenaId=r.stage>24?r.stage-25:-1;
  const stage=arenaId<0?r.stage:arenaStage(arenaId);
  if(!maps.has(r.stage)){
@@ -107,6 +107,7 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
    if(defense)emit(r,'flagDefense',defense);
   }
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
+  if(t.bandages>0)r.packs.push({x:t.x,z:t.z,bandages:t.bandages,expires:r.time+23});
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
   if(!t.type){
    t.respawn=r.coop?9:3;t.queued=false;
@@ -187,6 +188,12 @@ function tick(r){
   if(p.queued&&!p.respawn)spawn(p,returnPoint(r,p,i),r.coop,r.nav.field);
  }
  if(r.coop){
+  r.packs=r.packs.filter(pack=>{
+   if(pack.expires<=r.time)return false;
+   const collector=live.find(p=>takeDressings(p,pack));
+   if(collector)emit(r,'packTaken',{id:collector.id,x:pack.x,z:pack.z});
+   return !collector;
+  });
   for(const f of r.fields){
    const owner=r.players.find(p=>p.id===f.owner);
    if(owner)pulse(f,dt,live,r.bots,r.nav,(t,d)=>hit(r,t,d,owner));
@@ -251,7 +258,7 @@ function tick(r){
   }
  }else if(timeout)return end(r,'Time up');
  remember(r);
- emit(r,'state',{flag:r.flag,fields:r.fields,players:r.players,bots:r.bots,shots:r.shots,wave:r.wave,left:Math.ceil(r.limit-r.time),time:r.time});
+ emit(r,'state',{flag:r.flag,fields:r.fields,packs:r.packs,players:r.players,bots:r.bots,shots:r.shots,wave:r.wave,left:Math.ceil(r.limit-r.time),time:r.time});
 }
 setInterval(()=>{for(const r of rooms.values())if(r.play)tick(r)},50);
 io.on('connection',s=>{

@@ -1,4 +1,4 @@
-import {bounty,lifeline,cleanReward,crossfeed,rallyPaused,breakRally} from './bounty.js';
+import {bounty,lifeline,cleanReward,crossfeed,rallyPaused,breakRally,claimOpening} from './bounty.js';
 import {Range} from './range.js';
 import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
@@ -568,6 +568,11 @@ export class Arena {
         this.fx.burst(e.x,1.28,e.z,0x62b8ff,18,3.6);
         this.sound.play('reflect');
       }
+    }
+    if(amount>0&&slot!==undefined&&claimOpening(e,this.time)){
+      amount+=50;this.progress?.earn(12);this.earned+=12;
+      this.fx.burst(e.x,1.8,e.z,0xffca4e,18,4);
+      this.ui.announce('Rally follow-up • +50 damage • +12 coins',1.5);
     }
     if(amount>0&&slot!==undefined&&crossfeed(e,slot,this.time)){
       amount+=24;

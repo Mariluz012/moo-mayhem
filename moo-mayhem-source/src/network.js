@@ -176,6 +176,9 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
     sound.play(v.kill?'pop':'hit');
    }
   });
+  socket.on('rallyPrize',({x,z})=>{
+   if(a){a.fx.burst(x,1.8,z,0xffca4e,18,4);a.ui.announce('Rally follow-up • +50 damage • +10 team XP',1.5)}
+  });
   socket.on('flagDefense',message=>{if(a)a.ui.announce(message,1.2)});
   socket.on('volley',({cleared,gain})=>{
    if(a)a.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);

@@ -80,3 +80,9 @@ export function lifeline(player,slot){
  player.hp+=20;
  return true;
 }
+
+export function claimOpening(boss,time){
+ if(boss.type!=='boss'||!(boss.staggerEnd>time)||boss.openingClaimed)return false;
+ boss.openingClaimed=true;
+ return true;
+}

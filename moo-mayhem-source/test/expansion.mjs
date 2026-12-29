@@ -840,6 +840,18 @@ test('Life Bloom emergency healing needs a secondary finish and refreshes each w
  p.hp=10;finish(10);assert.equal(p.hp,15);
  a.nextWave();finish(10);assert.equal(p.hp,40);
 });
+test('A weapon follow-up claims one rally opening and banks the coin reward',()=>{
+ const a=arena(),boss=spawn(a,0,4,'b');boss.hp=500;
+ boss.rallyEnd=a.time+3;
+ assert.ok(breakRally(boss,a.time));
+ const coins=a.progress.data.coins;
+ a.damage(boss,10);assert.equal(boss.hp,490);
+ a.damage(boss,10,0);assert.equal(boss.hp,430);
+ a.damage(boss,10,0);assert.equal(boss.hp,420);
+ assert.equal(a.progress.data.coins,coins+12);
+ boss.openingClaimed=false;a.time=boss.staggerEnd;
+ a.damage(boss,10,0);assert.equal(boss.hp,410);
+});
 test('Half-health boss rallies heal once or yield to a fresh combo and stagger',()=>{
  const boss={type:'boss',hp:50,maxHp:100};
  crossfeed(boss,0,0);crossfeed(boss,9,.1);

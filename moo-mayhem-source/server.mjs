@@ -1,4 +1,4 @@
-import {medals,lifeline,cleanReward,crossfeed,rallyPaused,breakRally} from './src/bounty.js';
+import {medals,lifeline,cleanReward,crossfeed,rallyPaused,breakRally,claimOpening} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
 import {flagSite,capture,defendFlag} from './src/siege.js';
 import {createServer} from 'node:http';
@@ -83,6 +83,12 @@ function end(r,label,winners=[]){
 }
 function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
  if(!t.hp||t.shield>0)return;
+ const opening=r.coop&&direct&&p&&claimOpening(t,r.time);
+ if(opening){
+  d+=50;
+  for(const ally of r.players)ally.bonus+=10;
+  emit(r,'rallyPrize',{x:t.x,z:t.z});
+ }
  const combo=r.coop&&direct&&p&&t.type&&crossfeed(t,p.slot,r.time);
  const interrupted=combo&&breakRally(t,r.time);
  if(combo)d+=24;

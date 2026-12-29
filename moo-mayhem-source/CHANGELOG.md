@@ -1,3 +1,8 @@
+## 1.27.0 • Rally follow-up
+
+- Interrupt a boss rally with Crossfeed, then land a weapon hit during the 1.5-second stagger to deal 50 bonus damage and bank 12 campaign coins. The boss bar marks the opening. Each boss pays once.
+- In co-op, any teammate can land the direct follow-up. Each teammate earns 10 bonus XP and sees the hit flash.
+
 ## 1.26.0 • Reserve reload
 
 - Quick Draw now also reloads the other equipped gun when a campaign player completes a Crossfeed. Recover one third of its magazine, rounded up and limited to missing rounds. Existing purchases automatically gain the benefit.

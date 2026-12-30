@@ -257,3 +257,5 @@ Run `npm run test:online` against the running server for public and private room
 **Quick Draw reserve reload.** Complete a Crossfeed with Quick Draw purchased to refill one third of the other equipped gun’s magazine, rounded up. In co-op, every player gets this benefit when they land the finishing hit of a Crossfeed.
 
 **Cut the supply line.** Crossfeed a field medic to knock one of its remaining dressings onto the ground. Collect it for 12 HP or leave it for a wounded teammate. The same medic can be targeted again after the four-second Crossfeed cooldown.
+
+**Hops Kiln Yard.** Select this XL arena in the competitive lobby or the solo time trial. The central drying deck is 20 metres high. The two inner gold launch pads give access from either team’s side.

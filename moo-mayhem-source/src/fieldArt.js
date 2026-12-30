@@ -148,6 +148,14 @@ export function makeField(id,{box,at,beam,flush},random){
       box(i,h*.53,s*d/2,2.13,1.6,.23,0x8bd5de);
      }
     }
+   }else if(kind==='kiln'){
+    box(0,h/2,0,w,h,d,0x9e5033);
+    for(let y=1;y<h;y+=3)box(0,y,0,w+.1,.24,d+.1,0x613b35);
+    for(const s of side){
+     box(0,2.1,s*d/2,w*.56,4,.16,ink);
+     for(let i=-2;i<=2;i++)box(i*w*.09,2,s*d/2,.22,2.8,.22,trim);
+    }
+    box(0,h-.3,0,w+.25,.6,d+.25,0x72a499);
    }else if(id===13){
     box(0,h/2,0,w,h,d,kind==='pier'?0x4e6764:0x547879);
     for(const y of [.5,h-1])box(0,y,0,w+.12,.55,d+.12,trim);

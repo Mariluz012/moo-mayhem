@@ -1,3 +1,7 @@
+## 1.33.0 • Hops Kiln Yard
+
+- Added a 200-metre XL arena for free-for-all, Team Battle and solo time trials. Fight across the raised drying deck, cut underneath it, or approach through the copper kiln yards. The six-gate trial visits the deck from below and above.
+
 ## 1.32.0 • Cut the supply line
 
 - Land a main and secondary hit on the same field medic within three seconds to knock a dressing loose. A wounded player can collect it for 12 HP immediately. In co-op, teammates can split the two shots. The medic spends a dressing on each drop.

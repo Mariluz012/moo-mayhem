@@ -7,7 +7,8 @@ export const fields=[
  {name:'Hangar District',stage:9,r:84,accent:'#ffd36b',note:'Two hangars flank an open freight yard',base:0x647580,path:0x454f61,trim:0xffd45b,ink:0x293344},
  {name:'Skyline Atrium',stage:13,r:92,accent:'#eca6ff',note:'Ride the gold pads through the central skylight',base:0x493c68,path:0x756295,trim:0xff8ee8,ink:0x211c38},
  {name:'Citadel Rise',stage:21,r:112,accent:'#ffac7c',note:'Aim the inner gold pads at the 58 m summit',base:0x997153,path:0xe0ad71,trim:0xffbd65,ink:0x633d3b},
- {name:'Clover Spillway',stage:9,r:96,accent:'#76f4ca',note:'Race under the twin aqueducts or launch onto the waterworks',base:0x597b66,path:0x527b87,trim:0x80ffd4,ink:0x274b52}
+ {name:'Clover Spillway',stage:9,r:96,accent:'#76f4ca',note:'Race under the twin aqueducts or launch onto the waterworks',base:0x597b66,path:0x527b87,trim:0x80ffd4,ink:0x274b52},
+ {name:'Hops Kiln Yard',stage:5,r:100,accent:'#ffc56e',note:'Cut under the drying deck or launch over the copper kilns',base:0x84794c,path:0xb89b65,trim:0xffca72,ink:0x553d37}
 ];
 export const fieldFor=id=>fields[id-7];
 const plans=new Map();
@@ -105,6 +106,20 @@ export function fieldPlan(id){
   pair(25,66,14,6,4,'cargo');pair(-26,62,8,10,5,'cargo');
   pair(65,71,13,8,6,'cargo');pair(-52,78,18,5,4,'cargo');
   pair(9,7,9,4,3,'cargo');pair(45,0,8,8,11,'pump');
+ }else if(id===14){
+  // A walk-through drying deck connects the two kiln banks above the yard.
+  blocks.push({x:0,z:0,w:64,d:14,bottom:18,h:20,kind:'bridge'});
+  for(const x of [-32,32]){
+   pair(x,10,9,12,24,'kiln');
+   pair(x,37,13,16,13,'kiln');
+   pair(x,63,10,10,7,'kiln');
+   pair(x,51,5,16,12,'bridge',10);
+  }
+  pair(62,27,11,26,9,'kiln');pair(-61,45,17,12,7,'kiln');
+  pair(57,72,18,5,4,'cargo');pair(-68,63,5,14,5,'cargo');
+  pair(12,34,8,5,3,'cargo');pair(-15,68,16,6,4,'cargo');
+  pair(76,11,5,17,4,'cargo');pair(45,0,7,5,3,'cargo');
+  pair(14,53,6,8,5,'cargo');pair(-51,20,6,10,4,'cargo');
  }else{
   pair(17,10,18,6,9,'tower');pair(22,-22,24,14,12,'tower');
   pair(-14,-33,12,22,6,'tower');pair(33,40,10,27,13,'tower');
@@ -122,6 +137,7 @@ export function fieldPlan(id){
  }
  for(const s of [-1,1]){
   pads.push(id===11?{x:s*18,z:0,high:true}:{x:s*(r-9),z:-s*27,high:true});
+  if(id===14)pads.push({x:s*18,z:s*25,high:true});
   if(id===13)pads.push({x:s*13,z:s*50,high:true});
   if(id===12)pads.push({x:s*43,z:0,high:true});
   for(const [x,z] of [[0,r-18],[r-18,0],[corner-5,corner-5],[-corner+5,corner-5],[0,18],id===11?[41,0]:[18,0]])
@@ -135,7 +151,8 @@ export function fieldPlan(id){
   [[0,42],[35,36],[48,-7],[0,-38],[0,36],[0,outer]],
   [[0,66],[0,42],[42,9],[22,0],[0,60],[0,outer]],
   [[0,70],[0,34],[45,19],[53,0],[0,0],[0,outer]],
-  [[0,60],[0,36],[24,0],[13,50],[0,36],[0,outer]]
+  [[0,60],[0,36],[24,0],[13,50],[0,36],[0,outer]],
+  [[0,66],[0,0],[48,-32],[18,25],[0,0],[0,outer]]
  ][id-7];
  const plan={...spec,id,blocks,pads,spawns,checkpoints};
  plans.set(id,plan);return plan;

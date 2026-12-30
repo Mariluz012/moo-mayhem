@@ -255,3 +255,5 @@ Run `npm run test:online` against the running server for public and private room
 **Volley Harvest.** Use Power Moo as incoming shots approach. In campaign and co-op it clears hostile projectiles within 10 horizontal metres. Each cleared shot restores 8 Herd Beacon charge, up to 24 per moo, once the beacon is available.
 
 **Quick Draw reserve reload.** Complete a Crossfeed with Quick Draw purchased to refill one third of the other equipped gun’s magazine, rounded up. In co-op, every player gets this benefit when they land the finishing hit of a Crossfeed.
+
+**Cut the supply line.** Crossfeed a field medic to knock one of its remaining dressings onto the ground. Collect it for 12 HP or leave it for a wounded teammate. The same medic can be targeted again after the four-second Crossfeed cooldown.

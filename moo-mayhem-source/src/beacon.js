@@ -93,3 +93,10 @@ export function takeDressings(player,pack){
  player.hp=Math.min(100,player.hp+12*pack.bandages);
  return true;
 }
+
+export function spillDressings(medic,count){
+ const bandages=Math.min(medic.bandages||0,count);
+ if(!bandages)return;
+ medic.bandages-=bandages;
+ return {x:medic.x,z:medic.z,bandages};
+}

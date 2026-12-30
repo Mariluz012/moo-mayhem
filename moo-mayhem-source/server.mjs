@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,burstCovers,dressWound,takeDressings,harvestVolley} from './src/beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,spillDressings,takeDressings,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -82,6 +82,12 @@ function end(r,label,winners=[]){
  for(const p of r.players)p.ready=false;
  lobby(r);
 }
+function dropDressings(r,medic,count){
+ const pack=spillDressings(medic,count);
+ if(!pack)return false;
+ r.packs.push({...pack,expires:r.time+23});
+ return true;
+}
 function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
  if(!t.hp||t.shield>0)return;
  const opening=r.coop&&direct&&p&&claimOpening(t,r.time);
@@ -91,6 +97,7 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
   emit(r,'rallyPrize',{x:t.x,z:t.z});
  }
  const combo=r.coop&&direct&&p&&t.type&&crossfeed(t,p.slot,r.time);
+ const spilled=combo&&dropDressings(r,t,1);
  const interrupted=combo&&breakRally(t,r.time);
  if(combo)d+=24;
  if(r.coop&&d>0){
@@ -100,14 +107,14 @@ function hit(r,t,d,p,head=false,direct=false,targetSpeed=0,portal=false){
  t.hp=Math.max(0,t.hp-d);
  const medal=p&&!t.hp&&direct&&r.mode!==4?medals(p,t,head,targetSpeed,portal):'';
  const rescued=r.coop&&direct&&p&&t.type&&!t.hp&&lifeline(p,p.slot);
- if(p)emit(r,'impact',{medal,rescued:!!rescued,combo:!!combo,...(combo?{finisher:p.slot,life:p.life}:{}),interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
+ if(p)emit(r,'impact',{medal,spilled:!!spilled,rescued:!!rescued,combo:!!combo,...(combo?{finisher:p.slot,life:p.life}:{}),interrupted:!!interrupted,id:p.id,victim:t.name||'',head,direct,melee:p.slot===10,damage:d,x:t.x,y:t.y+(head?1.85:1),z:t.z,kill:!t.hp});
  if(!t.hp){
   if(p&&t.type&&r.flag){
    const defense=defendFlag(r.flag,t);
    if(defense)emit(r,'flagDefense',defense);
   }
   if(p){p.score++;p.energy=Math.min(100,p.energy+6)}
-  if(t.bandages>0)r.packs.push({x:t.x,z:t.z,bandages:t.bandages,expires:r.time+23});
+  if(t.bandages>0)dropDressings(r,t,Infinity);
   if(t.type==='boss')for(const q of r.players)q.bonus+=15;
   if(!t.type){
    t.respawn=r.coop?9:3;t.queued=false;

@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,burstCovers,dressWound,takeDressings,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -561,6 +561,13 @@ export class Arena {
       }
     }
   }
+  dropDressings(medic,count){
+    const pack=spillDressings(medic,count);
+    if(!pack)return false;
+    this.drop('satchel',pack.x,.64,pack.z);
+    this.items.at(-1).bandages=pack.bandages;
+    return true;
+  }
   damage(e,amount,slot){
     if(e.hp<=0)return;
     if(e.armor>0){
@@ -587,7 +594,8 @@ export class Arena {
       amount+=24;
       this.fx.burst(e.x,1.4,e.z,0x80ffd4,14,4);
       const rounds=this.ranks[4]?reloadPartner(this.hero,this.kit,slot):0;
-      const label=breakRally(e,this.time)?'Rally broken • Boss staggered':'Crossfeed • +24 damage';
+      const spilled=this.dropDressings(e,1);
+      const label=spilled?'Crossfeed • Dressing dropped':breakRally(e,this.time)?'Rally broken • Boss staggered':'Crossfeed • +24 damage';
       this.ui.announce(label+(rounds?' • +'+rounds+' reserve rounds':''),1.2);
     }
     e.hp-=amount;
@@ -612,10 +620,7 @@ export class Arena {
       if(this.progress.credit(slot))this.ui.announce(weapons[slot].name+' mastered!',1.6);
       if(slot===0&&this.progress.mastered(0))this.hero.ammo[0]=min(weapons[0].max,this.hero.ammo[0]+3);
     }
-    if(e.bandages>0){
-      this.drop('satchel',e.x,.64,e.z);
-      this.items.at(-1).bandages=e.bandages;
-    }
+    this.dropDressings(e,Infinity);
     const coins=(e.type==='boss'?20:e.type==='foreman'?6:e.type==='beekeeper'?4:e.type==='tomato'?3:2)*(this.mutator==='Rich harvest'?2:1);
     this.progress?.earn(coins);this.earned+=coins;
     if(this.ranks[5]){

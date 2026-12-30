@@ -472,6 +472,18 @@ test('Rally shields protect living flag holders once at each capture milestone',
  assert.ok(capture(site,herd,[],8));assert.equal(p.shield,4);
  p.shield=0;capture(site,herd,[],1);assert.equal(p.shield,0);
 });
+test('Crossfeed knocks a usable dressing loose before the medic dies and conserves supplies on knockout',()=>{
+ const a=arena(),medic=spawn(a,0,0,'t');
+ medic.hp=200;medic.bandages=3;
+ a.damage(medic,1,0);assert.equal(a.items.length,0);
+ a.damage(medic,1,9);assert.equal(medic.bandages,2);
+ const pack=a.items[0];assert.equal(pack.bandages,1);
+ a.hero.x=pack.x;a.hero.z=pack.z;a.hero.hp=70;a.updateItems(.01);
+ assert.equal(a.hero.hp,82);
+ a.damage(medic,1,0);assert.equal(medic.bandages,2);
+ a.damage(medic,300,9);assert.equal(medic.bandages,0);
+ assert.equal(a.items.filter(item=>item.bandages).reduce((n,item)=>n+item.bandages,0),2);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

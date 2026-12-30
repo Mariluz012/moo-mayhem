@@ -1,3 +1,7 @@
+## 1.32.0 • Cut the supply line
+
+- Land a main and secondary hit on the same field medic within three seconds to knock a dressing loose. A wounded player can collect it for 12 HP immediately. In co-op, teammates can split the two shots. The medic spends a dressing on each drop.
+
 ## 1.31.0 • Rally shields
 
 - Campaign replay flags and co-op Flag Siege now shield living players inside the capture circle for two seconds at halfway and four seconds on capture. The ring turns blue after halfway. Existing longer protection carries through.

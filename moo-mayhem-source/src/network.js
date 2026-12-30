@@ -159,6 +159,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    if(!a||l!==life)return;
    Object.assign(a.hero,data);a.ui.announce(error,.65);
   });
+  socket.on('deadeye',()=>{if(a)a.ui.announce('Deadeye • 6 hits • +10 XP',1.5)});
   socket.on('impact',v=>{
    if(!a)return;
    if(v.combo)a.fx.burst(v.x,v.y,v.z,0x80ffd4,14,4);

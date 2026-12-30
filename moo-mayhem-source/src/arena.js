@@ -557,7 +557,9 @@ export class Arena {
       if(this.chain===6){
         this.progress.earn(8);this.earned+=8;
         this.hero.dash=0;
-        this.ui.announce('Deadeye • +8 coins • Dash ready',1.6);
+        const rounds=slot===10?0:min(Math.ceil(gun.max/3),gun.max-this.hero.ammo[slot]);
+        this.hero.ammo[slot]+=rounds;
+        this.ui.announce('Deadeye • +8 coins • Dash ready'+(rounds?' • +'+rounds+' rounds':''),1.6);
       }
     }
   }

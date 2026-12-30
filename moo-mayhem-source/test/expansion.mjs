@@ -508,7 +508,9 @@ test('Deadeye counts the center once per trigger, misses reset, reward once per 
  fire();assert.equal(a.chain,1);
  a.cam.rotation.y=Math.PI;fire();assert.equal(a.chain,0);
  a.view();a.hero.dash=4;
+ a.hero.ammo[1]=0;
  for(let i=0;i<12;i++)fire();
+ assert.equal(a.hero.ammo[1],Math.ceil(weapons[1].max/3));
  assert.equal(a.chain,6);assert.equal(a.earned,8);assert.equal(a.hero.dash,0);
  a.nextWave();assert.equal(a.chain,0);
 });

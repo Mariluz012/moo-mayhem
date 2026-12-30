@@ -1,3 +1,8 @@
+## 1.34.0 • Deadeye reload
+
+- Six consecutive center hits in a campaign wave now refill up to one third of the firing gun’s magazine alongside the existing dash refresh and eight coins.
+- In co-op, Free-for-All and Team Battle, six consecutive damaging gunshots in one life earn a 10 XP Deadeye medal once per match. Misses, melee attacks and shots absorbed by spawn shields break the streak.
+
 ## 1.33.0 • Hops Kiln Yard
 
 - Added a 200-metre XL arena for free-for-all, Team Battle and solo time trials. Fight across the raised drying deck, cut underneath it, or approach through the copper kiln yards. The six-gate trial visits the deck from below and above.

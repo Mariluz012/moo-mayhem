@@ -28,7 +28,7 @@ const emit=(r,k,v)=>io.to(r.code).emit(k,v);
 const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players,goal:r.goal,seconds:r.seconds});
 function spawn(p,i,coop,field){
  const [x,z]=field?field.spawns[i]:coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
- Object.assign(p,fresh(p.skill),{queued:false,ping:null,moveSeq:0,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+ Object.assign(p,fresh(p.skill),{aimChain:0,queued:false,ping:null,moveSeq:0,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
 }
 // Avoid sending a runner back into a crowded spawn. Keep the same home
 // lane whenever it is clear, even if someone disconnected mid-match.
@@ -131,6 +131,7 @@ function shoot(r,p,time){
  const slope=Math.tan(p.pitch);
  if(r.nav.field&&p.slot!==15&&p.slot!==10)p.ping={time:r.time,x:p.x,z:p.z};
  const limit=r.coop?(gun.range||80):maxRange(p.slot,r.nav.field)/Math.hypot(1,slope);
+ let damagingHit=false;
  const struck=new Set();
  function segment(origin,travel,allowGate){
   const dx=Math.sin(origin.yaw),dz=-Math.cos(origin.yaw);
@@ -149,6 +150,7 @@ function shoot(r,p,time){
     const result=duelHit(p.slot,origin,q,r.nav.boxes,travel,r.nav.field);
     if(!result)continue;
     if(t.shield<=0){
+     damagingHit=true;
      if(p.slot===2)for(const other of targets){
       if(other!==t&&Math.hypot(dist(other,t),other.y-t.y)<3.4&&r.nav.clear(t,other,.01))hit(r,other,22,p);
      }
@@ -158,6 +160,7 @@ function shoot(r,p,time){
    }else{
     const boss=t.type==='boss';
     if(off>(boss?1.1:.72)+(d+travel)*(gun.pellets>1?.09:.014)||Math.abs(eye.y+d*slope-q.y-1.12)>(boss?2:1.24)||blocked(r.nav.boxes,origin,dx,dz,slope,d))continue;
+    damagingHit=true;
     const amount=coopHit(p.slot,d+travel,p.y-(t.y||0));
     hit(r,t,amount,p,false,true);
     if(p.slot===2||p.slot===4)for(const e of targets)if(dist(t,e)<3.8&&r.nav.clear(t,e,.01)){
@@ -174,6 +177,13 @@ function shoot(r,p,time){
   }
  }
  segment(p,0,p.slot!==10);
+ if(r.mode!==4&&!(p.medals&128)){
+  p.aimChain=damagingHit&&p.slot!==10?p.aimChain+1:0;
+  if(p.aimChain===6){
+   p.medals|=128;p.medalXP+=10;
+   io.to(p.id).emit('deadeye');
+  }
+ }
 }
 function tick(r){
  const dt=.05;

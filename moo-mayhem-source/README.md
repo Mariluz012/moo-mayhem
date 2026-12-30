@@ -103,7 +103,7 @@ Open **Settings** from Home or Pause. In **Keybinds**, select an action and pres
 
 All player guns resolve hits immediately along the firing line. Aim directly at moving enemies. Online, the server can check up to 250 ms of recent target movement to match your view. Network delays can still delay confirmation. The axe requires close range. Keep dodging enemy projectiles.
 
-In campaign waves, land six consecutive center hits for **Deadeye**. A miss breaks the streak. Earn eight coins and refresh dash once per wave.
+In campaign waves, land six consecutive center hits for **Deadeye**. A miss breaks the streak. Earn eight coins, refresh dash and recover up to one third of the firing gun’s magazine once per wave. In co-op, Free-for-All and Team Battle, six consecutive damaging gunshots in one life award 10 XP once per match.
 
 ## Loadouts and aerial duels
 

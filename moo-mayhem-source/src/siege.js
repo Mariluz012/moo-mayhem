@@ -41,7 +41,12 @@ export function capture(site,players,bots,dt){
  if(allies&&!site.contested){
   const boosted=Math.min(dt,site.boost||0);
   site.boost=(site.boost||0)-boosted;
+  const previous=site.value;
   site.value=Math.min(1,site.value+(dt+boosted)*(1+.5*(allies-1))/8);
+  const duration=site.value===1?4:previous<.5&&site.value>=.5?2:0;
+  if(duration)for(const p of players){
+   if(nearby(p))p.shield=Math.max(p.shield||0,duration);
+  }
  }
  if(site.value===1){site.aid=5;site.aidTime=0}
  return site.value===1;

@@ -210,7 +210,7 @@ function tick(r){
     p.cleanXP+=cleanReward(p.cleanStreak);
    }
    if(r.wave===(r.mode===1?6:r.mode===5?3:5))return end(r,'Herd victory!',r.players.map(p=>p.id));
-   for(const p of r.players){if(!p.hp)revive(p);else p.hp=Math.min(100,p.hp+30);p.shield=2}
+   for(const p of r.players){if(!p.hp)revive(p);else p.hp=Math.min(100,p.hp+30);p.shield=Math.max(p.shield,2)}
    wave(r);
   }
   const visible=live.filter(q=>q.skill!=='cloak'||!q.active);

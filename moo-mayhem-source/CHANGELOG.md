@@ -1,3 +1,7 @@
+## 1.31.0 • Rally shields
+
+- Campaign replay flags and co-op Flag Siege now shield living players inside the capture circle for two seconds at halfway and four seconds on capture. The ring turns blue after halfway. Existing longer protection carries through.
+
 ## 1.30.0 • Beacon intercept
 
 - A primed Herd Beacon now shows its nine-metre burst radius. Trigger it from safety to clear visible enemy shots around the beacon and recover up to 24 charge in campaign or co-op.

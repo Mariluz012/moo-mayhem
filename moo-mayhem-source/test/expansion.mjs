@@ -462,6 +462,16 @@ test('Flag defender KOs bank capture time and repair two spent infirmary pulses'
  assert.ok(defendFlag(site,enemy));assert.ok(defendFlag(site,enemy));
  assert.equal(defendFlag(site,enemy),undefined);assert.equal(site.aid,4);
 });
+test('Rally shields protect living flag holders once at each capture milestone',()=>{
+ const site={x:0,z:0,value:.49},p={x:4,z:0,hp:80,shield:0};
+ const far={...p,x:4.1},down={...p,hp:0},guarded={...p,shield:6};
+ const herd=[p,far,down,guarded];
+ capture(site,herd,[p],.2);assert.equal(p.shield,0);
+ capture(site,herd,[],.2);assert.deepEqual(herd.map(t=>t.shield),[2,0,0,6]);
+ p.shield=0;capture(site,herd,[],.1);assert.equal(p.shield,0);
+ assert.ok(capture(site,herd,[],8));assert.equal(p.shield,4);
+ p.shield=0;capture(site,herd,[],1);assert.equal(p.shield,0);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

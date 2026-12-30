@@ -21,7 +21,7 @@ export class Flag{
  }
  update(site,time,p){
   this.root.position.set(site.x,0,site.z);
-  this.circle.material.color.setHex(site.value===1?0x65ff8e:site.contested?0xff4c35:0xce78ff);
+  this.circle.material.color.setHex(site.value===1?0x65ff8e:site.contested?0xff4c35:site.value>=.5?0x69dcff:0xce78ff);
   this.banner.position.y=1.6+site.value*3.45;
   this.banner.rotation.y=-p.yaw+Math.sin(time*5)*.15;
  }
@@ -33,7 +33,7 @@ export class Flag{
 export function flagHint(f,p){
  if(f.value===1)return f.aid?(f.contested?'Infirmary contested':'Infirmary • '+f.aid+' pulses • '+Math.ceil(Math.hypot(f.x-p.x,f.z-p.z))+' m'):'Flag secured • Finish the wave';
  const d=Math.hypot(f.x-p.x,f.z-p.z);
- if(d<=4)return f.contested?'Contested • Clear the circle':f.boost>0?'Double capture • '+f.boost.toFixed(1)+'s':'Raising flag';
+ if(d<=4)return f.contested?'Contested • Clear the circle':f.boost>0?'Double capture • '+f.boost.toFixed(1)+'s':f.value<.5?'Raising flag • Shield at 50%':'Raising flag • Shield at 100%';
  const a=Math.atan2(f.x-p.x,p.z-f.z)-p.yaw;
  return ['Ahead','Ahead right','Right','Behind right','Behind','Behind left','Left','Ahead left'][(Math.round(a*4/Math.PI)%8+8)%8]+' • '+Math.ceil(d)+' m';
 }

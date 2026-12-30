@@ -213,7 +213,7 @@ export class Arena {
       let count=this.region===3?1:2;
       this.pending=this.pending.map(type=>type==='f'&&count-- > 0?'a':type);
     }
-    this.hero.shield=this.ranks[3]?4:0;
+    this.hero.shield=max(this.hero.shield,this.ranks[3]?4:0);
     this.hero.chill=0;
     this.breakTime=0;
     this.spawnTime=2.15;

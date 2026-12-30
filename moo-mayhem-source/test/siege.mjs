@@ -7,7 +7,7 @@ import {io} from 'socket.io-client';
 import assert from 'node:assert/strict';
 const url='http://127.0.0.1:'+(process.env.PORT||3000);
 const players=[io(url),io(url),io(url)];
-let playing=false;
+let playing=false,midpointShield=false;
 const last=[0,0,0];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const timeout=setTimeout(()=>{throw Error('Campaign timed out')},125000);
@@ -24,6 +24,7 @@ try{
   });
   players[0].on('result',resolve);
   players[0].on('state',v=>{
+   if(v.flag.value>=.5&&v.flag.value<1&&v.players.some(p=>distance(p,v.flag)<=4&&p.shield>0))midpointShield=true;
    for(const [i,s] of players.entries()){
     const p=v.players.find(t=>t.id===s.id);
     if(!p?.hp)continue;
@@ -41,6 +42,7 @@ try{
   });
  });
  console.log(result.label,'flags',waves.size,'bonus',result.players.map(p=>p.bonus));
+ assert.ok(midpointShield);
  assert.equal(waves.size,3);
  assert.equal(result.winners.length,3);
  assert.ok(result.players.every(p=>p.bonus===45));

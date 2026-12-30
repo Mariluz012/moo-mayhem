@@ -864,6 +864,18 @@ test('Quick Draw reloads the other equipped gun on a Crossfeed without overfilli
  a.time+=5;a.damage(target,5,11);a.damage(target,5,6);
  assert.equal(p.ammo[11],2);
 });
+test('Life Bloom rank two calls only the nearest visible medic pack',()=>{
+ const a=arena(),p=a.hero;p.hp=35;
+ for(const d of [8,4]){
+  a.drop('satchel',p.x+d,.64,p.z);
+  a.items.at(-1).bandages=1;
+ }
+ a.ranks[5]=1;a.moo();assert.equal(p.hp,35);
+ a.ranks[5]=2;a.moo();assert.equal(p.hp,47);
+ assert.equal(a.items[1].life,0);assert.ok(a.items[0].life>0);
+ p.y=9;a.moo();assert.equal(p.hp,47);
+ p.y=0;a.nav.clear=()=>false;a.moo();assert.equal(p.hp,47);
+});
 test('Life Bloom emergency healing needs a secondary finish and refreshes each wave',()=>{
  const a=arena(),p=a.hero;a.ranks[5]=1;p.hp=30;
  const finish=slot=>a.damage(spawn(a,0,4),999,slot);

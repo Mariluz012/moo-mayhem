@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,burstCovers,dressWound,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,callDressings,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -653,6 +653,13 @@ export class Arena {
       e.vx=(e.x-p.x)*k;e.vz=(e.z-p.z)*k;
       e.stun=e.type==='boss'?.82:1.6;e.attack=0;e.cool=.95;
       this.damage(e,65+15*this.ranks[2]);
+    }
+    if(this.ranks[5]>=2){
+      const pack=callDressings(p,this.items,this.nav);
+      if(pack){
+        pack.life=0;this.fx.burst(pack.x,.7,pack.z,0x83da49,14,3);
+        this.sound.play('heal');this.ui.announce('Life Bloom • Medic pack collected',1.2);
+      }
     }
     let cleared=0;
     for(const shot of this.items){

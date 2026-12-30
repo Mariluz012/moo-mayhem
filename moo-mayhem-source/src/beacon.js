@@ -94,6 +94,19 @@ export function takeDressings(player,pack){
  return true;
 }
 
+// A single call spends at most one pack, even when several overlap.
+export function callDressings(player,packs,nav){
+ if(player.hp<=0||player.hp>=100)return;
+ let nearest,range=10;
+ for(const pack of packs){
+  if(!pack.bandages||pack.life<=0)continue;
+  const d=Math.hypot(player.x-pack.x,player.z-pack.z,player.y||0);
+  if(d>range||!nav.clear(player,pack,.01))continue;
+  nearest=pack;range=d;
+ }
+ if(nearest)player.hp=Math.min(100,player.hp+12*nearest.bandages);
+ return nearest;
+}
 export function spillDressings(medic,count){
  const bandages=Math.min(medic.bandages||0,count);
  if(!bandages)return;

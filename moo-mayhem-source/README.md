@@ -259,3 +259,5 @@ Run `npm run test:online` against the running server for public and private room
 **Cut the supply line.** Crossfeed a field medic to knock one of its remaining dressings onto the ground. Collect it for 12 HP or leave it for a wounded teammate. The same medic can be targeted again after the four-second Crossfeed cooldown.
 
 **Hops Kiln Yard.** Select this XL arena in the competitive lobby or the solo time trial. The central drying deck is 20 metres high. The two inner gold launch pads give access from either team’s side.
+
+**Life Bloom supply call.** Buy Life Bloom twice in the campaign ability shop. While wounded, use Power Moo to recover one visible medic pack within ten metres. Walls block the call, and full-health players leave packs for others. Co-op includes the supply call for everyone.

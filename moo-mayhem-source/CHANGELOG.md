@@ -1,3 +1,7 @@
+## 1.35.0 • Life Bloom supply call
+
+- Life Bloom now has a second rank for 192 campaign coins. While wounded, use Power Moo to collect the nearest visible medic pack within ten metres. One call collects one pack. In co-op every player can use the supply call.
+
 ## 1.34.0 • Deadeye reload
 
 - Six consecutive center hits in a campaign wave now refill up to one third of the firing gun’s magazine alongside the existing dash refresh and eight coins.

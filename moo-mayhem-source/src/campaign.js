@@ -23,7 +23,7 @@ export const upgrades=[
  ['Power Moo','+15 damage and −0.6s cooldown',45,5],
  ['Shell Bell','Block damage for 4s at each wave start',90,1],
  ['Quick Draw','Reload 35% faster',105,1],
- ['Life Bloom','Heal 5 HP per KO • Lifeline',180,1],
+ ['Life Bloom','Heal 5 HP per KO • Rank 2: Moo collects a medic pack',180,2],
  ['Honeycomb','Honey blasts slow groups. +18% damage.',55,6,2],
  ['Storm Coil','Pierces enemies in a line. +20% damage.',70,6,6],
  ['Hoof Dash','Cut dash cooldown by 0.5 seconds.',40,4],

@@ -493,6 +493,16 @@ test('Crossfeed knocks a usable dressing loose before the medic dies and conserv
  a.damage(medic,300,9);assert.equal(medic.bandages,0);
  assert.equal(a.items.filter(item=>item.bandages).reduce((n,item)=>n+item.bandages,0),2);
 });
+test('A depleted medic can raid a captured infirmary and defenders interrupt the timer',()=>{
+ const f={x:0,z:0,value:1,aid:2,aidTime:0},medic={x:2,z:0,hp:25,bandages:1};
+ const defender={x:4,z:0,hp:100};
+ capture(f,[],[medic],2);assert.equal(f.raidTime,2);
+ capture(f,[defender],[medic],1);assert.equal(f.raidTime,0);
+ capture(f,[],[medic],2);assert.equal(f.aid,2);
+ capture(f,[],[medic],1);assert.equal(medic.bandages,2);assert.equal(f.aid,1);
+ capture(f,[],[medic],3);assert.equal(medic.bandages,3);assert.equal(f.aid,0);
+ f.aid=1;capture(f,[],[medic],4);assert.equal(f.aid,1);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

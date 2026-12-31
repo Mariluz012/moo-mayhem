@@ -29,6 +29,13 @@ export function capture(site,players,bots,dt){
  const allies=players.filter(nearby).length;
  site.contested=bots.some(nearby);
  if(site.value>=1){
+  const raider=site.aid&&!allies&&bots.find(b=>nearby(b)&&b.bandages>=0&&b.bandages<3&&!b.stun);
+  if(raider){
+   site.raidTime=(site.raidTime||0)+dt;
+   if(site.raidTime>=3){
+    site.aid--;raider.bandages++;site.raidTime=0;
+   }
+  }else site.raidTime=0;
   if(!site.aid||site.contested||!players.some(p=>nearby(p)&&p.hp<100))return false;
   site.aidTime+=dt;
   if(site.aidTime>=1){

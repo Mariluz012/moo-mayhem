@@ -267,3 +267,5 @@ Run `npm run test:online` against the running server for public and private room
 **Perfect Guard.** Activate Milk Guard just before a projectile reaches you. The first interception in the opening 0.4 seconds refunds three seconds of cooldown. Co-op also sends 45 damage back to the thrower if the return path is clear.
 
 **Volley reload.** With Quick Draw rank two, swap to your backup and use Power Moo against an incoming volley. Clearing two or more projectiles with one cast reloads up to a third of your holstered gun. This also works at full beacon charge. All co-op players have the perk.
+
+**Infirmary raids.** Watch the captured flag when a depleted field medic approaches. An amber circle marks a raid in progress. Enter the circle before three seconds pass to protect its healing pulses. A stolen pulse gives the medic one dressing that can be recovered through Crossfeed or a knockout.

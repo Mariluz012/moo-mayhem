@@ -1,3 +1,7 @@
+## 1.39.0 • Infirmary raids
+
+- A field medic short on dressings can spend three uninterrupted seconds inside an undefended, captured flag to steal a healing pulse and restock one dressing. An amber ring and countdown warn defenders. Return to the circle to interrupt the raid in campaign replays or co-op Flag Siege.
+
 ## 1.38.0 • Volley reload
 
 - Quick Draw rank two costs 117 coins. Clear at least two hostile projectiles with one Power Moo to refill one third of the holstered gun’s magazine, rounded up to the next round and capped at capacity. Co-op players have this skill from their first match.

@@ -193,8 +193,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   });
   socket.on('dressing',({x,z})=>{if(a)a.fx.burst(x,1.5,z,0x8bff63,10,3)});
   socket.on('flagDefense',message=>{if(a)a.ui.announce(message,1.2)});
-  socket.on('volley',({cleared,gain})=>{
-   if(a)a.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
+  socket.on('volley',({cleared,gain,slot,life:castLife})=>{
+   if(!a||castLife!==life)return;
+   const rounds=cleared>=2?reloadPartner(a.hero,a.kit,slot):0;
+   a.ui.announce('Volley cleared ×'+cleared+(gain?' • Beacon +'+Math.round(gain)+'%':'')+
+    (rounds?' • +'+rounds+' reserve rounds':''),1.2);
   });
   socket.on('beaconBurst',({x,z,owner,gain,interrupted})=>{
    if(a&&interrupted)a.ui.announce('Rally broken • Shoot the boss!',1.2);

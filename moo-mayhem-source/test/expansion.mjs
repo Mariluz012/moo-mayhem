@@ -862,6 +862,14 @@ test('Power Moo harvests only live nearby projectiles and caps the beacon award'
  a.moo();assert.equal(a.energy,64);
  a.energy=99;a.drop(false,p.x,1,p.z);a.moo();assert.equal(a.energy,100);
 });
+test('Volley reload needs two fresh projectiles and the second Quick Draw rank',()=>{
+ const a=arena(),p=a.hero;a.kit=[6,11];p.slot=11;p.ammo[6]=0;
+ const toss=()=>a.drop(false,p.x+2,1,p.z);
+ a.ranks[4]=1;toss();toss();a.moo();assert.equal(p.ammo[6],0);
+ a.ranks[4]=2;toss();a.moo();assert.equal(p.ammo[6],0);
+ toss();toss();a.moo();assert.equal(p.ammo[6],10);
+ a.moo();assert.equal(p.ammo[6],10);
+});
 test('Quick Draw reloads the other equipped gun on a Crossfeed without overfilling',()=>{
  const a=arena(),p=a.hero;a.kit=[6,11];a.ranks[4]=1;
  const target=spawn(a,0,4);target.hp=999;

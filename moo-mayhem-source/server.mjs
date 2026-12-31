@@ -376,7 +376,7 @@ io.on('connection',s=>{
     const before=r.shots.length;
     r.shots=r.shots.filter(shot=>dist(p,shot)>=10);
     const cleared=before-r.shots.length;
-    if(cleared)s.emit('volley',{cleared,gain:harvestVolley(p,cleared)});
+    if(cleared)s.emit('volley',{cleared,gain:harvestVolley(p,cleared),slot:p.slot,life:p.life});
    }
    for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&Math.hypot(dist(p,t),r.nav.field?p.y-t.y:0)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
   }

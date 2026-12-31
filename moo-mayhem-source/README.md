@@ -265,3 +265,5 @@ Run `npm run test:online` against the running server for public and private room
 **Beacon rally break.** Plant the Herd Beacon near a boss before it reaches half health. After three pulses, trigger its burst during the rally to cancel the heal. Land a weapon hit within 1.5 seconds for the follow-up bonus. A co-op teammate can finish the combo.
 
 **Perfect Guard.** Activate Milk Guard just before a projectile reaches you. The first interception in the opening 0.4 seconds refunds three seconds of cooldown. Co-op also sends 45 damage back to the thrower if the return path is clear.
+
+**Volley reload.** With Quick Draw rank two, swap to your backup and use Power Moo against an incoming volley. Clearing two or more projectiles with one cast reloads up to a third of your holstered gun. This also works at full beacon charge. All co-op players have the perk.

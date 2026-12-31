@@ -666,9 +666,11 @@ export class Arena {
       if(shot.apple||shot.life<=0||distance(p,shot)>=10)continue;
       shot.life=0;cleared++;
     }
-    if(cleared&&this.beaconEnabled){
-      const gain=harvestVolley(this,cleared);
-      this.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
+    if(cleared){
+      const rounds=cleared>=2&&this.ranks[4]>=2?reloadPartner(p,this.kit,p.slot):0;
+      const gain=this.beaconEnabled?harvestVolley(this,cleared):0;
+      if(this.beaconEnabled||rounds)this.ui.announce('Volley cleared ×'+cleared+
+        (gain?' • Beacon +'+Math.round(gain)+'%':'')+(rounds?' • +'+rounds+' reserve rounds':''),1.2);
     }
   }
   hurtPlayer(n){

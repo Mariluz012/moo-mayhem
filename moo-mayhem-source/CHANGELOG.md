@@ -1,3 +1,7 @@
+## 1.38.0 • Volley reload
+
+- Quick Draw rank two costs 117 coins. Clear at least two hostile projectiles with one Power Moo to refill one third of the holstered gun’s magazine, rounded up to the next round and capped at capacity. Co-op players have this skill from their first match.
+
 ## 1.37.0 • Perfect Guard
 
 - Intercept an incoming projectile in the first 0.4 seconds of Milk Guard to shorten its cooldown by three seconds, once per activation. In co-op the parry can also return 45 damage to the visible thrower.

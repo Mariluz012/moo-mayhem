@@ -32,6 +32,7 @@ export class Flag{
 }
 export function flagHint(f,p){
  if(f.raidTime>0)return 'Medic raiding • '+Math.ceil(3-f.raidTime)+'s • Return to flag';
+ if(f.approaching)return 'Medic approaching • Defend the infirmary';
  if(f.value===1)return f.aid?(f.contested?'Infirmary contested':'Infirmary • '+f.aid+' pulses • '+Math.ceil(Math.hypot(f.x-p.x,f.z-p.z))+' m'):'Flag secured • Finish the wave';
  const d=Math.hypot(f.x-p.x,f.z-p.z);
  if(d<=4)return f.contested?'Contested • Clear the circle':f.boost>0?'Double capture • '+f.boost.toFixed(1)+'s':f.value<.5?'Raising flag • Shield at 50%':'Raising flag • Shield at 100%';

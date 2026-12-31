@@ -4,7 +4,7 @@ import {Course} from './circuit.js';
 import {gateRay,fresh,activate,cool,steer,reveal,kick,popBoost,jump,beginDash,dashStep,landing,launch,crossing,warp} from './motion.js';
 import {MotionView} from './motionView.js';
 import {fieldBonus} from './campaign.js';
-import {capture,flagSite,defendFlag} from './siege.js';
+import {capture,flagSite,defendFlag,seeksInfirmary} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
@@ -751,7 +751,9 @@ export class Arena {
         const patient=dressWound(e,this.enemies,this.nav,this.time);
         if(patient)this.fx.burst(patient.x,1.5,patient.z,0x8bff63,10,3);
       }
-      const yaw=Math.atan2(p.x-e.x,p.z-e.z);
+      const raid=seeksInfirmary(e,this.flag,[p]);
+      const goal=raid?this.flag:p;
+      const yaw=Math.atan2(goal.x-e.x,goal.z-e.z);
       e.cool=max(0,e.cool-dt);
       e.stun=max(0,e.stun-dt);
       e.flash=max(0,e.flash-dt);
@@ -761,7 +763,7 @@ export class Arena {
         e.attack=0;e.animate(this.time,0,0,e.flash/.14);
         continue;
       }
-      if(p.skill==='cloak'&&p.active){
+      if(!raid&&p.skill==='cloak'&&p.active){
         e.attack=0;e.animate(this.time,0,0,e.flash/.14);
         continue;
       }
@@ -780,7 +782,8 @@ export class Arena {
         }
       }
       const inSight=d<=e.range&&(p.y>1.2||this.nav.clear(e,p,.003));
-      const walk=!e.stun&&!e.attack&&(!inSight||d>e.range*.78);
+      if(raid)e.attack=0;
+      const walk=!e.stun&&!e.attack&&(raid?distance(e,goal)>3:!inSight||d>e.range*.78);
       let dx=0,dz=0;
       if(e.stun){
         dx=e.vx;dz=e.vz;
@@ -797,11 +800,11 @@ export class Arena {
           }
         }
         if(e.attack>=1){e.attack=0;e.cool=e.throw?1.12:.53}
-      }else if(!e.cool&&(inSight||boss&&d<20)){
+      }else if(!raid&&!e.cool&&(inSight||boss&&d<20)){
         e.throw=pitcher||boss&&!inSight;
         e.attack=.0001;
       }else if(walk){
-        const v=this.nav.steer(e,p,e.r);
+        const v=this.nav.steer(e,goal,e.r);
         const speed=e.speed*(boss&&e.hp<e.maxHp*.4464?1.4:1)*(e.sticky?(boss?.71:.41):1);
         dx=v.x*speed;dz=v.z*speed;
       }

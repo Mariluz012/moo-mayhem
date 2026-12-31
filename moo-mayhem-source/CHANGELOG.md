@@ -1,3 +1,7 @@
+## 1.40.0 • Medic supply runs
+
+- Depleted medics within 18 metres of an undefended infirmary now break off their attack and head to the flag to restock. The objective warns of the approach before the raid countdown begins. A defender entering the circle sends the medic back into combat. Applies to campaign replay flags and co-op Flag Siege.
+
 ## 1.39.0 • Infirmary raids
 
 - A field medic short on dressings can spend three uninterrupted seconds inside an undefended, captured flag to steal a healing pulse and restock one dressing. An amber ring and countdown warn defenders. Return to the circle to interrupt the raid in campaign replays or co-op Flag Siege.

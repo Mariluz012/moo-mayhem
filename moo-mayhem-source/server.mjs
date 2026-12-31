@@ -1,6 +1,6 @@
 import {medals,lifeline,cleanReward,crossfeed,rallyPaused,breakRally,claimOpening} from './src/bounty.js';
 import {gateRay,fresh,tactic,activate,cool,reveal,crossing,warp} from './src/motion.js';
-import {flagSite,capture,defendFlag} from './src/siege.js';
+import {flagSite,capture,defendFlag,seeksInfirmary} from './src/siege.js';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
@@ -235,6 +235,13 @@ function tick(r){
    if(b.bandages){
     const patient=dressWound(b,r.bots,r.nav,r.time);
     if(patient)emit(r,'dressing',{x:patient.x,z:patient.z});
+   }
+   if(seeksInfirmary(b,r.flag,live)){
+    if(dist(b,r.flag)>3){
+     const v=r.nav.steer(b,r.flag,.45),step=dt*(b.slow>r.time?1:2.7);
+     b.yaw=Math.atan2(v.x,v.z);r.nav.slide(b,v.x*step,v.z*step,.45);
+    }
+    continue;
    }
    if(rallyPaused(b,r.time)||!visible.length)continue;
    const t=visible.reduce((a,p)=>dist(a,b)<dist(p,b)?a:p);

@@ -23,12 +23,18 @@ export function defendFlag(site,enemy){
   return 'Infirmary +1 pulse';
  }
 }
+export function seeksInfirmary(medic,site,players){
+ if(site?.value!==1||!site.aid||!(medic.bandages>=0&&medic.bandages<3)||medic.hp<=0||medic.stun)return false;
+ return Math.hypot(medic.x-site.x,medic.z-site.z)<=18&&
+  !players.some(p=>p.hp>0&&Math.hypot(p.x-site.x,p.z-site.z)<=4);
+}
 export function capture(site,players,bots,dt){
 
  const nearby=p=>p.hp>0&&Math.hypot(p.x-site.x,p.z-site.z)<=4;
  const allies=players.filter(nearby).length;
  site.contested=bots.some(nearby);
  if(site.value>=1){
+  site.approaching=!allies&&bots.some(b=>seeksInfirmary(b,site,players));
   const raider=site.aid&&!allies&&bots.find(b=>nearby(b)&&b.bandages>=0&&b.bandages<3&&!b.stun);
   if(raider){
    site.raidTime=(site.raidTime||0)+dt;

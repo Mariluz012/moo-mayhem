@@ -269,3 +269,5 @@ Run `npm run test:online` against the running server for public and private room
 **Volley reload.** With Quick Draw rank two, swap to your backup and use Power Moo against an incoming volley. Clearing two or more projectiles with one cast reloads up to a third of your holstered gun. This also works at full beacon charge. All co-op players have the perk.
 
 **Infirmary raids.** Watch the captured flag when a depleted field medic approaches. An amber circle marks a raid in progress. Enter the circle before three seconds pass to protect its healing pulses. A stolen pulse gives the medic one dressing that can be recovered through Crossfeed or a knockout.
+
+Medics short on dressings will actively approach an undefended infirmary within 18 metres. Watch for the approach warning and return to the flag to drive them back into combat.

@@ -503,6 +503,15 @@ test('A depleted medic can raid a captured infirmary and defenders interrupt the
  capture(f,[],[medic],3);assert.equal(medic.bandages,3);assert.equal(f.aid,0);
  f.aid=1;capture(f,[],[medic],4);assert.equal(f.aid,1);
 });
+test('Medic diverts from the player to a stocked flag and resumes combat when defended',()=>{
+ const a=arena(),medic=spawn(a,8,0,'t');medic.bandages=0;
+ a.flag={value:1,aid:2,x:0,z:0,aidTime:0};a.hero.x=18;a.hero.z=0;
+ const start=medic.x;
+ for(let i=0;i<100;i++)a.updateEnemies(.01);
+ assert.ok(medic.x<start);assert.equal(medic.attack,0);
+ capture(a.flag,[a.hero],[medic],.01);assert.ok(a.flag.approaching);
+ a.hero.x=0;capture(a.flag,[a.hero],[medic],.01);assert.ok(!a.flag.approaching);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

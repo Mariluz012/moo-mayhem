@@ -72,7 +72,7 @@ export class Guard{
   }
   activate(game){
     if(this.cooldown>0)return false;
-    this.active=duration;
+    this.active=duration;this.parried=false;
     this.cooldown=16-(game.ranks[11]||0);
     game.sound.play('guard');
     game.ui.announce('Milk Guard!',.7);
@@ -88,6 +88,10 @@ export class Guard{
       if(!visible(game,b.mesh.position,p.x,p.y+1.1,p.z))continue;
       // Transfer ownership before the arena's hostile collision pass.
       items.splice(i,1);
+      if(!this.parried&&this.active>=duration-.4){
+        this.parried=true;this.cooldown=Math.max(0,this.cooldown-3);
+        game.ui.announce('Perfect Guard • 3s faster recharge',1.2);
+      }
       const pos=b.mesh.position, target=findTarget(game,pos,b.owner);
       game.fx.burst(b.x,b.y,b.z,foam,10,2.3);
       if(!this.flash)game.sound.play('reflect');

@@ -1,3 +1,7 @@
+## 1.37.0 • Perfect Guard
+
+- Intercept an incoming projectile in the first 0.4 seconds of Milk Guard to shorten its cooldown by three seconds, once per activation. In co-op the parry can also return 45 damage to the visible thrower.
+
 ## 1.36.0 • Beacon rally break
 
 - An active boss rally can now be interrupted by a primed Herd Beacon burst within nine metres and clear sight. The burst cancels healing and opens the same 1.5-second weapon follow-up as Crossfeed. Co-op teammates see the opening and can take the shot.

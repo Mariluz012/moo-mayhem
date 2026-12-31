@@ -159,6 +159,11 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
    if(!a||l!==life)return;
    Object.assign(a.hero,data);a.ui.announce(error,.65);
   });
+  socket.on('parry',v=>{
+   if(!a||v.life!==life)return;
+   a.guard.cooldown=Math.max(0,a.guard.cooldown-3);
+   sound.play('reflect');a.ui.announce('Perfect Guard • 3s faster recharge',1.2);
+  });
   socket.on('deadeye',()=>{if(a)a.ui.announce('Deadeye • 6 hits • +10 XP',1.5)});
   socket.on('impact',v=>{
    if(!a)return;

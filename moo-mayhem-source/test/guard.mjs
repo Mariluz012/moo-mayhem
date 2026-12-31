@@ -107,3 +107,12 @@ test('Cooldown scales by rank, the field expires, and reset removes all returns'
   guard.dispose();
   assert.equal(guard.field.parent,null);
 });
+
+test('Perfect Guard refunds three seconds once per activation, only during the opening window',()=>{
+ for(const [delay,refund] of [[15,3],[45,0]]){
+  const {game,guard,tick}=fight();guard.activate(game);tick(delay);
+  game.drop(false,0,1,-1);game.drop(false,0,1,1);
+  tick();assert.equal(game.items.length,0);
+  assert.ok(Math.abs(guard.cooldown-(16-(delay+1)/100-refund))<.00001);
+ }
+});

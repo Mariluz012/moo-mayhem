@@ -263,3 +263,5 @@ Run `npm run test:online` against the running server for public and private room
 **Life Bloom supply call.** Buy Life Bloom twice in the campaign ability shop. While wounded, use Power Moo to recover one visible medic pack within ten metres. Walls block the call, and full-health players leave packs for others. Co-op includes the supply call for everyone.
 
 **Beacon rally break.** Plant the Herd Beacon near a boss before it reaches half health. After three pulses, trigger its burst during the rally to cancel the heal. Land a weapon hit within 1.5 seconds for the follow-up bonus. A co-op teammate can finish the combo.
+
+**Perfect Guard.** Activate Milk Guard just before a projectile reaches you. The first interception in the opening 0.4 seconds refunds three seconds of cooldown. Co-op also sends 45 damage back to the thrower if the return path is clear.

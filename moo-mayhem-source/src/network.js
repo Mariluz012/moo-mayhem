@@ -191,8 +191,9 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   socket.on('volley',({cleared,gain})=>{
    if(a)a.ui.announce('Volley cleared ×'+cleared+' • Beacon +'+Math.round(gain)+'%',1.2);
   });
-  socket.on('beaconBurst',({x,z,owner,gain})=>{
-   if(a&&owner===socket.id&&gain)a.ui.announce('Burst intercept • +'+Math.round(gain)+'% charge',1);
+  socket.on('beaconBurst',({x,z,owner,gain,interrupted})=>{
+   if(a&&interrupted)a.ui.announce('Rally broken • Shoot the boss!',1.2);
+   else if(a&&owner===socket.id&&gain)a.ui.announce('Burst intercept • +'+Math.round(gain)+'% charge',1);
    if(a){a.fx.burst(x,1,z,0xffcd54,32,7);sound.play('moo')}
   });
   socket.on('trace',v=>{
@@ -352,7 +353,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   }
   $('wave').textContent=modes[m]+' • '+state.left+'s';
   $('left').textContent=coop?'Wave '+state.wave+'/'+(m===1?6:5)+' • '+state.bots.length+' left':m===3?(me.team?'Farmers':'Cows'):m===4?(me.team?'Seeker':'Disguised as hay'):'First to '+match.goal;
-  $('bells').textContent=(m===4?'':'Medals '+me.medalXP/10+(coop?'/5 • ':'/7 • '))+room.code;
+  $('bells').textContent=(m===4?'':'Medals '+me.medalXP/10+(coop?'/5 • ':'/8 • '))+room.code;
   if(m===3){
    const score=[0,0];for(const q of state.players)score[q.team]+=q.score;
    $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • Goal '+match.goal+' • You '+(me.team?'farm':'moo');

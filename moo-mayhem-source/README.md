@@ -261,3 +261,5 @@ Run `npm run test:online` against the running server for public and private room
 **Hops Kiln Yard.** Select this XL arena in the competitive lobby or the solo time trial. The central drying deck is 20 metres high. The two inner gold launch pads give access from either team’s side.
 
 **Life Bloom supply call.** Buy Life Bloom twice in the campaign ability shop. While wounded, use Power Moo to recover one visible medic pack within ten metres. Walls block the call, and full-health players leave packs for others. Co-op includes the supply call for everyone.
+
+**Beacon rally break.** Plant the Herd Beacon near a boss before it reaches half health. After three pulses, trigger its burst during the rally to cancel the heal. Land a weapon hit within 1.5 seconds for the follow-up bonus. A co-op teammate can finish the combo.

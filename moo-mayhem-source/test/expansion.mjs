@@ -436,6 +436,15 @@ test('Burst intercept reaches the nine-metre edge and conserves shots behind cov
  assert.ok(!burstCovers(f,{x:4,z:0},nav));
  assert.equal(harvestVolley(owner,4),20);assert.equal(owner.energy,100);
 });
+test('A primed beacon interrupts a reachable rally and leaves the follow-up for a weapon',()=>{
+ const a=arena(1,campaign(true)),boss=spawn(a,0,4,'b');
+ boss.hp=boss.maxHp=500;boss.rallyEnd=a.time+3;
+ a.field=plant(a.hero);a.field.pulses=3;
+ a.controls(.01,{...input(),beacon:true});
+ assert.ok(a.field.interrupted);assert.equal(boss.rallyEnd,0);
+ assert.equal(boss.hp,440);assert.ok(!boss.openingClaimed);
+ a.damage(boss,1,0);assert.equal(boss.hp,389);assert.ok(boss.openingClaimed);
+});
 test('Beacon unlock, hunt upgrades, healing, cooldown and reset',()=>{
  const p=campaign(),a=arena(1,p);
  a.controls(.01,{...input(),beacon:true});assert.equal(a.field,null);

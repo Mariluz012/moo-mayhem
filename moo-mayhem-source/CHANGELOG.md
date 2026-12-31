@@ -1,3 +1,8 @@
+## 1.36.0 • Beacon rally break
+
+- An active boss rally can now be interrupted by a primed Herd Beacon burst within nine metres and clear sight. The burst cancels healing and opens the same 1.5-second weapon follow-up as Crossfeed. Co-op teammates see the opening and can take the shot.
+- The competitive medal counter now includes Deadeye in its total.
+
 ## 1.35.0 • Life Bloom supply call
 
 - Life Bloom now has a second rank for 192 campaign coins. While wounded, use Power Moo to collect the nearest visible medic pack within ten metres. One call collects one pack. In co-op every player can use the supply call.

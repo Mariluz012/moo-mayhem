@@ -345,11 +345,11 @@ io.on('connection',s=>{
   if(o.beacon&&r.coop){
    const field=r.fields.find(f=>f.owner===p.id);
    if(field){
-    if(discharge(field,r.players,r.bots,r.nav,(t,d)=>hit(r,t,d,p))){
+    if(discharge(field,r.players,r.bots,r.nav,(t,d)=>hit(r,t,d,p),r.time)){
      const before=r.shots.length;
      r.shots=r.shots.filter(shot=>!burstCovers(field,shot,r.nav));
      const gain=harvestVolley(p,before-r.shots.length);
-     emit(r,'beaconBurst',{x:field.x,z:field.z,owner:p.id,gain});
+     emit(r,'beaconBurst',{x:field.x,z:field.z,owner:p.id,gain,interrupted:!!field.interrupted});
     }
    }else if(p.energy>=100&&p.y<.1){
     r.fields.push({...plant(p),owner:p.id});p.energy=0;

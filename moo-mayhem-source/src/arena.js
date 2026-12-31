@@ -354,7 +354,7 @@ export class Arena {
     if(this.course)input.beacon=input.guard=false;
     if(input.beacon){
       input.beacon=false;
-      if(this.beaconEnabled&&discharge(this.field,[p],this.enemies,this.nav,(e,n)=>this.damage(e,n))){
+      if(this.beaconEnabled&&discharge(this.field,[p],this.enemies,this.nav,(e,n)=>this.damage(e,n),this.time)){
         this.fx.burst(this.field.x,1,this.field.z,0xffcd54,32,7);
         let intercepted=0;
         for(const shot of this.items){
@@ -362,7 +362,7 @@ export class Arena {
           shot.life=0;intercepted++;
         }
         const gain=harvestVolley(this,intercepted);
-        this.sound.play('moo');this.ui.announce(gain?'Burst intercept • +'+Math.round(gain)+'% charge':'Beacon burst!',1);
+        this.sound.play('moo');this.ui.announce(this.field.interrupted?'Rally broken • Shoot the boss!':gain?'Burst intercept • +'+Math.round(gain)+'% charge':'Beacon burst!',1);
       }else if(this.beaconEnabled&&this.energy>=100&&!this.field?.left&&p.ground&&p.y<.1){
         this.field=plant(p,this.beaconLevel);this.energy=0;
         this.sound.play('heal');this.ui.announce('Herd Beacon • Burst after 3 pulses',1.5);

@@ -1,3 +1,4 @@
+import {breakRally} from './bounty.js';
 import * as T from 'three';
 import {model} from './arsenal.js';
 
@@ -19,12 +20,15 @@ export function pulse(field,dt,players,enemies,nav,damage){
 export function primed(field){
  return field?.left>0&&field.pulses>=3;
 }
-export function discharge(field,players,enemies,nav,damage){
+export function discharge(field,players,enemies,nav,damage,time){
  if(!primed(field))return false;
  field.left=0;
  const reaches=t=>t.hp>0&&Math.hypot(t.x-field.x,t.z-field.z)<=9&&nav.clear(field,t,.01);
  for(const p of players)if(reaches(p))p.hp=Math.min(100,p.hp+18+3*field.level);
- for(const enemy of enemies)if(reaches(enemy))damage(enemy,60+12*field.level);
+ for(const enemy of enemies)if(reaches(enemy)){
+  damage(enemy,60+12*field.level);
+  if(enemy.hp>0&&breakRally(enemy,time))field.interrupted=true;
+ }
  return true;
 }
 export function burstCovers(field,shot,nav){

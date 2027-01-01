@@ -13,7 +13,7 @@ import {regions} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 const modes=['Campaign','Boss Rush','Free for All','Team Battle','Hide and Seek','Flag Siege'];
-const rules=['2–4 • Clear five waves together. Mix main and secondary hits for Crossfeed. At 30 HP or less, a secondary KO heals 20 once per wave. Stand near friends to revive. Plant a beacon. Press Beacon again after three pulses for a nine-metre burst.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
+const rules=['2–4 • Clear five waves together. Mix main and secondary hits for Crossfeed. At 30 HP or less, a secondary KO heals 20 once per wave. Stand near friends to revive. A primed beacon doubles revive speed within six metres. Press Beacon again after three pulses for a nine-metre burst.','2–4 • Beat six bosses on one map. Stay close to revive friends.','2–8 • First to 10 KOs. Hold jump to fly. Edit gear after a KO, then press R.','2–8 • Cows vs farmers. 15 team KOs. Edit gear after a KO, then press R.','2–8 • Host seeks after 15 seconds. Cows look like hay bales. Survive 100 seconds.','2–4 • Secure three flags and clear each wave. Stand in the purple circle together to raise flags faster.'];
 import {maps} from './duel.js';
 import {fields,fieldPlan} from './fields.js';
 import {mapImage} from './radar.js';

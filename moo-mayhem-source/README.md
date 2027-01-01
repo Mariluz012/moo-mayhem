@@ -277,3 +277,5 @@ Medics short on dressings will actively approach an undefended infirmary within 
 **Speed pairs.** Carry at least 24 m/s of horizontal speed through two consecutive solo trial gates to ready your dash. In competitive matches, score a direct knockout while moving at 24 m/s or faster for the Run and Gun medal.
 
 **Counter Moo.** A Perfect Guard readies Power Moo even during cooldown. Cast within two seconds for three extra metres of enemy reach and 30 bonus damage. Waiting keeps Power Moo ready at normal strength.
+
+**Beacon rescue.** After three pulses, an active Herd Beacon anchors your campaign rescue at its location. In co-op, stand beside a downed friend within six metres of the primed beacon to revive them in one second. Cover blocks the bonus.

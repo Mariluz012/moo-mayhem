@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley} from './src/beacon.js';
+import {plant,pulse,reviveProgress,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -199,7 +199,7 @@ function tick(r){
   if(p.hp||r.mode===4)continue;
   p.respawn=Math.max(0,p.respawn-dt);
   if(r.coop){
-   p.revive=live.some(a=>dist(a,p)<3&&r.nav.clear(a,p,.01))?p.revive+dt:0;
+   p.revive=reviveProgress(p,live,r.fields,r.nav,dt);
    if(p.revive>=2){revive(p);continue}
   }
   if(p.queued&&!p.respawn)spawn(p,returnPoint(r,p,i),r.coop,r.nav.field);

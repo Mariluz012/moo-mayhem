@@ -20,6 +20,11 @@ export function pulse(field,dt,players,enemies,nav,damage){
 export function primed(field){
  return field?.left>0&&field.pulses>=3;
 }
+export function reviveProgress(patient,allies,fields,nav,dt){
+ if(!allies.some(p=>p.hp>0&&Math.hypot(p.x-patient.x,p.z-patient.z)<3&&nav.clear(p,patient,.01)))return 0;
+ const boosted=fields.some(f=>primed(f)&&Math.hypot(f.x-patient.x,f.z-patient.z)<=6&&nav.clear(f,patient,.01));
+ return patient.revive+dt*(boosted?2:1);
+}
 export function discharge(field,players,enemies,nav,damage,time){
  if(!primed(field))return false;
  field.left=0;

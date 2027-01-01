@@ -1,3 +1,8 @@
+## 1.44.0 • Beacon rescue
+
+- A primed Herd Beacon becomes the return point for your once-per-stage campaign rescue while it remains active.
+- In co-op, helping a downed teammate within six metres of a primed beacon doubles revive speed. A living helper and clear paths to the patient are required. Multiple beacons do not stack.
+
 ## 1.43.0 • Counter Moo
 
 - A Perfect Guard immediately readies Power Moo in campaign and co-op. Activate it within two seconds to gain three metres of reach and 30 damage against enemies. Only the first cast receives the bonus.

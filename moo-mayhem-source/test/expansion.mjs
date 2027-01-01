@@ -445,6 +445,16 @@ test('A primed beacon interrupts a reachable rally and leaves the follow-up for 
  assert.equal(boss.hp,440);assert.ok(!boss.openingClaimed);
  a.damage(boss,1,0);assert.equal(boss.hp,389);assert.ok(boss.openingClaimed);
 });
+test('Rescue returns to a primed beacon and co-op assistance doubles only with clear cover',async()=>{
+ const {reviveProgress}=await import('../src/beacon.js');
+ const a=arena(1,campaign(true)),f=a.field=plant({x:4,z:4});f.pulses=3;
+ a.hero.hp=0;assert.ok(a.rescue([0,9],'stim'));
+ assert.deepEqual([a.hero.x,a.hero.z],[4,4]);
+ const patient={x:4,z:3,revive:.3},helper={x:5,z:3,hp:80};
+ close(reviveProgress(patient,[helper],[f],{clear:()=>true},.1),.5);
+ close(reviveProgress(patient,[helper],[f],{clear:from=>from!==f},.1),.4);
+ assert.equal(reviveProgress(patient,[],[f],{clear:()=>true},.1),0);
+});
 test('Beacon unlock, hunt upgrades, healing, cooldown and reset',()=>{
  const p=campaign(),a=arena(1,p);
  a.controls(.01,{...input(),beacon:true});assert.equal(a.field,null);

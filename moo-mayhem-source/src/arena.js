@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag,seeksInfirmary} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,primed,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -176,12 +176,13 @@ export class Arena {
   }
   rescue(kit,skill){
     if(this.rush||this.rescued||this.hero.hp)return false;
+    const anchor=primed(this.field)?this.field:null;
     this.rescued=true;this.kit=kit;
     // Preserve wave, pickups, score, elapsed time and earned coins.
-    Object.assign(this.hero,fresh(skill),{counterUntil:0,x:0,z:10,y:0,yaw:0,pitch:0,ground:true,hp:100,shield:3,
+    Object.assign(this.hero,fresh(skill),{counterUntil:0,x:anchor?.x??0,z:anchor?.z??10,y:0,yaw:0,pitch:0,ground:true,hp:100,shield:3,
       chill:0,fuel:100,dash:0,dashing:0,slot:kit[0],ammo:weapons.map(g=>g.max),loading:0,shoot:0,swap:0,recoil:0,zoom:1});
     this.nav.slide(this.hero,0,0,radius);
-    this.hurt=0;this.guard.reset();this.ui.announce('Back in the fight!',1);
+    this.hurt=0;this.guard.reset();this.ui.announce(anchor?'Rescued at Herd Beacon!':'Back in the fight!',1);
     this.sound.play('heal');return true;
   }
   travel(w){

@@ -1,3 +1,8 @@
+## 1.42.0 • Speed pairs
+
+- Cross two consecutive time-trial gates at 24 m/s or faster to refresh Hoof Dash. Each pair is spent on activation. A slow gate or lap finish resets the chain.
+- Free-for-all and Team Battle award the Run and Gun medal and 10 XP for a direct knockout while moving at least 24 m/s, once per match.
+
 ## 1.41.0 • Infirmary resupply
 
 - At full health, use Power Moo inside a captured flag to transfer one dressing from a visible medic pack within ten metres into one infirmary healing pulse. Extra dressings stay in the pack. A full infirmary conserves supplies. Works in campaign replay flags and co-op Flag Siege.

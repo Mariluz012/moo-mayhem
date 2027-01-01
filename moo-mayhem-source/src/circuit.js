@@ -41,7 +41,7 @@ export class Course{
   this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill+(field?'.'+field.id:'');
   this.best=0;this.index=0;this.start=null;this.laps=0;
   try{this.best=Number(localStorage.getItem(this.key))||0}catch{}
-  this.splits=[];this.bestSplits=[];this.fastGates=0;this.pace='';
+  this.splits=[];this.bestSplits=[];this.fastGates=0;this.fastChain=0;this.pace='';
   try{
    const times=JSON.parse(localStorage.getItem(this.key+'.splits'));
    if(Array.isArray(times)&&times.length===this.route.length&&times.at(-1)===this.best&&times.every(Number.isFinite))this.bestSplits=times;
@@ -72,6 +72,9 @@ export class Course{
   if(this.wide&&a.nav.overhangs.some(b=>b.h>y&&b.h<=p.y&&x>b.left&&x<b.right&&z>b.near&&z<b.far))return;
   const fast=Math.hypot(p.vx,p.vz)>=24;
   if(fast){this.fastGates++;p.fuel=Math.min(100,(p.fuel??100)+25)}
+  this.fastChain=fast?this.fastChain+1:0;
+  const dashReady=this.fastChain===2;
+  if(dashReady){p.dash=0;this.fastChain=0}
   this.splits.push(this.elapsed);
   const previous=this.bestSplits[this.index];
   this.pace=previous===undefined?'':(this.elapsed<=previous?'Ahead ':'Behind ')+Math.abs(this.elapsed-previous).toFixed(2)+'s';
@@ -88,11 +91,12 @@ export class Course{
     }catch{}
    }
    a.ui.announce((record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s • '+this.fastGates+'/6 speed gates',2.4);
-   this.fastGates=0;this.splits=[];
+   this.fastGates=0;this.fastChain=0;this.splits=[];
    a.sound.play('victory');
   }else{
    a.sound.play('heal');
-   if(this.index===4)a.ui.announce(this.roof>20?'Use a gold pad for height':'Hold jump to fly up',1.7);
+   if(dashReady)a.ui.announce('Speed pair • Dash ready',1.4);
+   else if(this.index===4)a.ui.announce(this.roof>20?'Use a gold pad for height':'Hold jump to fly up',1.7);
   }
  }
 }

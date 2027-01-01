@@ -273,3 +273,5 @@ Run `npm run test:online` against the running server for public and private room
 Medics short on dressings will actively approach an undefended infirmary within 18 metres. Watch for the approach warning and return to the flag to drive them back into combat.
 
 **Infirmary resupply.** At full health, stand inside a captured flag and use Power Moo near a dropped medic pack. One dressing restores one pulse up to the five-pulse limit. The pack must be visible and within ten metres.
+
+**Speed pairs.** Carry at least 24 m/s of horizontal speed through two consecutive solo trial gates to ready your dash. In competitive matches, score a direct knockout while moving at 24 m/s or faster for the Run and Gun medal.

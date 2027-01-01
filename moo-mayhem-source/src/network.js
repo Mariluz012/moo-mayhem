@@ -361,7 +361,7 @@ export function network({style,gear,openMenu,enter,exit,down,revived,sound}){
   }
   $('wave').textContent=modes[m]+' • '+state.left+'s';
   $('left').textContent=coop?'Wave '+state.wave+'/'+(m===1?6:5)+' • '+state.bots.length+' left':m===3?(me.team?'Farmers':'Cows'):m===4?(me.team?'Seeker':'Disguised as hay'):'First to '+match.goal;
-  $('bells').textContent=(m===4?'':'Medals '+me.medalXP/10+(coop?'/5 • ':'/8 • '))+room.code;
+  $('bells').textContent=(m===4?'':'Medals '+me.medalXP/10+(coop?'/5 • ':'/9 • '))+room.code;
   if(m===3){
    const score=[0,0];for(const q of state.players)score[q.team]+=q.score;
    $('left').textContent='Cows '+score[0]+' • Farmers '+score[1]+' • Goal '+match.goal+' • You '+(me.team?'farm':'moo');

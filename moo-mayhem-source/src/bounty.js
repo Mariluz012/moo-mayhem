@@ -16,7 +16,7 @@ export function supplyHint(n){
  const next=supplies.find(([goal])=>n<goal);
  return next?n+'/'+next[0]+' • '+next[1]+' each wave':'24/24 • All supplies earned';
 }
-export function medals(p,t,head=false,targetSpeed=0,portal=false){
+export function medals(p,t,head=false,targetSpeed=0,portal=false,shooterSpeed=0){
  const names=[];
  for(const [i,f] of feats.entries()){
   if(!(p.medals&(1<<i))&&f.test(p,t,p.slot)){
@@ -33,6 +33,9 @@ export function medals(p,t,head=false,targetSpeed=0,portal=false){
  }
  if(portal&&!(p.medals&64)){
   p.medals|=64;p.medalXP+=10;names.push('Through the Gate');
+ }
+ if(shooterSpeed>=24&&!(p.medals&256)){
+  p.medals|=256;p.medalXP+=10;names.push('Run and Gun');
  }
  return names.length?{label:names.join(' + '),xp:names.length*10}:null;
 }

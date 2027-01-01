@@ -521,6 +521,13 @@ test('A healthy defender can restock one flag pulse per Moo and leave the remain
  a.flag.aid=3;a.moo();assert.equal(pack.life,0);assert.equal(a.flag.aid,4);
  a.moo();assert.equal(a.flag.aid,4);
 });
+test('A timed counter moo refreshes on parry and reaches a distant farmer exactly once',()=>{
+ const a=arena(),p=a.hero,e=spawn(a,p.x+11,p.z);e.hp=300;p.moo=6;
+ a.guard.activate(a);a.drop(false,p.x,1,p.z);a.guard.update(a,.01);
+ assert.equal(p.moo,0);assert.ok(p.counterUntil>a.time);
+ a.moo();assert.equal(e.hp,205);a.moo();assert.equal(e.hp,205);
+ p.counterUntil=a.time+2;a.time+=2;a.moo();assert.equal(e.hp,205);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

@@ -275,3 +275,5 @@ Medics short on dressings will actively approach an undefended infirmary within 
 **Infirmary resupply.** At full health, stand inside a captured flag and use Power Moo near a dropped medic pack. One dressing restores one pulse up to the five-pulse limit. The pack must be visible and within ten metres.
 
 **Speed pairs.** Carry at least 24 m/s of horizontal speed through two consecutive solo trial gates to ready your dash. In competitive matches, score a direct knockout while moving at 24 m/s or faster for the Run and Gun medal.
+
+**Counter Moo.** A Perfect Guard readies Power Moo even during cooldown. Cast within two seconds for three extra metres of enemy reach and 30 bonus damage. Waiting keeps Power Moo ready at normal strength.

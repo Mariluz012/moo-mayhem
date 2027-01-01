@@ -90,7 +90,8 @@ export class Guard{
       items.splice(i,1);
       if(!this.parried&&this.active>=duration-.4){
         this.parried=true;this.cooldown=Math.max(0,this.cooldown-3);
-        game.ui.announce('Perfect Guard • 3s faster recharge',1.2);
+        p.moo=0;p.counterUntil=game.time+2;
+        game.ui.announce('Perfect Guard • Counter with Power Moo!',2);
       }
       const pos=b.mesh.position, target=findTarget(game,pos,b.owner);
       game.fx.burst(b.x,b.y,b.z,foam,10,2.3);

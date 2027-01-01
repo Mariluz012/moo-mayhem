@@ -1,3 +1,7 @@
+## 1.43.0 • Counter Moo
+
+- A Perfect Guard immediately readies Power Moo in campaign and co-op. Activate it within two seconds to gain three metres of reach and 30 damage against enemies. Only the first cast receives the bonus.
+
 ## 1.42.0 • Speed pairs
 
 - Cross two consecutive time-trial gates at 24 m/s or faster to refresh Hoof Dash. Each pair is spent on activation. A slow gate or lap finish resets the chain.

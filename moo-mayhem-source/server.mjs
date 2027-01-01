@@ -28,7 +28,7 @@ const emit=(r,k,v)=>io.to(r.code).emit(k,v);
 const lobby=r=>emit(r,'room',{code:r.code,stage:r.stage,mode:r.mode,public:r.public,players:r.players,goal:r.goal,seconds:r.seconds});
 function spawn(p,i,coop,field){
  const [x,z]=field?field.spawns[i]:coop?[[0,10],[-2,10],[2,10],[0,12]][i]:[[0,18],[0,-18],[18,0],[-18,0],[17,17],[-17,-17],[17,-17],[-17,17]][i];
- Object.assign(p,fresh(p.skill),{parryUntil:0,aimChain:0,queued:false,ping:null,moveSeq:0,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
+ Object.assign(p,fresh(p.skill),{counterUntil:0,parryUntil:0,aimChain:0,queued:false,ping:null,moveSeq:0,serial:0,slot:p.kit[0],shot:0,slow:0,x,z,y:0,yaw:Math.atan2(-x,z),pitch:0,hp:100,life:(p.life||0)+1,shield:2,revive:0,respawn:0});
 }
 // Avoid sending a runner back into a crowded spawn. Keep the same home
 // lane whenever it is clear, even if someone disconnected mid-match.
@@ -267,7 +267,7 @@ function tick(r){
    Object.assign(s,next);
    for(const p of live){
     if(!p.hp||p.parryUntil<=r.time||dist(p,s)>2.1||p.y>s.y+.25||!r.nav.clear(p,s,.01))continue;
-    p.parryUntil=0;p.guard-=3;
+    p.parryUntil=0;p.guard-=3;p.moo=r.time;p.counterUntil=r.time+2;
     const owner=r.bots.find(b=>b.id===s.owner&&b.hp>0);
     if(owner&&r.nav.clear(s,owner,.01))hit(r,owner,45,p);
     io.to(p.id).emit('parry',{life:p.life});
@@ -373,6 +373,7 @@ io.on('connection',s=>{
   if(o.fire)shoot(r,p,o.viewTime);
   if(o.guard&&p.guard<=r.time&&r.mode!==4){p.guard=r.time+16;p.shield=Math.max(p.shield,2.5);if(r.coop)p.parryUntil=r.time+.4}
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
+   const counter=r.coop&&p.counterUntil>r.time;p.counterUntil=0;
    reveal(p);p.moo=r.time+9;
    if(r.coop){
     const supplies=r.packs.filter(item=>item.expires>r.time);
@@ -391,7 +392,7 @@ io.on('connection',s=>{
     const cleared=before-r.shots.length;
     if(cleared)s.emit('volley',{cleared,gain:harvestVolley(p,cleared),slot:p.slot,life:p.life});
    }
-   for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&Math.hypot(dist(p,t),r.nav.field?p.y-t.y:0)<7&&r.nav.clear(p,t,.01))hit(r,t,45,p);
+   for(const t of r.coop?r.bots:r.players)if(t.team!==p.team&&Math.hypot(dist(p,t),r.nav.field?p.y-t.y:0)<(counter?10:7)&&r.nav.clear(p,t,.01))hit(r,t,counter?75:45,p);
   }
  });
  function leave(){

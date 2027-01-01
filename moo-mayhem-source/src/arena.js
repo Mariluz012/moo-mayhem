@@ -178,7 +178,7 @@ export class Arena {
     if(this.rush||this.rescued||this.hero.hp)return false;
     this.rescued=true;this.kit=kit;
     // Preserve wave, pickups, score, elapsed time and earned coins.
-    Object.assign(this.hero,fresh(skill),{x:0,z:10,y:0,yaw:0,pitch:0,ground:true,hp:100,shield:3,
+    Object.assign(this.hero,fresh(skill),{counterUntil:0,x:0,z:10,y:0,yaw:0,pitch:0,ground:true,hp:100,shield:3,
       chill:0,fuel:100,dash:0,dashing:0,slot:kit[0],ammo:weapons.map(g=>g.max),loading:0,shoot:0,swap:0,recoil:0,zoom:1});
     this.nav.slide(this.hero,0,0,radius);
     this.hurt=0;this.guard.reset();this.ui.announce('Back in the fight!',1);
@@ -645,14 +645,15 @@ export class Arena {
     this.sound.play('moo');
     p.moo=9-this.ranks[2]*.6;p.mooing=1;
     this.fx.wave(p);
-    this.ui.announce('MOOO!',.69);
+    const counter=p.counterUntil>this.time;p.counterUntil=0;
+    this.ui.announce(counter?'Counter Moo!':'MOOO!',.69);
     for(const e of this.enemies){
       const d=distance(e,p);
-      if(d>9.5)continue;
+      if(d>(counter?12.5:9.5))continue;
       const k=(e.type==='boss'?8:23)/max(.04,d);
       e.vx=(e.x-p.x)*k;e.vz=(e.z-p.z)*k;
       e.stun=e.type==='boss'?.82:1.6;e.attack=0;e.cool=.95;
-      this.damage(e,65+15*this.ranks[2]);
+      this.damage(e,65+15*this.ranks[2]+(counter?30:0));
     }
     const donated=restockFlag(p,this.flag,this.items,this.nav);
     if(donated){

@@ -8,7 +8,7 @@ import {capture,flagSite,defendFlag,seeksInfirmary} from './siege.js';
 import {Flag} from './flag.js';
 import {bosses,skyColors,mutators,weaponRankIndex,weaponUnlocks,upgrades} from './campaign.js';
 import {Hazards} from './hazards.js';
-import {plant,pulse,discharge,burstCovers,dressWound,callDressings,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley,BeaconView} from './beacon.js';
 import {optics} from './sights.js';
 import {Guard} from './guard.js';
 import {Stashes} from './stashes.js';
@@ -653,6 +653,12 @@ export class Arena {
       e.vx=(e.x-p.x)*k;e.vz=(e.z-p.z)*k;
       e.stun=e.type==='boss'?.82:1.6;e.attack=0;e.cool=.95;
       this.damage(e,65+15*this.ranks[2]);
+    }
+    const donated=restockFlag(p,this.flag,this.items,this.nav);
+    if(donated){
+      if(!donated.bandages)donated.life=0;
+      this.fx.burst(this.flag.x,.7,this.flag.z,0x83da49,14,3);
+      this.ui.announce('Infirmary restocked • +1 pulse',1.2);
     }
     if(this.ranks[5]>=2){
       const pack=callDressings(p,this.items,this.nav);

@@ -99,8 +99,7 @@ export function takeDressings(player,pack){
 }
 
 // A single call spends at most one pack, even when several overlap.
-export function callDressings(player,packs,nav){
- if(player.hp<=0||player.hp>=100)return;
+function nearestPack(player,packs,nav){
  let nearest,range=10;
  for(const pack of packs){
   if(!pack.bandages||pack.life<=0)continue;
@@ -108,6 +107,17 @@ export function callDressings(player,packs,nav){
   if(d>range||!nav.clear(player,pack,.01))continue;
   nearest=pack;range=d;
  }
+ return nearest;
+}
+export function restockFlag(player,site,packs,nav){
+ if(player.hp!==100||site?.value!==1||site.aid>=5||Math.hypot(player.x-site.x,player.z-site.z)>4)return;
+ const pack=nearestPack(player,packs,nav);
+ if(pack){pack.bandages--;site.aid++}
+ return pack;
+}
+export function callDressings(player,packs,nav){
+ if(player.hp<=0||player.hp>=100)return;
+ const nearest=nearestPack(player,packs,nav);
  if(nearest)player.hp=Math.min(100,player.hp+12*nearest.bandages);
  return nearest;
 }

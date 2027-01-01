@@ -1,3 +1,7 @@
+## 1.41.0 • Infirmary resupply
+
+- At full health, use Power Moo inside a captured flag to transfer one dressing from a visible medic pack within ten metres into one infirmary healing pulse. Extra dressings stay in the pack. A full infirmary conserves supplies. Works in campaign replay flags and co-op Flag Siege.
+
 ## 1.40.0 • Medic supply runs
 
 - Depleted medics within 18 metres of an undefended infirmary now break off their attack and head to the flag to restock. The objective warns of the approach before the raid countdown begins. A defender entering the circle sends the medic back into combat. Applies to campaign replay flags and co-op Flag Siege.

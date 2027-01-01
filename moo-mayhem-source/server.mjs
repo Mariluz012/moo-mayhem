@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {Server} from 'socket.io';
-import {plant,pulse,discharge,burstCovers,dressWound,callDressings,spillDressings,takeDressings,harvestVolley} from './src/beacon.js';
+import {plant,pulse,discharge,burstCovers,dressWound,restockFlag,callDressings,spillDressings,takeDressings,harvestVolley} from './src/beacon.js';
 import {Scene} from 'three';
 import {Navigation} from './src/navigation.js';
 import {makePasture} from './src/pasture.js';
@@ -375,7 +375,13 @@ io.on('connection',s=>{
   if(o.moo&&p.moo<=r.time&&r.mode!==4){
    reveal(p);p.moo=r.time+9;
    if(r.coop){
-    const pack=callDressings(p,r.packs.filter(item=>item.expires>r.time),r.nav);
+    const supplies=r.packs.filter(item=>item.expires>r.time);
+    const donated=restockFlag(p,r.flag,supplies,r.nav);
+    if(donated){
+     if(!donated.bandages)r.packs.splice(r.packs.indexOf(donated),1);
+     emit(r,'flagDefense','Infirmary restocked • +1 pulse');
+    }
+    const pack=callDressings(p,supplies,r.nav);
     if(pack){
      r.packs.splice(r.packs.indexOf(pack),1);
      emit(r,'packTaken',{id:p.id,x:pack.x,z:pack.z});

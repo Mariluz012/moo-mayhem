@@ -512,6 +512,15 @@ test('Medic diverts from the player to a stocked flag and resumes combat when de
  capture(a.flag,[a.hero],[medic],.01);assert.ok(a.flag.approaching);
  a.hero.x=0;capture(a.flag,[a.hero],[medic],.01);assert.ok(!a.flag.approaching);
 });
+test('A healthy defender can restock one flag pulse per Moo and leave the remaining dressing',()=>{
+ const a=arena(),p=a.hero;a.flag={value:1,aid:4,x:p.x,z:p.z};
+ a.drop('satchel',p.x+5,1,p.z);const pack=a.items.at(-1);pack.bandages=2;
+ p.hp=99;a.moo();assert.equal(a.flag.aid,4);
+ p.hp=100;a.moo();assert.equal(a.flag.aid,5);assert.equal(pack.bandages,1);
+ a.moo();assert.equal(pack.bandages,1);
+ a.flag.aid=3;a.moo();assert.equal(pack.life,0);assert.equal(a.flag.aid,4);
+ a.moo();assert.equal(a.flag.aid,4);
+});
 test('Flags pause under contest, count only living friends and pay once',()=>{
  const a=arena(1,campaign(true));a.start();
  const flag=a.flag;

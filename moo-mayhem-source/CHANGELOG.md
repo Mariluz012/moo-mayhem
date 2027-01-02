@@ -1,3 +1,7 @@
+## 1.45.0 • Full flow laps
+
+- Clear every time-trial gate at 24 m/s or faster in one lap to set a Full Flow record. The HUD tracks it separately from fastest lap for each course and equipped ability.
+
 ## 1.44.0 • Beacon rescue
 
 - A primed Herd Beacon becomes the return point for your once-per-stage campaign rescue while it remains active.

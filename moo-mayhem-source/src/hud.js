@@ -147,7 +147,7 @@ export class Hud {
       const run=game.course;
       set('wave',run.name+' · '+(run.index+1)+'/6');
       set('left',run.hint||'Chase the rings');
-      set('score',run.laps+' laps');
+      set('score',run.laps+' laps · '+(run.flowBest?'Full flow '+run.flowBest.toFixed(2)+'s':'Full flow goal: 6 fast gates'));
       set('bells',run.best?'Best '+run.best.toFixed(2)+'s':'Test run');
       set('runStats',(run.elapsed||0).toFixed(2)+'s • '+(run.pace||'24 m/s gates refill fuel')+' • '+run.fastGates+'/6');
     }

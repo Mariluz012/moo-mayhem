@@ -41,6 +41,11 @@ export class Course{
   this.key='moo.circuit.'+(dev?'dev.':'normal.')+skill+(field?'.'+field.id:'');
   this.best=0;this.index=0;this.start=null;this.laps=0;
   try{this.best=Number(localStorage.getItem(this.key))||0}catch{}
+  this.flowBest=0;
+  try{
+   const best=Number(localStorage.getItem(this.key+'.flow'));
+   if(Number.isFinite(best)&&best>0)this.flowBest=best;
+  }catch{}
   this.splits=[];this.bestSplits=[];this.fastGates=0;this.fastChain=0;this.pace='';
   try{
    const times=JSON.parse(localStorage.getItem(this.key+'.splits'));
@@ -79,7 +84,7 @@ export class Course{
   const previous=this.bestSplits[this.index];
   this.pace=previous===undefined?'':(this.elapsed<=previous?'Ahead ':'Behind ')+Math.abs(this.elapsed-previous).toFixed(2)+'s';
   a.fx.burst(x,y+1,z,fast?0xffcf54:0x72ffcb,18,4);
-  if(++this.index===checks.length){
+  if(++this.index===this.route.length){
    this.laps++;this.index=0;this.start=a.time;
    const record=!this.best||this.elapsed<this.best;
    if(record){
@@ -90,7 +95,13 @@ export class Course{
      localStorage.setItem(this.key+'.splits',JSON.stringify(this.bestSplits));
     }catch{}
    }
-   a.ui.announce((record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s • '+this.fastGates+'/6 speed gates',2.4);
+   const fullFlow=this.fastGates===this.route.length;
+   const flowRecord=fullFlow&&(!this.flowBest||this.elapsed<this.flowBest);
+   if(flowRecord){
+    this.flowBest=this.elapsed;
+    try{localStorage.setItem(this.key+'.flow',String(this.flowBest))}catch{}
+   }
+   a.ui.announce((flowRecord?'Full flow record! ':fullFlow?'Full flow! ':record?'New best! ':'Lap! ')+this.elapsed.toFixed(2)+'s • '+this.fastGates+'/6 speed gates',2.4);
    this.fastGates=0;this.fastChain=0;this.splits=[];
    a.sound.play('victory');
   }else{

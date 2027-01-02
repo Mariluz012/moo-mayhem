@@ -786,6 +786,14 @@ test('XL lanes, pads, high flight, raised roof and six-checkpoint lap on every n
   assert.ok(replay.pace.startsWith('Ahead'));
   const [x2,z2]=f.checkpoints[1];Object.assign(p,{x:x2,z:z2,dash:4});
   replay.update(a);assert.equal(p.dash,0);assert.equal(replay.fastChain,0);
+  for(const [i,[x,z]] of f.checkpoints.entries()){
+   if(i<2)continue;
+   a.time+=2;Object.assign(p,{x,z,y:i===4?replay.roof:0});replay.update(a);
+  }
+  assert.equal(replay.flowBest,8);
+  assert.equal(replay.best,5);
+  assert.equal(new Course(a.scene,'hook',false,f).flowBest,8);
+  assert.equal(new Course(a.scene,'hook',true,f).flowBest,0);
 
  }
 });

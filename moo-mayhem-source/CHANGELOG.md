@@ -1,3 +1,7 @@
+## 1.47.0 • Seed Exchange
+
+- Race beneath twin auction galleries or launch onto their roofs in a 208-metre XL arena. Seed Exchange supports Free-for-All, Team Battle and a six-gate solo time trial that revisits the same gallery from above.
+
 ## 1.46.0 • Shared medic satchels
 
 - Campaign and co-op satchels now spend only the dressings needed to heal the player. Spare dressings stay in the field for another pickup, a Life Bloom call, or an infirmary donation. Each dressing heals up to 12 HP.

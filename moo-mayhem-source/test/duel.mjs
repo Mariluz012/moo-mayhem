@@ -24,7 +24,7 @@ for(const i of maps.keys()){
   const p={x,y:0,z};nav.slide(p,0,0,.4);assert.deepEqual(p,{x,y:0,z});
  }
 }
-assert.equal(layouts.size,15);
+assert.equal(layouts.size,maps.length);
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1080,height:680}});

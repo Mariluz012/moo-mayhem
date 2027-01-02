@@ -8,7 +8,8 @@ export const fields=[
  {name:'Skyline Atrium',stage:13,r:92,accent:'#eca6ff',note:'Ride the gold pads through the central skylight',base:0x493c68,path:0x756295,trim:0xff8ee8,ink:0x211c38},
  {name:'Citadel Rise',stage:21,r:112,accent:'#ffac7c',note:'Aim the inner gold pads at the 58 m summit',base:0x997153,path:0xe0ad71,trim:0xffbd65,ink:0x633d3b},
  {name:'Clover Spillway',stage:9,r:96,accent:'#76f4ca',note:'Race under the twin aqueducts or launch onto the waterworks',base:0x597b66,path:0x527b87,trim:0x80ffd4,ink:0x274b52},
- {name:'Hops Kiln Yard',stage:5,r:100,accent:'#ffc56e',note:'Cut under the drying deck or launch over the copper kilns',base:0x84794c,path:0xb89b65,trim:0xffca72,ink:0x553d37}
+ {name:'Hops Kiln Yard',stage:5,r:100,accent:'#ffc56e',note:'Cut under the drying deck or launch over the copper kilns',base:0x84794c,path:0xb89b65,trim:0xffca72,ink:0x553d37},
+ {name:'Seed Exchange',stage:1,r:104,accent:'#ade7a4',note:'Race beneath the auction gallery or take the silo roofs',base:0x719667,path:0xccaa77,trim:0xffdc8a,ink:0x324c44}
 ];
 export const fieldFor=id=>fields[id-7];
 const plans=new Map();
@@ -106,6 +107,19 @@ export function fieldPlan(id){
   pair(25,66,14,6,4,'cargo');pair(-26,62,8,10,5,'cargo');
   pair(65,71,13,8,6,'cargo');pair(-52,78,18,5,4,'cargo');
   pair(9,7,9,4,3,'cargo');pair(45,0,8,8,11,'pump');
+ }else if(id===15){
+  // Two grain elevators flank a walk-through auction gallery.
+  blocks.push({x:0,z:36,w:66,d:8,bottom:14,h:16,kind:'bridge'});
+  blocks.push({x:0,z:-36,w:66,d:8,bottom:14,h:16,kind:'bridge'});
+  for(const x of [-32,32]){
+   pair(x,36,10,12,22,'silo');
+   pair(x,64,19,13,7,'barn');
+   pair(x,12,8,6,4,'hay');
+  }
+  pair(57,25,12,25,9,'barn');pair(-63,49,13,14,12,'silo');
+  pair(18,55,6,9,4,'cargo');pair(-17,74,14,5,4,'hay');
+  pair(72,69,15,6,5,'cargo');pair(-78,18,7,16,5,'hay');
+  pair(12,-9,6,5,3,'hay');pair(-49,2,8,7,6,'cargo');
  }else if(id===14){
   // A walk-through drying deck connects the two kiln banks above the yard.
   blocks.push({x:0,z:0,w:64,d:14,bottom:18,h:20,kind:'bridge'});
@@ -137,6 +151,7 @@ export function fieldPlan(id){
  }
  for(const s of [-1,1]){
   pads.push(id===11?{x:s*18,z:0,high:true}:{x:s*(r-9),z:-s*27,high:true});
+  if(id===15)pads.push({x:s*12,z:s*46,high:true});
   if(id===14)pads.push({x:s*18,z:s*25,high:true});
   if(id===13)pads.push({x:s*13,z:s*50,high:true});
   if(id===12)pads.push({x:s*43,z:0,high:true});
@@ -152,7 +167,8 @@ export function fieldPlan(id){
   [[0,66],[0,42],[42,9],[22,0],[0,60],[0,outer]],
   [[0,70],[0,34],[45,19],[53,0],[0,0],[0,outer]],
   [[0,60],[0,36],[24,0],[13,50],[0,36],[0,outer]],
-  [[0,66],[0,0],[48,-32],[18,25],[0,0],[0,outer]]
+  [[0,66],[0,0],[48,-32],[18,25],[0,0],[0,outer]],
+  [[0,70],[0,36],[40,20],[12,46],[0,36],[0,outer]]
  ][id-7];
  const plan={...spec,id,blocks,pads,spawns,checkpoints};
  plans.set(id,plan);return plan;

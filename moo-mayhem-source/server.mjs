@@ -209,7 +209,7 @@ function tick(r){
    if(pack.expires<=r.time)return false;
    const collector=live.find(p=>takeDressings(p,pack));
    if(collector)emit(r,'packTaken',{id:collector.id,x:pack.x,z:pack.z});
-   return !collector;
+   return pack.bandages>0;
   });
   for(const f of r.fields){
    const owner=r.players.find(p=>p.id===f.owner);
@@ -384,7 +384,7 @@ io.on('connection',s=>{
     }
     const pack=callDressings(p,supplies,r.nav);
     if(pack){
-     r.packs.splice(r.packs.indexOf(pack),1);
+     if(!pack.bandages)r.packs.splice(r.packs.indexOf(pack),1);
      emit(r,'packTaken',{id:p.id,x:pack.x,z:pack.z});
     }
     const before=r.shots.length;

@@ -1,3 +1,7 @@
+## 1.46.0 • Shared medic satchels
+
+- Campaign and co-op satchels now spend only the dressings needed to heal the player. Spare dressings stay in the field for another pickup, a Life Bloom call, or an infirmary donation. Each dressing heals up to 12 HP.
+
 ## 1.45.0 • Full flow laps
 
 - Clear every time-trial gate at 24 m/s or faster in one lap to set a Full Flow record. The HUD tracks it separately from fastest lap for each course and equipped ability.

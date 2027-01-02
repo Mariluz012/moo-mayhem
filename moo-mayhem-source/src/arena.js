@@ -665,8 +665,9 @@ export class Arena {
     if(this.ranks[5]>=2){
       const pack=callDressings(p,this.items,this.nav);
       if(pack){
-        pack.life=0;this.fx.burst(pack.x,.7,pack.z,0x83da49,14,3);
-        this.sound.play('heal');this.ui.announce('Life Bloom • Medic pack collected',1.2);
+        if(!pack.bandages)pack.life=0;
+        this.fx.burst(pack.x,.7,pack.z,0x83da49,14,3);
+        this.sound.play('heal');this.ui.announce('Life Bloom • Dressings received',1.2);
       }
     }
     let cleared=0;
@@ -723,9 +724,10 @@ export class Arena {
       if(b.apple){
         b.y=.63+.11*sin(this.time*3.4+b.x);
         b.mesh.rotation.y+=dt*2.1;
-        if(b.life>0&&(b.bandages?takeDressings(p,b):distance(p,b)<1.42&&p.hp<100&&p.y<1.4)){
-          if(!b.bandages)p.hp=min(100,p.hp+25);
-          b.life=0;
+        const satchel=b.bandages!==undefined;
+        if(b.life>0&&(satchel?takeDressings(p,b):distance(p,b)<1.42&&p.hp<100&&p.y<1.4)){
+          if(!satchel)p.hp=min(100,p.hp+25);
+          if(!b.bandages)b.life=0;
           this.sound.play('heal');
           this.fx.burst(b.x,b.y,b.z,0x83f738,14);
         }

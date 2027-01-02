@@ -962,7 +962,9 @@ test('Unused medic dressings drop a satchel for the next wounded player',()=>{
  const pack=a.items.find(i=>i.bandages);
  assert.equal(pack.bandages,2);Object.assign(a.hero,{x:0,z:4,hp:100});
  a.updateItems(.01);assert.ok(a.items.includes(pack));
- a.hero.hp=31;a.updateItems(.01);assert.equal(a.hero.hp,55);
+ a.hero.hp=97;a.updateItems(.01);assert.equal(a.hero.hp,100);
+ assert.equal(pack.bandages,1);assert.ok(a.items.includes(pack));
+ a.hero.hp=31;a.updateItems(.01);assert.equal(a.hero.hp,43);
  assert.ok(!a.items.includes(pack));
 });
 test('Orchard medics spend three dressings on visible wounded allies only',async()=>{
